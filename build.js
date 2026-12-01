@@ -3128,6 +3128,11 @@ function makeJS() {
   /* (2026-11-25, her "my clip did not autoplay on my phone"): the retry listens in the CAPTURE phase on touchend AND click, so a tap on
      anything (the girl, the pot, a panel, even a control that stops the event) is the gesture that starts a refused clip */
   ['touchend','click'].forEach(t=>addEventListener(t,()=>{gestureRetries.forEach(f=>f())},{passive:true,capture:true}));
+  /* LOW POWER OFF = PLAY (her 2026-11-30: "the only thing that stops the autoplay is low power mode. Once I turn off low power mode, then
+     autoplay the video ... the page doesn't, like, the thing still has a play button on it"): iOS sends no event when Low Power Mode goes
+     off, so every 2s, and the moment the page is back in front, each on-screen clip that should be moving quietly tries again; no tap, no reload */
+  const lpmWake=()=>{if(!document.hidden)gestureRetries.forEach(f=>f())};
+  setInterval(lpmWake,2000);document.addEventListener('visibilitychange',lpmWake);addEventListener('pageshow',lpmWake);
   document.querySelectorAll('[data-video]').forEach(box=>{
     const vid=box.querySelector('video');if(!vid)return;
     const btn=box.querySelector('.play-btn');
@@ -3164,7 +3169,7 @@ function makeJS() {
     function start(){vid.play().then(()=>box.classList.add('playing')).catch(()=>{
       /* play() can lose the race with its own metadata on iOS (preload=none + src just
          attached): if the data wasn't there yet, try once more when it is */
-      vid.addEventListener('loadeddata',()=>{if(inView&&!userPaused&&!rmActive())start()},{once:true});
+      if(vid.readyState<2)vid.addEventListener('loadeddata',()=>{if(inView&&!userPaused&&!rmActive())start()},{once:true});   // only when the data really wasn't there (the 2s Low Power retry would pile these up)
     })}
     function pause(){clearTimeout(holdT);vid.pause();box.classList.remove('playing');fresh=true}
     vid.addEventListener('pause',()=>{if(inView&&!userPaused&&!rmActive()&&!box.classList.contains('playing'))return;if(inView&&!userPaused&&!rmActive())start()});

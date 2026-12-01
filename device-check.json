@@ -19,7 +19,7 @@
     },
     {
       "page": "driftwood.html",
-      "selector": ".cs-title",
+      "selector": "h1",
       "label": "case title"
     },
     {

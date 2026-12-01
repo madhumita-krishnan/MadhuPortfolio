@@ -2599,14 +2599,15 @@ q.addEventListener('scroll',paint,{passive:true});paint()})();
 </script>
 <style>video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 video::-webkit-media-controls{display:none!important}canvas.flip{position:absolute;pointer-events:none;z-index:1}</style>
-<script>(function(){var P=HTMLMediaElement.prototype.play,done=new WeakSet(),TEST=/[?&]lpm\b/.test(location.search);   /* ?lpm = act like Low Power Mode (QA: every play() refused) */
-HTMLMediaElement.prototype.play=function(){var v=this,ua=navigator.userActivation&&navigator.userActivation.isActive,r=TEST?Promise.reject(new DOMException('Low Power Mode (test)','NotAllowedError')):P.apply(v,arguments);
+<script>(function(){var P=HTMLMediaElement.prototype.play,done=new WeakSet(),TEST=/[?&]lpm\b/.test(location.search);if(/[?&]lpm=\d/.test(location.search))setTimeout(function(){window.__lpmOff=1},1000*+location.search.match(/[?&]lpm=(\d+)/)[1]);   /* ?lpm=6 = Low Power for 6s, then off (her review page shows the switch-off) */   /* ?lpm = act like Low Power Mode (QA: every play() refused) */
+HTMLMediaElement.prototype.play=function(){var v=this,ua=navigator.userActivation&&navigator.userActivation.isActive,r=TEST&&!window.__lpmOff?Promise.reject(new DOMException('Low Power Mode (test)','NotAllowedError')):P.apply(v,arguments);
+ if(r&&r.then)r.then(function(){if(done.has(v)){done.delete(v);v.__unflip&&v.__unflip();if(T)T.__kill()}},function(){});   /* a refused clip that plays now: Low Power is off, so its flipbook and the note go */
  if(r&&r.catch)r.catch(function(e){if(e&&e.name==='NotAllowedError'){flip(v);window.__vLPM&&window.__vLPM(v,ua)}});return r};
 function flip(v){if(done.has(v))return;done.add(v);var src=v.currentSrc||v.src||(v.querySelector('source')||{}).src||v.dataset.src;if(!src)return;
  var base=src.replace(/\.mp4(\?.*)?$/,'');fetch(base+'.flip.json').then(function(r){return r.ok?r.json():null}).then(function(m){if(!m)return;
   var sheets=[],c=document.createElement('canvas'),g=c.getContext('2d'),on=false,t0=0,raf=0;c.className='flip';c.setAttribute('aria-hidden','true');
   for(var i=0;i<m.sheets;i++){var im=new Image();im.decoding='async';im.src=base+'.flip-'+i+'.jpg';sheets.push(im)}
-  var host=v.offsetParent||v.parentNode;if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(c);
+  var host=v.offsetParent||v.parentNode;if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(c);v.__unflip=function(){on=false;cancelAnimationFrame(raf);c.remove();v.__unflip=null};
   function fit(){var d=devicePixelRatio||1;c.style.left=v.offsetLeft+'px';c.style.top=v.offsetTop+'px';c.style.width=v.offsetWidth+'px';c.style.height=v.offsetHeight+'px';
    c.width=Math.round(v.offsetWidth*d);c.height=Math.round(v.offsetHeight*d);c.style.borderRadius=getComputedStyle(v).borderRadius}
   function draw(t){if(!on)return;if(!t0)t0=t;var f=Math.floor((t-t0)/1000*m.fps)%m.frames,s=sheets[Math.floor(f/m.per)],k=f%m.per;
@@ -2616,6 +2617,12 @@ function flip(v){if(done.has(v))return;done.add(v);var src=v.currentSrc||v.src||
   new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!on){on=true;fit();raf=requestAnimationFrame(draw)}else if(!e.isIntersecting){on=false;cancelAnimationFrame(raf)}})}).observe(v)})}
 // clips with the autoplay attribute fail silently: ask once the page has loaded, so a refusal shows up here
 addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('video[autoplay]').forEach(function(v){if(v.paused){var r=v.play();r&&r.catch&&r.catch(function(){})}})},1200)});
+// LOW POWER OFF = PLAY (her 2026-11-30: "the only thing that stops the autoplay is low power mode. Once I turn off low power mode, then
+// autoplay the video ... the page doesn't, like, the thing still has a play button on it"): iOS sends no event when Low Power Mode goes off,
+// so every 2s, and the moment the page is back in front, each refused clip on screen quietly tries again; no tap, no reload
+function wake(){if(document.hidden)return;document.querySelectorAll('video').forEach(function(v){if(!done.has(v))return;if(!v.paused){done.delete(v);v.__unflip&&v.__unflip();return}var b=v.getBoundingClientRect();
+ if(!b.width||b.bottom<0||b.top>innerHeight)return;var p=v.play();p&&p.catch&&p.catch(function(){})})}
+setInterval(wake,2000);document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);
 // LOW POWER MODE NOTE (her 2026-11-24: "Turn off [icon] low power mode for best experience", then "needs to happen every single time I
 // press play, and it probably should come from the top or whatever is closest to the thing I just like pressed play on ... I need a way to
 // like swipe it out or off of my screen"): every press on a clip that can't play brings it (a refused play() during a tap, or a tap on a clip
