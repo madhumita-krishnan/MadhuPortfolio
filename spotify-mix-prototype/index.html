@@ -1,0 +1,2053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Spotify Mix</title>
+<meta name="apple-mobile-web-app-title" content="Spotify Mix">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/spotify-app-icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Spotify Mix">
+<meta property="og:image" content="icons/icon-512.png">
+<style>
+  /* iPhone home-screen apps with a see-through status bar report the screen as shorter than it is (by the status
+     bar's height, about 62pt), and anything clipped to that height loses the bottom tab bar. So nothing clips here:
+     the page is at least the full screen plus the status bar, and the phone frame (#stage) is never cut by body. */
+  html { height: 100%; min-height: calc(100% + env(safe-area-inset-top)); background: #000; }
+  /* iPhone home-screen apps size "100%" short by the status bar's height, which cut off the bottom tab bar.
+     Pinning body to the screen's edges (position: fixed; inset: 0) always covers the whole screen. */
+  body { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top)); min-height: 100lvh; margin: 0; background: #000; overflow: visible; overscroll-behavior: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #stage { position: fixed; left: 0; top: 0; width: 360px; height: 783px; transform-origin: 0 0; overflow: visible; clip-path: inset(-60px 0 0 0); background: #121212; }
+  #stage .scr { position: absolute; inset: 0; width: 360px; height: 783px; display: block; isolation: isolate; pointer-events: none; transition: opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1); }
+  #stage .scr.enter-push { transform: translateX(36px); opacity: 0; }
+  #stage .scr.enter-pop  { transform: translateX(-36px); opacity: 0; }
+  #stage .scr.enter-fade { opacity: 0; }
+  /* her 1 Dec: "the whole screen like blinks": the old screen used to fade out while the new one faded in, so for a few
+     frames both were half see-through over black. Now the old one stays fully drawn underneath while the new one comes in
+     on top, and goes once it's covered (clearOld removes it after 300 ms) */
+  #stage .scr.leave { pointer-events: none; }
+  #stage .scr svg { display: block; }
+  .playhead { transition: transform linear; }
+  .hot { position: absolute; cursor: pointer; border-radius: 10px; transition: background-color 180ms ease; }
+  /* Press, matched to her recording of real Spotify (Mix at 12.5 s): while the finger is down the button's label and
+     icon go grey, nothing moves or shrinks; on release they come straight back (about 0.1 s). A dark wash over the
+     button does that to light text on dark buttons. */
+  .hot.down { background-color: transparent; }   /* her 30 Nov rule: no grey bubble on any press, ever */
+  .hot.quiet.down { background-color: transparent; }
+  .edit-row.lifted { z-index: 5; box-shadow: 0 10px 24px rgba(0,0,0,.55); background: #2B2B2B; }   /* her sheet colour, so the row lifts as one piece */
+  .pressable { transition: transform 180ms ease; }
+  .pressable.pushed { transform: scale(.88); transition-duration: 90ms; }
+  .pressable.pushed.press-flat { transform: scale(.95); }
+  /* the one mini player icon and its progress line (drawn here so nothing around them moves) */
+  .mini-icon { position: absolute; left: 316.75px; top: 19.5px; width: 18px; height: 18px; pointer-events: none; }
+  .mini-icon svg { display: block; width: 100%; height: 100%; fill: #fff; }
+  .mini-fill { position: absolute; left: 15px; top: 52.5px; height: 2px; border-radius: 1px; background: #fff; pointer-events: none; }
+  /* After Mix, real Spotify eases into the mixed look over about 0.6 s (play button fades to its ringed version,
+     Video greys out, Mix gets its outline), so this change is a slower cross-fade than a normal screen change. */
+  #stage .scr.enter-mix { opacity: 0; }
+  #stage .scr.mixing { transition: opacity 600ms ease; }
+  #stage .scr.sheet { transform: translateY(330px); opacity: 1; transition: transform 460ms cubic-bezier(.2,.9,.25,1), opacity 220ms ease; }
+  #stage .scr.sheet.up { transform: none; }
+  #stage .scr.sheet.leave, #stage .scr.shade.leave { opacity: 0; }   /* a sheet's dimming fades with it */
+  /* her fade above the sheet, from her frame: rgba black 0 at y 432 → 0.5 at 477 → 1 at 555 */
+  #stage .scr.shade { top: 432px; height: auto; bottom: 0; opacity: 0; pointer-events: none; transition: opacity 460ms ease;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,.5) 44.8px, #000 122.5px, #000); }
+  #stage .scr.shade.up { opacity: 1; }
+  #stage.probe img, #stage.probe svg, #stage.probe svg * { pointer-events: auto !important; }   /* only for the instant the press looks up the picture under a button */
+  .debug .hot { outline: 2px solid #1ed760; background: rgba(30,215,96,.18); }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: #b3b3b3; font: 13px/1.5 -apple-system, system-ui, sans-serif; }
+  /* Review switches: her rv-sw2 style, in a dock that slides out from the right edge */
+  /* Toggle tab: inside the phone frame, on the right edge at y 205–255, a strip that's empty on every screen with toggles
+     (waveform, album art, list gaps), so it never sits on a button. Only shows on screens a toggle changes. */
+  #rv-tab { position: absolute; right: 0; top: 205px; z-index: 20; width: 16px; height: 50px; border-radius: 8px 0 0 8px;
+            background: rgba(22,26,36,.88); color: #fff; display: none; place-items: center; cursor: pointer; border: 0; padding: 0; }
+  #rv-tab.has { display: grid; }
+  #rv-tab svg { width: 10px; height: 10px; }
+  #rv-dock { position: absolute; right: 24px; top: 230px; z-index: 21; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+             transform: translate(calc(100% + 40px), -50%); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  #rv-dock.open { transform: translate(0, -50%); }
+  #rv-dock [role=group][hidden] { display: none; }
+  .rv-sw2 { display: flex; align-items: center; gap: 4px; padding: 5px 5px 5px 14px; border-radius: 999px; background: rgba(22,26,36,.92); color: #fff;
+            font: 600 12px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .08em; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .rv-sw2 > span { margin-right: 6px; opacity: .8; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.45); }
+  .rv-sw2 button { all: unset; cursor: pointer; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 9px; box-sizing: border-box; border-radius: 999px; }
+  .rv-sw2 button[aria-pressed=true] { background: #fff; color: #161a24; }
+  #stage .scr.enter-none { opacity: 1; }
+  /* the scrolling playlist */
+  #stage .scr.playlist { overflow: hidden; isolation: isolate; }   /* its player and nav stay inside it, under any sheet */
+  #stage .scr.playlist.inert * { pointer-events: none !important; }
+  .pl-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; touch-action: pan-x pan-y; }
+  .pl-scroll::-webkit-scrollbar { display: none; }
+  .pl-body { position: relative; width: 360px; }
+  .slice { position: absolute; left: 0; width: 360px; overflow: hidden; }
+  .slice img { position: absolute; left: 0; width: 360px; height: 783px; display: block; }
+  .pl-body > .slice { z-index: 2; }
+  .pl-body > .hot { z-index: 3; }   /* tap areas above the row pictures they sit on (a real finger hits the top layer) */
+  .pl-scroll { isolation: isolate; }   /* the scroll's own layering stays inside it */
+  .pl-body > .find { z-index: 3; }
+  /* Spotify's collapsed Mix header, measured from her recording: the header colour sits over the blurred list and
+     fades out by 160pt (alpha .91 at the top, .45 at 49, .22 at 72, .08 at 97, 0 at 132 in frame units). */
+  /* her 1 Dec: no see-through grey. Spotify's docked header (her 14:31 recording) is solid: her header colour fading
+     into the page's dark, opaque down through the chips row, then a short fade so songs slide under it cleanly. */
+  .mix-base { position: absolute; inset: 0; background: #121212;
+    -webkit-mask-image: linear-gradient(#000 0, #000 130px, transparent 150px); mask-image: linear-gradient(#000 0, #000 130px, transparent 150px); }
+  .mix-colour { position: absolute; inset: 0; background-size: 360px 160px;
+    --m: linear-gradient(rgba(0,0,0,.91) 0, rgba(0,0,0,.75) 20px, rgba(0,0,0,.58) 34px, rgba(0,0,0,.45) 49px, rgba(0,0,0,.30) 61px,
+         rgba(0,0,0,.22) 72px, rgba(0,0,0,.12) 88px, rgba(0,0,0,.08) 97px, transparent 132px);
+    -webkit-mask-image: var(--m); mask-image: var(--m); }
+  .mix-title { position: absolute; left: 0; top: 0; width: 360px; height: 104px; z-index: 2; transform: translateZ(0); }   /* always drawn above the colour and blur */
+  .avatar { position: absolute; left: 32px; width: 21.8px; height: 21.8px; border-radius: 50%; z-index: 2; background: #B3B3B3 url(icons/avatar.png?v=2) center / cover;   /* her placeholder grey behind her clay character, head and shoulders */
+    -webkit-mask-image: radial-gradient(circle at -8.1px 10.9px, transparent 12.2px, #000 12.5px); mask-image: radial-gradient(circle at -8.1px 10.9px, transparent 12.2px, #000 12.5px); }
+  /* Spotify's Video thumbnail, traced pixel by pixel from her 15:09 recording (3x): drawn in points, 1pt = 0.895 here */
+  .vid { position: absolute; left: 14.3px; width: 30.4px; height: 35.8px; z-index: 2; }
+  .vid svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .vid.off { opacity: .45; }
+  .chips-fade { position: absolute; left: 0; top: 42px; width: 360px; height: 18px; background: linear-gradient(#121212, rgba(18,18,18,0)); opacity: 0; transition: opacity 120ms ease; pointer-events: none; }
+  .pl-bottom { position: absolute; left: 0; top: 646px; width: 360px; height: 137px; pointer-events: auto; z-index: 6; }
+  /* Spotify's back button (iOS 26 glass, her 1 Dec 5:42 screenshot, measured at 3x): 44pt round, clear glass: what's
+     behind reads through it, lightly frosted and lifted (no colour boost), a bright rim top-left and bottom-right,
+     a soft shadow; white chevron 10 x 15pt, 2.3pt stroke. Above every screen; never moves when the screen changes. */
+  #back { position: absolute; z-index: 19; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+          /* her 2 Dec: it looked tied to the blue album ("every single album changes that background color"): a dark
+             fill of its own, so it reads the same on any cover colour; the glass rim stays */
+          background: rgba(0,0,0,.46); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+          box-shadow: inset 1px 1px .5px -.3px rgba(255,255,255,.38), inset -1px -1px .5px -.3px rgba(255,255,255,.22),
+                      inset 0 0 0 .5px rgba(255,255,255,.14), 0 0 0 .5px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.18);
+          transition: transform 120ms ease, background-color 120ms ease; }
+  #back[hidden], .pill[hidden] { display: none; }
+  /* Spotify's Cancel / Save (her 30 Nov screenshot of the real app): grey pills, 34pt tall, 16pt in from each side,
+     on the title row. A deactivated Save has dull green text and ignores taps. */
+  .pill { position: absolute; z-index: 19; border: 0; padding: 0; cursor: pointer; color: #fff; font-family: 'Figtree', 'Circular Std', -apple-system, system-ui, sans-serif; font-weight: 700;
+          background: rgba(255,255,255,.17); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+          box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), 0 0 0 .5px rgba(0,0,0,.35); transition: color 180ms ease; }
+  .pill:active { color: rgba(255,255,255,.5); transition: none; }
+  #save { color: #1CD05E; transition: transform 180ms ease; }
+  .pill, #back { transition: transform 180ms ease, color 180ms ease, background-color 120ms ease; }
+  .pill:active, #back:active { transform: scale(.94); transition-duration: 90ms; }   /* every button presses down */
+  #save.off:active { transform: none; }   /* greyed out: can't be pressed */
+  #save:active { color: rgba(28,208,94,.5); }
+  #save.off, #save.off:active { color: #60886B; cursor: default; }
+  #topfill { position: absolute; left: 0; width: 360px; top: -40px; height: 41px; z-index: 0; background-size: 360px 41px; pointer-events: none; }
+  #back:active { transform: scale(.94); background: rgba(0,0,0,.58); }
+  #back svg { width: 64%; height: 64%; fill: none;   /* centred (her 2 Dec: "things in buttons are not all centered"; the old -4% nudge put it 2pt left) */ stroke: #fff; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+  /* Spotify's Find on this page bar, revealed by pulling the playlist down */
+  .find { position: absolute; border-radius: 4px; background: rgba(255,255,255,.14); display: flex; align-items: center; box-sizing: border-box;
+          color: #fff; font: 700 14.5px/1 'Figtree', 'Circular Std', -apple-system, system-ui, sans-serif; letter-spacing: -.01em; }
+  .find svg { width: var(--icon); height: var(--icon); flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+  /* Spotify's Name & details sheet (her 30 Nov screenshot of the real app, 402pt wide). Sizes in --pt. */
+  /* Spotify's search page, from her 1 Dec screenshot (iPhone 17 Pro, in points): field 16.6 from the left, 39 tall, to 321;
+     Cancel 62.5 wide beside it; the empty state's title centred 326 below the field's top. Sizes by letter height */
+  #srch { --pt: 1px; position: fixed; top: 0; bottom: 0; left: 0; width: 0; z-index: 45; background: #121212; color: #fff; font-family: 'Figtree', 'Circular Std', -apple-system, system-ui, sans-serif;
+    opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s 180ms; }
+  #srch.up { opacity: 1; visibility: visible; transition: opacity 180ms ease; }
+  #srch .row { position: absolute; left: calc(16.6 * var(--pt)); right: calc(9.6 * var(--pt)); top: var(--top, 12px); height: calc(39 * var(--pt)); display: flex; gap: calc(9 * var(--pt)); }
+  #srch .field { flex: 1; display: flex; align-items: center; border-radius: calc(19.5 * var(--pt)); background: #2A2A2A; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); padding: 0 calc(13 * var(--pt)); }
+  #srch input { all: unset; flex: 1; min-width: 0; font-family: inherit; font-weight: 400; font-size: calc(16.5 * var(--pt)); line-height: 1.2; color: #fff; caret-color: #1CD05E; -webkit-user-select: text; user-select: text; }
+  #srch input::placeholder { color: #A7A7A7; opacity: 1; }
+  #srch .cx { all: unset; width: calc(62.5 * var(--pt)); border-radius: calc(19.5 * var(--pt)); background: #2A2A2A; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); text-align: center; font-family: inherit; font-weight: 500; font-size: calc(15 * var(--pt)); line-height: calc(39 * var(--pt)); color: #fff; cursor: pointer; transition: scale 120ms ease; }
+  #srch .cx:active { scale: .95; }
+  #srch .empty { position: absolute; left: 0; right: 0; top: calc(var(--top, 12px) + 315 * var(--pt)); text-align: center; padding: 0 calc(20 * var(--pt)); }
+  #srch h2 { margin: 0; font-family: inherit; font-weight: 700; font-size: calc(23 * var(--pt)); line-height: 1; letter-spacing: -.02em; }
+  #srch p { margin: calc(10.5 * var(--pt)) auto 0; max-width: calc(292 * var(--pt)); font-family: inherit; font-weight: 400; font-size: calc(13.5 * var(--pt)); line-height: 1.3; }
+  #nd { --pt: 1px; position: fixed; top: 0; bottom: 0; left: 0; width: 0; z-index: 40; visibility: hidden; transition: visibility 0s 450ms; pointer-events: none; font-family: 'Figtree', 'Circular Std', -apple-system, system-ui, sans-serif; color: #fff; }
+  #nd.open { pointer-events: auto; visibility: visible; transition: none; }
+  #nd .dim { position: absolute; inset: 0; background: rgba(0,0,0,.78); opacity: 0; transition: opacity 300ms ease; }
+  #nd.open .dim { opacity: 1; }
+  #nd .sh { position: absolute; left: calc(8 * var(--pt)); right: calc(8 * var(--pt)); bottom: calc(8.7 * var(--pt)); height: calc(346.6 * var(--pt));
+    border-radius: calc(36 * var(--pt)); background: rgba(46,46,47,.94); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+    box-shadow: inset 0 calc(.5 * var(--pt)) 0 rgba(255,255,255,.18), inset 0 calc(-.5 * var(--pt)) 0 rgba(255,255,255,.14);
+    transform: translateY(110%); transition: transform 420ms cubic-bezier(.2,.9,.25,1); touch-action: none; }
+  #nd.open .sh { transform: none; }
+  #nd .grab { position: absolute; left: 50%; top: calc(9.5 * var(--pt)); width: calc(35 * var(--pt)); height: calc(3.7 * var(--pt)); margin-left: calc(-17.5 * var(--pt)); border-radius: 9px; background: #77797B; }
+  #nd .row { position: absolute; left: 0; right: 0; top: calc(46 * var(--pt)); display: flex; align-items: center; justify-content: center; height: 0; }
+  #nd .ttl { font-weight: 700; }
+  #nd .txt { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  #nd .cancel { left: calc(15.6 * var(--pt)); }
+  #nd .cancel:active { color: rgba(255,255,255,.5); }
+  #nd .save { right: calc(15.6 * var(--pt)); color: #1CD05E; }
+  #nd .save.off { color: #406B4E; cursor: default; }
+  #nd .cover { position: absolute; left: calc(15.6 * var(--pt)); top: calc(84.3 * var(--pt)); width: calc(107.3 * var(--pt)); height: calc(107.3 * var(--pt)); border-radius: calc(4 * var(--pt)); background-repeat: no-repeat; }
+  #nd .pen { position: absolute; left: calc(69.4 * var(--pt)); top: calc(68.5 * var(--pt)); width: calc(30.6 * var(--pt)); height: calc(30.6 * var(--pt)); border-radius: 50%; background: rgba(8,24,40,.6); display: grid; place-items: center; }
+  #nd .pen svg { width: 48%; height: 48%; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #nd input, #nd textarea { position: absolute; left: calc(138.3 * var(--pt)); width: calc(232 * var(--pt)); box-sizing: border-box; border: 0; outline: 0; margin: 0;
+    border-radius: calc(4 * var(--pt)); background: rgba(255,255,255,.17); color: #fff; font: inherit; padding: 0 calc(4 * var(--pt)); caret-color: #1CD05E; }
+  #nd input { top: calc(84 * var(--pt)); height: calc(33 * var(--pt)); }
+  #nd textarea { top: calc(130 * var(--pt)); height: calc(62.7 * var(--pt)); padding-top: calc(10 * var(--pt)); resize: none; padding-left: calc(6.5 * var(--pt)); }
+  #nd textarea::placeholder { color: rgba(255,255,255,.5); }
+  #nd .opt { position: absolute; left: 0; right: 0; height: calc(52 * var(--pt)); display: flex; align-items: center; gap: calc(12.1 * var(--pt)); padding-left: calc(13.8 * var(--pt)); cursor: pointer; }
+  #nd .opt:active { color: rgba(255,255,255,.5); }
+  #nd .opt svg { width: calc(20.7 * var(--pt)); height: calc(20.7 * var(--pt)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #nd .priv { top: calc(208.3 * var(--pt)); }
+  #nd .del { top: calc(260.7 * var(--pt)); }
+  /* the unmixed playlist's green button, paused: her green circle (centre 39, 40 in its box, r 21.2) with a play triangle */
+  .green-play { position: absolute; left: 17.8px; top: 18.8px; width: 42.4px; height: 42.4px; border-radius: 50%; background: #1CD05E; display: grid; place-items: center; pointer-events: none; }
+  .green-play[hidden], .slice[hidden] { display: none; }
+  .green-play svg { width: 100%; height: 100%; fill: #000; }
+  /* sideways-scrolling rows from her Figma (chips, presets, tabs) */
+  .chips-row { position: absolute; top: 7px; height: 29px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; pointer-events: auto; }
+  .chips-row::-webkit-scrollbar, .hscroll::-webkit-scrollbar, .vscroll::-webkit-scrollbar { display: none; }
+  .chips-strip { position: relative; height: 29px; }
+  .hscroll { position: absolute; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; pointer-events: auto; z-index: 3; }
+  .hscroll img { display: block; height: 100%; pointer-events: none; }
+  .vscroll { position: absolute; left: 0; top: 93px; width: 360px; height: 688px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; pointer-events: auto; z-index: 1; }
+  .vscroll-inner { position: relative; width: 360px; }
+  .vscroll-inner img { pointer-events: none; }
+  .chips-strip img { display: block; width: 100%; height: auto; pointer-events: none; }   /* her row's own height (mixed 29, unmixed 28), so it never shrinks and shifts in */
+  /* the song that's playing (her 30 Nov recording of Spotify): title in Spotify green, three bars bouncing in front.
+     Speed from her 10:36 recording at 10 frames a second: every bar is at a new height each frame, so each step is ~0.1 s. */
+  .np-patch { position: absolute; background: #121212; pointer-events: none; }
+  .np-title { filter: url(#to-green); pointer-events: none; }
+  .eq { position: absolute; width: 11px; height: 10px; display: flex; align-items: flex-end; gap: 1.5px; pointer-events: none; }
+  /* the three bars follow Spotify's own, measured frame by frame (60 fps) from her 22:36 recording: each bar's height
+     every 1/30 s for 3.0 s, played forwards then backwards so it never jumps */
+  .eq i { flex: 1; height: 30%; background: #1CD05E; border-radius: .8px .8px 0 0; animation: eq1 3.0s linear infinite alternate; }
+  .eq i:nth-child(2) { animation-name: eq2; }
+  .eq i:nth-child(3) { animation-name: eq3; }
+  .eq.paused i { animation-play-state: paused; }
+  @keyframes eq1 { 0.0% { height: 69% } 1.1% { height: 69% } 2.2% { height: 69% } 3.3% { height: 66% } 4.4% { height: 59% } 5.6% { height: 59% } 6.7% { height: 56% } 7.8% { height: 50% } 8.9% { height: 47% } 10.0% { height: 56% } 11.1% { height: 62% } 12.2% { height: 66% } 13.3% { height: 78% } 14.4% { height: 84% } 15.6% { height: 88% } 16.7% { height: 100% } 17.8% { height: 100% } 18.9% { height: 97% } 20.0% { height: 94% } 21.1% { height: 88% } 22.2% { height: 84% } 23.3% { height: 78% } 24.4% { height: 75% } 25.6% { height: 72% } 26.7% { height: 62% } 27.8% { height: 59% } 28.9% { height: 50% } 30.0% { height: 41% } 31.1% { height: 31% } 32.2% { height: 28% } 33.3% { height: 16% } 34.4% { height: 19% } 35.6% { height: 25% } 36.7% { height: 34% } 37.8% { height: 34% } 38.9% { height: 47% } 40.0% { height: 53% } 41.1% { height: 59% } 42.2% { height: 69% } 43.3% { height: 69% } 44.4% { height: 66% } 45.6% { height: 59% } 46.7% { height: 56% } 47.8% { height: 56% } 48.9% { height: 53% } 50.0% { height: 53% } 51.1% { height: 44% } 52.2% { height: 53% } 53.3% { height: 59% } 54.4% { height: 62% } 55.6% { height: 75% } 56.7% { height: 81% } 57.8% { height: 94% } 58.9% { height: 97% } 60.0% { height: 94% } 61.1% { height: 91% } 62.2% { height: 88% } 63.3% { height: 84% } 64.4% { height: 81% } 65.6% { height: 75% } 66.7% { height: 72% } 67.8% { height: 69% } 68.9% { height: 56% } 70.0% { height: 50% } 71.1% { height: 47% } 72.2% { height: 34% } 73.3% { height: 28% } 74.4% { height: 22% } 75.6% { height: 19% } 76.7% { height: 25% } 77.8% { height: 28% } 78.9% { height: 41% } 80.0% { height: 47% } 81.1% { height: 53% } 82.2% { height: 62% } 83.3% { height: 69% } 84.4% { height: 69% } 85.6% { height: 62% } 86.7% { height: 59% } 87.8% { height: 59% } 88.9% { height: 53% } 90.0% { height: 50% } 91.1% { height: 47% } 92.2% { height: 47% } 93.3% { height: 53% } 94.4% { height: 56% } 95.6% { height: 69% } 96.7% { height: 75% } 97.8% { height: 81% } 98.9% { height: 91% } 100.0% { height: 97% } }
+  @keyframes eq2 { 0.0% { height: 47% } 1.1% { height: 50% } 2.2% { height: 50% } 3.3% { height: 53% } 4.4% { height: 59% } 5.6% { height: 62% } 6.7% { height: 66% } 7.8% { height: 72% } 8.9% { height: 72% } 10.0% { height: 66% } 11.1% { height: 59% } 12.2% { height: 53% } 13.3% { height: 44% } 14.4% { height: 34% } 15.6% { height: 31% } 16.7% { height: 19% } 17.8% { height: 25% } 18.9% { height: 31% } 20.0% { height: 50% } 21.1% { height: 59% } 22.2% { height: 62% } 23.3% { height: 78% } 24.4% { height: 91% } 25.6% { height: 97% } 26.7% { height: 94% } 27.8% { height: 94% } 28.9% { height: 91% } 30.0% { height: 84% } 31.1% { height: 81% } 32.2% { height: 78% } 33.3% { height: 72% } 34.4% { height: 69% } 35.6% { height: 66% } 36.7% { height: 59% } 37.8% { height: 59% } 38.9% { height: 56% } 40.0% { height: 53% } 41.1% { height: 50% } 42.2% { height: 44% } 43.3% { height: 47% } 44.4% { height: 47% } 45.6% { height: 53% } 46.7% { height: 56% } 47.8% { height: 59% } 48.9% { height: 62% } 50.0% { height: 62% } 51.1% { height: 69% } 52.2% { height: 62% } 53.3% { height: 53% } 54.4% { height: 50% } 55.6% { height: 41% } 56.7% { height: 31% } 57.8% { height: 22% } 58.9% { height: 16% } 60.0% { height: 28% } 61.1% { height: 38% } 62.2% { height: 53% } 63.3% { height: 62% } 64.4% { height: 72% } 65.6% { height: 88% } 66.7% { height: 97% } 67.8% { height: 97% } 68.9% { height: 91% } 70.0% { height: 91% } 71.1% { height: 88% } 72.2% { height: 81% } 73.3% { height: 78% } 74.4% { height: 75% } 75.6% { height: 69% } 76.7% { height: 66% } 77.8% { height: 62% } 78.9% { height: 59% } 80.0% { height: 53% } 81.1% { height: 53% } 82.2% { height: 47% } 83.3% { height: 44% } 84.4% { height: 44% } 85.6% { height: 50% } 86.7% { height: 53% } 87.8% { height: 56% } 88.9% { height: 62% } 90.0% { height: 66% } 91.1% { height: 66% } 92.2% { height: 69% } 93.3% { height: 62% } 94.4% { height: 56% } 95.6% { height: 44% } 96.7% { height: 41% } 97.8% { height: 34% } 98.9% { height: 22% } 100.0% { height: 16% } }
+  @keyframes eq3 { 0.0% { height: 16% } 1.1% { height: 22% } 2.2% { height: 28% } 3.3% { height: 41% } 4.4% { height: 56% } 5.6% { height: 62% } 6.7% { height: 72% } 7.8% { height: 91% } 8.9% { height: 97% } 10.0% { height: 94% } 11.1% { height: 91% } 12.2% { height: 91% } 13.3% { height: 84% } 14.4% { height: 81% } 15.6% { height: 78% } 16.7% { height: 72% } 17.8% { height: 69% } 18.9% { height: 66% } 20.0% { height: 59% } 21.1% { height: 56% } 22.2% { height: 56% } 23.3% { height: 50% } 24.4% { height: 47% } 25.6% { height: 44% } 26.7% { height: 47% } 27.8% { height: 50% } 28.9% { height: 53% } 30.0% { height: 59% } 31.1% { height: 62% } 32.2% { height: 66% } 33.3% { height: 69% } 34.4% { height: 66% } 35.6% { height: 62% } 36.7% { height: 50% } 37.8% { height: 50% } 38.9% { height: 41% } 40.0% { height: 31% } 41.1% { height: 28% } 42.2% { height: 16% } 43.3% { height: 22% } 44.4% { height: 28% } 45.6% { height: 47% } 46.7% { height: 56% } 47.8% { height: 62% } 48.9% { height: 72% } 50.0% { height: 72% } 51.1% { height: 97% } 52.2% { height: 94% } 53.3% { height: 91% } 54.4% { height: 91% } 55.6% { height: 84% } 56.7% { height: 81% } 57.8% { height: 75% } 58.9% { height: 72% } 60.0% { height: 66% } 61.1% { height: 62% } 62.2% { height: 59% } 63.3% { height: 56% } 64.4% { height: 53% } 65.6% { height: 47% } 66.7% { height: 44% } 67.8% { height: 44% } 68.9% { height: 50% } 70.0% { height: 53% } 71.1% { height: 56% } 72.2% { height: 62% } 73.3% { height: 66% } 74.4% { height: 69% } 75.6% { height: 69% } 76.7% { height: 62% } 77.8% { height: 56% } 78.9% { height: 44% } 80.0% { height: 38% } 81.1% { height: 31% } 82.2% { height: 22% } 83.3% { height: 16% } 84.4% { height: 19% } 85.6% { height: 38% } 86.7% { height: 47% } 87.8% { height: 53% } 88.9% { height: 72% } 90.0% { height: 78% } 91.1% { height: 88% } 92.2% { height: 97% } 93.3% { height: 94% } 94.4% { height: 91% } 95.6% { height: 88% } 96.7% { height: 84% } 97.8% { height: 81% } 98.9% { height: 75% } 100.0% { height: 72% } }
+  @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 70%; } }
+  .mini-song { position: absolute; left: 0; top: 0; width: 360px; height: 56px; pointer-events: none; }
+  .mini-dot { position: absolute; width: 2.4px; height: 2.4px; border-radius: 50%; background: #AEB2B5; }
+  #stage .scr > .hot { pointer-events: auto; }
+  .bars-scrim { position: absolute; inset: 0; background: rgba(217,217,217,.25); opacity: 0; pointer-events: none; transition: opacity 300ms ease; z-index: 8; }
+  .bars-scrim.up { opacity: 1; pointer-events: auto; }
+  .bars-sheet { z-index: 9; transform: translateY(150px); transition: transform 460ms cubic-bezier(.2,.9,.25,1); pointer-events: auto; }
+  .bars-sheet.up { transform: none; }
+  .rec img { transition: opacity 240ms ease; }
+  .rec-added { position: absolute; width: 9.2px; height: 9.2px; pointer-events: none; }
+  .rec-added svg { display: block; width: 100%; height: 100%; }
+  #rv-tab, #rv-dock { display: none !important; }   /* hosted copy: no review switches */
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="to-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.118  0 0 0 0 0.843  0 0 0 0 0.376  0 0 0 1 0"/></filter></svg>
+<div id="srch" role="dialog" aria-label="Search"><div class="row"><label class="field"><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="What do you want to listen to?" aria-label="What do you want to listen to?"></label><button class="cx" type="button">Cancel</button></div>
+  <div class="empty"><h2>Play what you love</h2><p>Search for artists, songs, playlists, podcasts, or audiobooks.</p></div></div>
+<div id="nd" aria-hidden="true"><div class="dim"></div>
+<div class="sh" role="dialog" aria-label="Name &amp; details"><div class="grab"></div>
+  <div class="row"><button class="txt cancel" type="button">Cancel</button><span class="ttl">Name &amp; details</span><button class="txt save off" type="button">Save</button></div>
+  <div class="cover"><div class="pen"><svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg></div></div>
+  <input type="text" aria-label="Playlist name" value="be easy:)))))" spellcheck="false">
+  <textarea aria-label="Description" placeholder="Add description"></textarea>
+  <div class="opt priv"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Make private</span></div>
+  <div class="opt del"><svg viewBox="0 0 24 24"><path d="M3.5 6h17M9 6V3.5h6V6M5.5 6l1.3 15h10.4L18.5 6"/></svg><span>Delete playlist</span></div>
+</div></div>
+<div id="stage"><div id="loading">Loading</div>
+<div id="topfill"></div>
+<button id="cancel" class="pill" type="button" hidden>Cancel</button><button id="save" class="pill" type="button" hidden>Save</button>
+<button id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.2 7.8 12l6.8 6.8"/></svg></button>
+<button id="rv-tab" type="button" aria-label="Show review switches" aria-expanded="false"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
+<div id="rv-dock">
+  <div class="rv-sw2" role="group" aria-label="Playhead speed" data-key="speed" data-target="#stage" data-screen="5-mix-screen"><span tabindex="0">SPEED</span>
+    <button type="button" data-v="4">4s</button><button type="button" data-v="6">6s</button><button type="button" data-v="8">8s</button><button type="button" data-v="12">12s</button></div>
+  <div class="rv-sw2" role="group" aria-label="Edit Manually: Add bridge song opens" data-key="bridge" data-target="#stage" data-screen="3b-edit-manually"><span tabindex="0">BRIDGE</span>
+    <button type="button" data-v="westcoast">A</button><button type="button" data-v="zion">B</button><button type="button" data-v="none">C</button></div>
+  <div class="rv-sw2" role="group" aria-label="Bottom bar: solid or see-through" data-key="nav" data-target="#stage" data-screen="4a-listen-scroll"><span tabindex="0">NAV</span>
+    <button type="button" data-v="solid">A</button><button type="button" data-v="clear">B</button></div>
+</div>
+</div>
+
+<script>
+// Every picture is fetched ONCE per visit and kept in memory (her 1 Dec "doesn't respond quickly"). Through Vantage
+// every file comes with "no-store" and each trip through the tunnel takes ~0.25 s; iPhone Safari won't keep a no-store
+// picture, so the same picture was fetched again each time a screen used it, and screens waited for it. Now the first
+// use (or a prefetch one tap ahead) downloads it into memory, and every later use is instant.
+const blobOf = new Map(), blobToUrl = new Map(), blobReq = new Map();
+const assetPath = u => { try { const x = new URL(u, location.href); return x.origin === location.origin && !x.pathname.startsWith('/__vantage') && /\.(png|jpe?g|svg|webp)$/i.test(x.pathname) ? x.pathname + x.search : null; } catch (e) { return null; } };
+const orig = u => blobToUrl.get(u) || u;   // a kept picture's real address (colour maps are found by it)
+// A frame shown as an <img> can't load anything outside itself, so the embedded/*.jpg pictures some frames point at
+// (Edit transition covers, the bars sheet) go inside that frame's copy in memory. Her SVG files stay as they are.
+const toData = b => new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); });
+async function selfContained(b) {
+  const t = await b.text(); if (t.indexOf('embedded/') < 0) return b;
+  const refs = [...new Set(t.match(/embedded\/[\w.-]+\.(?:jpe?g|png)/g) || [])];
+  const data = await Promise.all(refs.map(r => fetchAsset(assetPath(r)).then(u => (u ? fetch(u).then(x => x.blob()).then(toData) : null)).catch(() => null)));
+  let s = t; refs.forEach((r, i) => { if (data[i]) s = s.split('"' + r + '"').join('"' + data[i] + '"'); });
+  return new Blob([s], { type: 'image/svg+xml' });
+}
+function fetchAsset(p) {
+  if (!blobReq.has(p)) blobReq.set(p, fetch(p).then(r => (r.ok ? r.blob() : null)).then(b => (b && /\.svg$/i.test(p.split('?')[0]) ? selfContained(b) : b)).then(b => {
+    if (!b) return null; const u = URL.createObjectURL(b); blobOf.set(p, u); blobToUrl.set(u, new URL(p, location.href).href); return u;
+  }).catch(() => null));
+  return blobReq.get(p);
+}
+{ const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, get() { return d.get.call(this); },
+    // one download per picture: until its copy is in memory, the picture waits for that same download
+    set(v) { const p = assetPath(v); if (p) { const b = blobOf.get(p); if (b) return d.set.call(this, b); fetchAsset(p).then(u => d.set.call(this, u || v)); return; } d.set.call(this, v); } }); }
+</script>
+<script src="tapmap.js?v=15"></script>
+<script src="green.js?v=1"></script>
+<script src="buttons.js?v=3"></script>
+<script src="songs.js?v=1"></script>
+<script>
+
+// ---------- Edit transition: play ↔ pause, playhead runs left to right ----------
+// These screens are placed inline so the play icon and the white playhead line (both from her Figma file) can move.
+const PLAYABLE = /^(s1-)?5-mix-screen/;
+// On a real phone its own status bar (time, island, battery) sits on top of the page, so the 9:41 bar drawn into each
+// frame would show twice. There the drawn one's little shapes (time, signal, wifi, battery) are hidden; backgrounds stay.
+const ON_PHONE = matchMedia('(pointer: coarse)').matches;
+// Bottom bar: in real Spotify it's a touch see-through, so the next song shows faintly behind Home / Search (her
+// 2026-11-30 note from her "slow drum" playlist). NAV B uses copies with the fade ending at 90%; NAV A is her Figma.
+const NAV_SCREENS = /^(mix-pre|4a-listen-scroll|4b-listen-scroll|scroll-continues|pause|(s1-)?(fade|rise|blend|wave|custom))$/;
+// Which file to show. Phone: screens-phone/ (made by tools/make-phone-screens.py, status bar removed). Laptop: screens/.
+// Screens that had her bare back chevron: it's removed from their copies and Spotify's round button is drawn instead.
+const HAS_BACK = /^(mix-pre|1-playlist-view|2-pre-mix-toast|3a-pressed-smart-reorder-toast-v2|4a-listen-scroll|4b-listen-scroll|scroll-continues|pause|(s1-)?(fade|rise|blend|wave|custom)|(s1-)?5-mix-screen(-\w+)?|(s1-)?5b-bars-mix-screen)$/;
+function srcOf(slug) {
+  if (slug === '3b-edit-plain') slug = '3b-edit-manually';   // the plain Edit Playlist uses her Edit Playlist frame's header
+  // '<slug>.bare': her header with the cover, play button and chips taken out (tools/make-layers.py)
+  if (slug.endsWith('.mini')) return `screens-phone/${slug.slice(0, -5)}.${ON_PHONE ? 'mini' : 'minifull'}.svg`;   // mini player, no icon / fill
+  if (slug.endsWith('.chips')) return `screens-phone/${slug.slice(0, -6)}.${ON_PHONE ? 'chips' : 'chipsfull'}.svg`;   // chips row alone, see-through
+  if (slug.endsWith('.bare')) return `screens-phone/${slug.slice(0, -5)}.${ON_PHONE ? 'bare' : 'barefull'}.svg`;
+  const nav = NAV_SCREENS.test(slug) && settings.nav === 'clear';
+  if (ON_PHONE) return `screens-phone/${slug}${nav ? '.nav' : ''}.svg`;
+  if (nav) return `screens-phone/${slug}.navfull.svg`;
+  const pills = BUTTONS[slug] && !BUTTONS[slug].cover;   // her Cancel / Save text is hidden in the .desk copy
+  return HAS_BACK.test(slug) || pills ? `screens-phone/${slug}.desk.svg` : `screens/${slug}.svg`;
+}
+// Mix screens are placed as live SVG so the play icon and playhead (her own shapes) can move. Each is read and
+// parsed once, then copied: rebuilding a 1.5 MB file on every tap is what made taps stutter.
+const templates = new Map();
+const template = src => {
+  if (!templates.has(src)) templates.set(src, fetch(src).then(r => r.text()).then(async t => {
+    const w = document.createElement('div'); w.innerHTML = t;
+    await Promise.all([...w.querySelectorAll('image')].map(async im => {   // her covers inside the screen: from memory, fetched once
+      const h = im.getAttribute('href') || im.getAttribute('xlink:href'), p = h && assetPath(h); if (!p) return;
+      const u = await fetchAsset(p); if (u) { im.setAttribute('href', u); im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', u); }
+    }));
+    return w; }));
+  return templates.get(src);
+};
+// Copying a 1.5 MB Edit transition picture freezes a phone for ~150 ms, so the screens one tap away (the other
+// presets) are copied ahead while nothing is happening, and a tap uses the ready copy (her 1 Dec "glitchy, slow").
+const ready = new Map();
+const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 400));
+const prebuild = slug => { if (ready.has(slug) || !PLAYABLE.test(slug)) return; WAVES.forEach(w => waveSvg(w.src)); idle(barsArt); template(srcOf(slug)).then(t => idle(() => { if (!ready.has(slug)) ready.set(slug, t.cloneNode(true)); })); };
+const inlineScreen = async slug => { const r = ready.get(slug); if (r) { ready.delete(slug); return r; } return (await template(srcOf(slug))).cloneNode(true); };
+const PLAYHEAD_END = 336;
+// Her presets row scrolls sideways (Figma "Presets", horizontal overflow, 645 wide: Auto, Fade, Rise, Blend, Wave and
+// three more). Her drawn row is hidden and her full exported row sits in a sideways scroller in its place; the
+// presets she made screens for open them, as her Figma links do.
+let presetScroll = 0;
+const PRESET_AT = [['', 0], ['fade', 76], ['rise', 152], ['blend', 228], ['wave', 307]];
+// measured once per screen picture, then remembered: measuring every shape on every preset switch cost a phone ~20 ms
+const hideMemo = new Map();
+function hideIn(svg, x0, y0, x1, y1) {
+  const all = svg.querySelectorAll('path, rect, circle, ellipse, line, text, image');
+  const key = all.length + ':' + svg.getAttribute('viewBox') + ':' + [x0, y0, x1, y1] + ':' + (all[all.length - 1]?.getAttribute('d') || '').slice(0, 40);
+  let idx = hideMemo.get(key);
+  if (!idx) {
+    idx = [];
+    all.forEach((n, i) => {
+      if (n.closest('defs, clipPath, mask, pattern')) return;
+      let b; try { b = n.getBBox(); } catch (e) { return; }
+      if (b.width + b.height > 0 && b.x >= x0 - .5 && b.y >= y0 - .5 && b.x + b.width <= x1 + .5 && b.y + b.height <= y1 + .5) idx.push(i);
+    });
+    hideMemo.set(key, idx);
+  }
+  idx.forEach(i => (all[i].style.display = 'none'));
+}
+// Which two songs Edit transition is about (mixed-order indexes). Her two templates are Run Your Mouth → No.1 (s1. 5.
+// Mix screen) and To Zion → Shea Butter Baby (5. Mix screen); every other pair uses the second template with that
+// pair's own covers, names, artists, bpm and keys cut from her Review list (her 30 Nov ask).
+let mixPair = [7, 8];
+function openTransition(a, b) {
+  mixPair = [a, b];
+  if (a === 0 && b === 1) return go(`s1-5-mix-screen${presets[0] && presets[0] !== 'custom' ? '-' + presets[0] : ''}`);
+  const own = a === 7 && b === 8 && presets[7] && presets[7] !== 'custom' ? '-' + presets[7] : '';
+  go(`5-mix-screen${own}`);
+}
+function pairOf(token) {             // '@r3': chip 3 in her Review list; '@e2': chip 2 in her Edit Playlist list
+  const n = Number(token.slice(1));
+  if (token[0] === 'r') return [n, n + 1];
+  return [MIX_ORDER.indexOf(UNMIX_ORDER[n]), MIX_ORDER.indexOf(UNMIX_ORDER[n + 1])];
+}
+function patchCards(wrap) {
+  const svg = wrap.querySelector('svg'); if (!svg || wrap.querySelector('.card-cut')) return;
+  for (const [k, T] of [[mixPair[0], 107], [mixPair[1], 497]]) {   // her cards: cover at (13, T), bpm box at x 289.5
+    hideIn(svg, 10, T - 7, 288, T + 50); hideIn(svg, 292, T + 3, 347, T + 41);
+    const c = REVIEW.cover(k);
+    const left = cut(REVIEW.src, REVIEW.w, REVIEW.h, 40, c - 4, 234.5, 51, 10.75, T - 4);
+    const right = cut(REVIEW.src, REVIEW.w, REVIEW.h, 275, c + 6, 56, 34, 292.8, T + 5);
+    left.classList.add('card-cut'); right.classList.add('card-cut');
+    wrap.append(left, right);
+  }
+}
+// 4 bars: Spotify's bars sheet (her "5b. Bars" frame: a light scrim, #D9D9D9 at 25%, over the screen, and the
+// sheet from y 645) slides up over the transition you're editing, so its songs stay. Tap a length or the scrim to close.
+function wireBars(wrap) {
+  const svg = wrap.querySelector('svg'); if (!svg || wrap.querySelector('.bars-sheet')) return;
+  const scrim = document.createElement('div'); scrim.className = 'bars-scrim';
+  const sheet = slice('5b-bars-mix-screen', 645, 140, 645); sheet.classList.add('bars-sheet');
+  wrap.append(scrim, sheet);
+  const close = () => { scrim.classList.remove('up'); sheet.classList.remove('up'); };
+  hot(wrap, 132, 456, 96, 34, () => { scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); }, '4 bars');
+  scrim.addEventListener('click', e => { e.stopPropagation(); close(); });
+  // her 1 Dec: 2 / 4 / 8 bars change the divisions inside the SAME rectangle. Her picker (a picture in her 5b frame)
+  // only shows 4 picked, so 2 and 8 are her own tiles and labels recoloured (white tile ⇄ grey tile), pixel for pixel.
+  const pick = new Image(); pick.alt = ''; pick.className = 'bars-pick';
+  Object.assign(pick.style, { position: 'absolute', left: '0', top: '0', width: '360px', height: 468 * BARS_S + 'px', pointerEvents: 'none' });
+  sheet.appendChild(pick);
+  const label = svg.querySelector('path[d^="M153.37 474.251"]'), lines = [...svg.querySelectorAll('line[y1="175"][y2="448"]')];
+  const ns = 'http://www.w3.org/2000/svg', mine = [];
+  let tag = null;
+  const apply = () => barsArt().then(art => {
+    if (!art || !wrap.isConnected) return;
+    pick.src = art.sheet(barsN);
+    if (label) {
+      label.style.display = barsN === 4 ? '' : 'none';
+      if (!tag) { tag = document.createElementNS(ns, 'image'); label.after(tag); }
+      const L = art.label(barsN), k = 8.24 / L.h;                     // her label: b's top 467.8 to the baseline 476.1
+      Object.entries({ href: L.url, x: 153.37, y: 467.84, width: L.w * k, height: L.h * k }).forEach(([a, v]) => tag.setAttribute(a, v));
+      tag.style.display = barsN === 4 ? 'none' : '';
+    }
+    mine.forEach(n => n.remove()); mine.length = 0;
+    lines.forEach(n => (n.style.display = barsN === 4 ? '' : 'none'));   // 4: her own three lines
+    if (barsN !== 4 && lines.length) for (let j = 1; j < barsN; j++) {
+      const n = lines[0].cloneNode(); const x = 78.5 + 202 * j / barsN;  // her box: x 78.5, 202 wide
+      n.setAttribute('x1', x); n.setAttribute('x2', x); n.style.display = ''; lines[lines.length - 1].after(n); mine.push(n);
+    }
+  });
+  BARS.forEach((n, t) => hot(sheet, BARS_TILES[t] * BARS_S, BARS_TY * BARS_S, BARS_TW * BARS_S, BARS_TH * BARS_S, () => { barsN = n; apply(); close(); }, 'pick ' + n + ' bars'));
+  apply();
+}
+// Her bars picker picture (5b frame, 1206 × 468 px): three tiles, "4 bars" picked (white). Recolours give 2 or 8 picked.
+const BARS = [2, 4, 8], BARS_JPG = 'embedded/a5b2223882192b62.jpg', BARS_TILES = [48, 426, 804], BARS_TY = 96, BARS_TW = 354, BARS_TH = 144, BARS_S = 360 / 1206;
+let barsN = 4, barsArtP = null;
+function barsArt() {
+  return barsArtP || (barsArtP = new Promise(res => {
+    const i = new Image();
+    i.onerror = () => res(null);
+    i.onload = () => {
+      try {
+        const W = i.naturalWidth, H = i.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0);
+        const src = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4;
+        const rgb = (x, y) => [...src.slice(at(x, y), at(x, y) + 3)], lum = (x, y) => { const k = at(x, y); return src[k] * .299 + src[k + 1] * .587 + src[k + 2] * .114; };
+        const bgD = rgb(BARS_TILES[0] + 30, BARS_TY + 20), bgL = rgb(BARS_TILES[1] + 30, BARS_TY + 20);
+        const lD = lum(BARS_TILES[0] + 30, BARS_TY + 20), lL = lum(BARS_TILES[1] + 30, BARS_TY + 20);
+        const IN = 14;   // label area inside a tile, clear of its rounded corners
+        // how much text covers a pixel of tile t's label (0 = tile colour, 1 = text colour)
+        const ink = (t, x, y) => { const L = lum(BARS_TILES[t] + x, BARS_TY + y); return Math.min(1, Math.max(0, t === 1 ? (lL - L) / (lL - 16) : (L - lD) / (250 - lD))); };
+        const sheet = n => {
+          const out = g.createImageData(W, H), d = out.data; d.set(src);
+          const sel = BARS.indexOf(n);
+          for (let t = 0; t < 3; t++) {
+            const from = t === sel ? 1 : (t === 1 ? 0 : t), picked = t === sel, bg = picked ? bgL : bgD, fg = picked ? [16, 16, 16] : [255, 255, 255];
+            for (let y = 0; y < BARS_TH; y++) for (let x = 0; x < BARS_TW; x++) {
+              const o = at(BARS_TILES[t] + x, BARS_TY + y), s0 = at(BARS_TILES[from] + x, BARS_TY + y);
+              if (x < IN || y < IN || x >= BARS_TW - IN || y >= BARS_TH - IN) { d[o] = src[s0]; d[o + 1] = src[s0 + 1]; d[o + 2] = src[s0 + 2]; continue; }
+              const a = ink(t, x, y); for (let ch = 0; ch < 3; ch++) d[o + ch] = Math.round(bg[ch] * (1 - a) + fg[ch] * a);
+            }
+          }
+          const cc = document.createElement('canvas'); cc.width = W; cc.height = H; cc.getContext('2d').putImageData(out, 0, 0); return cc.toDataURL('image/png');
+        };
+        const label = n => {               // tile n's label alone, white on see-through, cropped to its ink
+          const t = BARS.indexOf(n); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+          for (let y = IN; y < BARS_TH - IN; y++) for (let x = IN; x < BARS_TW - IN; x++) if (ink(t, x, y) > .2) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          const w = x1 - x0 + 1, h = y1 - y0 + 1, cc = document.createElement('canvas'); cc.width = w; cc.height = h;
+          const cg = cc.getContext('2d'), im = cg.createImageData(w, h);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = Math.round(255 * ink(t, x0 + x, y0 + y)); }
+          cg.putImageData(im, 0, 0); return { url: cc.toDataURL('image/png'), w, h };
+        };
+        const memo = f => { const m = new Map(); return n => (m.has(n) || m.set(n, f(n)), m.get(n)); };
+        res({ sheet: memo(sheet), label: memo(label) });
+      } catch (e) { res(null); }
+    };
+    i.src = BARS_JPG;
+  }));
+}
+// Her 1 Dec: "I need to be able to move those green bars ... and those gray bars": each song's waveform slides
+// sideways under the finger to pick where the transition happens. The full waveforms are her own exports
+// (figma/song1.svg 685 wide, song2.svg 525 wide); the screen shows song 1 from x 465 and song 2 starting at x 128.
+const WAVES = [
+  { src: 'figma/song1.svg', at: [-465, 205], is: n => n.getAttribute('fill') === '#1CD05E' && +n.getAttribute('y') > 200 && +n.getAttribute('y') < 320 || (n.getAttribute('y') === '205' && n.getAttribute('width') === '218'), span: [-140, 465], y: [195, 318] },
+  { src: 'figma/song2.svg', at: [128, 345], is: n => n.getAttribute('fill') === '#AEB2B5' && +n.getAttribute('y') > 340 && +n.getAttribute('y') < 425, span: [-293, 152], y: [318, 440] },
+];
+const waveText = new Map();
+const waveSvg = src => { if (!waveText.has(src)) waveText.set(src, fetch(src).then(r => r.text()).catch(() => null)); return waveText.get(src); };
+const waveShift = [0, 0];   // kept while she moves between presets
+function wireWaves(wrap) {
+  const svg = wrap.querySelector('svg'); if (!svg || wrap.querySelector('.wave-drag')) return;
+  const ns = 'http://www.w3.org/2000/svg', groups = [];
+  Promise.all(WAVES.map(w => waveSvg(w.src))).then(texts => {
+    if (!wrap.isConnected || texts.some(t => !t)) return;
+    WAVES.forEach((w, k) => {
+      const hers = [...svg.querySelectorAll('rect')].filter(w.is); if (!hers.length) return;
+      const doc = new DOMParser().parseFromString(texts[k], 'image/svg+xml').documentElement;
+      const g = document.createElementNS(ns, 'g'); g.setAttribute('transform', `translate(${w.at[0] + waveShift[k]} ${w.at[1]})`);
+      [...doc.childNodes].forEach(n => g.appendChild(document.importNode(n, true)));
+      hers[0].before(g); hers.forEach(n => (n.style.display = 'none')); groups[k] = g;
+    });
+  });
+  const pad = document.createElement('div'); pad.className = 'wave-drag';
+  Object.assign(pad.style, { position: 'absolute', left: '0', top: '195px', width: '360px', height: '245px', touchAction: 'none', zIndex: 1, pointerEvents: 'auto' });
+  let k = -1, x0 = 0, s0 = 0, moved = false, anim = 0;
+  const place = (kk, v) => { const w = WAVES[kk]; waveShift[kk] = Math.min(w.span[1], Math.max(w.span[0], v));
+    groups[kk].setAttribute('transform', `translate(${w.at[0] + waveShift[kk]} ${w.at[1]})`); };
+  pad.addEventListener('pointerdown', e => {
+    const r = stage.getBoundingClientRect(), y = (e.clientY - r.top) / (r.width / 360);
+    k = WAVES.findIndex(w => y >= w.y[0] && y < w.y[1]); if (k < 0 || !groups[k]) return (k = -1);
+    cancelAnimationFrame(anim); x0 = e.clientX; s0 = waveShift[k]; moved = false; try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  pad.addEventListener('pointermove', e => {
+    if (k < 0) return; const kk = stage.getBoundingClientRect().width / 360;
+    if (Math.abs(e.clientX - x0) > 6) moved = true;
+    if (moved) place(k, s0 + (e.clientX - x0) / kk);
+  });
+  // WCAG 2.2 "dragging movements" (her 2 Dec yes): a single tap works too. Tap a spot on either waveform and that
+  // spot glides to the middle of the screen, where the transition happens (280 ms, eases out: nothing snaps).
+  pad.addEventListener('pointerup', e => {
+    if (k < 0) return; const kk = k; k = -1; if (moved) return;
+    const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width / 360);
+    const from = waveShift[kk], to = Math.min(WAVES[kk].span[1], Math.max(WAVES[kk].span[0], from + (180 - x))), t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / 280), ease = 1 - Math.pow(1 - p, 3);
+      place(kk, from + (to - from) * ease); if (p < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  });
+  pad.addEventListener('pointercancel', () => (k = -1));
+  wrap.appendChild(pad);
+}
+function wirePresets(wrap, slug) {
+  const svg = wrap.querySelector('svg'); if (!svg || wrap.querySelector('.hscroll')) return;
+  const prefix = slug.startsWith('s1-') ? 's1-' : '', chosen = (slug.match(/-(fade|rise|blend|wave)$/) || [, 'auto'])[1];
+  hideIn(svg, 13, 576, 400, 615);
+  const row = document.createElement('div'); row.className = 'hscroll';
+  Object.assign(row.style, { left: '0px', top: '576px', width: '360px', height: '39px' });   // edge to edge, her row 13 in
+  const strip = document.createElement('div'); strip.className = 'chips-strip'; Object.assign(strip.style, { width: '661px', height: '39px', marginLeft: '13px' });
+  const img = new Image(); img.src = `figma/presets-${chosen}.svg`; img.alt = ''; img.draggable = false; img.style.height = '39px'; img.style.width = '645px';
+  strip.appendChild(img); row.appendChild(strip); wrap.appendChild(row);
+  row.scrollLeft = presetScroll; row.addEventListener('scroll', () => (presetScroll = row.scrollLeft), { passive: true });
+  for (const [p, x] of PRESET_AT) hot(strip, x, 0, 70, 39, () => go(`${prefix}5-mix-screen${p ? '-' + p : ''}`), p || 'auto');
+}
+const PLAY_SECONDS_OF = () => Number(settings.speed) || 8;   // line starts at x 23 and runs to the right edge of the waveform
+function wirePlayer(wrap) {
+  const svg = wrap.querySelector('svg');
+  const line = svg.querySelector('line[x1="23"][y1="172"]');
+  const play = svg.querySelector('path[d^="M188.562 310.094"]');
+  if (!line || !play) return;
+  line.classList.add('playhead');
+  const ns = 'http://www.w3.org/2000/svg';
+  const pause = document.createElementNS(ns, 'g');
+  for (const x of [173.6, 182.4]) {
+    const r = document.createElementNS(ns, 'rect');
+    Object.entries({ x, y: 303.3, width: 4.2, height: 15.5, rx: 1.2, fill: 'white' }).forEach(([k, v]) => r.setAttribute(k, v));
+    pause.appendChild(r);
+  }
+  pause.style.display = 'none';
+  play.after(pause);
+  let playing = false, pos = 0, from = 0, started = 0, raf = 0;
+  const place = (x, secs) => { line.style.transitionDuration = secs + 's'; line.style.transform = `translateX(${x}px)`; };
+  const end = () => { playing = false; play.style.display = ''; pause.style.display = 'none'; pos = 0; place(0, 0); };
+  const toggle = () => {
+    if (!playing) {
+      if (pos >= PLAYHEAD_END - 23) pos = 0, place(0, 0);
+      const left = (PLAYHEAD_END - 23 - pos) / (PLAYHEAD_END - 23) * PLAY_SECONDS_OF();
+      playing = true; started = performance.now(); from = pos;
+      play.style.display = 'none'; pause.style.display = '';
+      line.getBoundingClientRect();
+      place(PLAYHEAD_END - 23, left);
+      clearTimeout(raf); raf = setTimeout(end, left * 1000);
+    } else {
+      clearTimeout(raf);
+      const span = PLAYHEAD_END - 23;
+      pos = Math.min(span, from + (performance.now() - started) / 1000 / PLAY_SECONDS_OF() * span);
+      playing = false; play.style.display = ''; pause.style.display = 'none';
+      place(pos, 0);
+    }
+  };
+  const btn = document.createElement('div');
+  btn.className = 'hot quiet';
+  Object.assign(btn.style, { left: '154px', top: '285px', width: '52px', height: '52px', borderRadius: '26px' });
+  // pushed down like every play button: the icon shrinks a little, no grey
+  // the whole round button (glow, ring, metal face and icon) presses, not just the icon (her 1 Dec ask)
+  const whole = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const root = svg.querySelector('g') || svg, near = [];
+  // the button's own shapes, found by their centre and size from their attributes (measuring shapes froze phones ~20 ms)
+  const centred = n => { const c = n.matches('circle, ellipse') ? n : n.querySelector(':scope > circle, :scope > ellipse, :scope > g > circle, :scope > g > ellipse'); if (!c) return false;
+    const cx = +c.getAttribute('cx'), cy = +c.getAttribute('cy'), r = +(c.getAttribute('r') || c.getAttribute('rx'));
+    return Math.abs(cx - 180) < 6 && Math.abs(cy - 311) < 6 && r > 8 && r < 38; };
+  const kids = [...root.children];
+  for (const n of kids) if (n !== play && n !== pause && centred(n)) near.push(n);
+  // every layer from the button's first shape to its icon, in her order (glow, ring, metal face, icon): none left out
+  const ends = [...near, play, pause].filter(n => n.parentNode === root).map(n => kids.indexOf(n));
+  if (ends.length) { const a = Math.min(...ends), b = Math.max(...ends); kids[a].before(whole); kids.slice(a, b + 1).forEach(n => whole.appendChild(n)); }
+  if (!whole.contains(play)) whole.appendChild(play); if (!whole.contains(pause)) whole.appendChild(pause);
+  // iPhone Safari doesn't reliably draw a CSS transform on an SVG group (her 1 Dec: "it doesn't squish"), so the
+  // press sets the SVG's own transform attribute, eased frame by frame, about the button's centre (180, 311)
+  let downAt = 0, sc = 1, anim = 0;
+  const squish = (to, ms) => { cancelAnimationFrame(anim); const s0 = sc, t0 = performance.now();
+    const f = now => { const t = Math.min(1, (now - t0) / ms), e = 1 - (1 - t) * (1 - t); sc = s0 + (to - s0) * e;
+      whole.setAttribute('transform', `translate(180 311) scale(${sc}) translate(-180 -311)`); if (t < 1) anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f); };
+  btn.addEventListener('pointerdown', () => { downAt = performance.now(); squish(.9, 90); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => holdThen(downAt, () => squish(1, 180))));
+  btn.title = 'play / pause';
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  stage.appendChild(btn);
+}
+
+
+// ---------- The mixed playlist, scrollable ----------
+// Her frames each show one moment of the same playlist, so it is stitched into one long, real scrolling page from
+// her own pixels (nothing redrawn), in her 124px rhythm (a song row, then the transition chip under it):
+//   header      4a (playing) / 4b (paused), y 0–466: cover, title, buttons, chips
+//   songs 1–4   scroll-continues / pause, rows from y 142: Run Your Mouth, No.1, Bed & Money, Raining Tomorrow
+//   songs 5–8   fade frame, rows from y 170: Pobre Niña, To Zion, Shea Butter Baby, RUNNING IN PLACE
+//   chips       Auto from scroll-continues; a saved transition's chip from that preset's frame
+//   sticky bar  scroll-continues / pause, y 0–142: the collapsed blue header + chips, fades in as the big one leaves
+//   bottom      mini player from 1-playlist-view (playing) / 4b (paused), y 646–702, and the tab bar from
+//               1-playlist-view, y 702–783: the one frame with no songs printed under them. NAV B lets the
+//               scrolling list show faintly through the tab bar (90%), like real Spotify.
+// Her West Coast Love row sits under the blue bar in every frame, so it can't be cut out cleanly; the list goes
+// Raining Tomorrow → Pobre Niña.
+const MIXED = /^(mix-pre|4a-listen-scroll|4b-listen-scroll|scroll-continues|pause|(s1-)?(fade|rise|blend|wave|custom))$/;
+const HEAD = 466, PITCH = 124, STICKY = 142, BOTTOM_Y = 646, NAV_Y = 702;
+// be easy's 12 songs, from her Figma lists (exported 30 Nov). MIX_ORDER is the order Smart Reorder gives (her Review list),
+// UNMIX_ORDER the order before mixing (her Edit Playlist list). Rows are cut from those lists, see-through copies.
+const MIX_ORDER = ['Run Your Mouth', 'No.1', 'Bed & Money', 'Raining Tomorrow', 'Play Fight', 'West Coast Love', 'Pobre Niña',
+  'To Zion', 'Shea Butter Baby', 'RUNNING IN PLACE', 'CREEPIN', 'Red Leather'];
+const UNMIX_ORDER = ['Run Your Mouth', 'Pobre Niña', 'Play Fight', 'Raining Tomorrow', 'No.1', 'Shea Butter Baby', 'West Coast Love',
+  'To Zion', 'RUNNING IN PLACE', 'Bed & Money', 'CREEPIN', 'Red Leather'];
+const SONGS = MIX_ORDER;
+// the plain playlist's order as she saved it in Edit Playlist (her 1 Dec: drag by the handle, Save shows it on the playlist)
+const PLAIN_ORDER = [...UNMIX_ORDER]; let plainDraft = null;
+const editRow = name => UNMIX_ORDER.indexOf(name);   // her Edit Playlist rows picture keeps her original order
+const REVIEW = { src: 'figma/review-rows.png', w: 362, h: 1545, cover: k => 78 + 124 * k, chip: k => 122 + 124 * k };
+const EDITL = { src: 'figma/edit-rows.png', w: 362, h: 1509, cover: j => 42 + 124 * j, chip: j => 86 + 124 * j };
+// Mix on, before Smart Reorder ('mix-pre'): the songs keep their order, with her Edit Playlist list's chips between them
+const HARD_BLEND_PRE = new Set([0, 1, 3, 6, 8]);
+const HARD_BLEND = new Set([5]);              // West Coast Love → Pobre Niña: her Review list shows a hard blend there
+function cut(src, iw, ih, sx, sy, w, h, x, y) {
+  const d = document.createElement('div'); d.className = 'slice';
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const i = new Image(); i.src = src; i.alt = ''; i.draggable = false;
+  Object.assign(i.style, { position: 'absolute', left: -sx + 'px', top: -sy + 'px', width: iw + 'px', height: ih + 'px' });
+  d.appendChild(i); return d;
+}
+// a song's row (cover, title, artists) from her lists, cover landing at x 13 like her playlist rows
+// her text runs to x 273.3 in these lists (bpm starts at 283.9), so the cut ends at 274.5: no letter is chopped and no bpm digit sneaks in
+const songRow = (L, k, coverAbove, h, y) => cut(L.src, L.w, L.h, 40, L.cover(k) - coverAbove, 234.5, h, 40 - 29.25, y);
+// The song that's playing. Tapping any row plays it: its title turns green with the bouncing bars in front (the
+// title moves right to make room, like Spotify), and the mini player switches to its cover, title and artist.
+let nowPlaying = 'Run Your Mouth';
+const boxFor = name => { const k = MIX_ORDER.indexOf(name); return { L: REVIEW, b: SONG_BOXES.mixed[k], k }; };
+function markRow(row, L, b, coverAbove, playing) {
+  row.querySelectorAll('.np').forEach(n => n.remove());
+  const top = b.cover - coverAbove, [t0, t1, t2, t3] = b.title, dx = -29.25;
+  const patch = document.createElement('div'); patch.className = 'np np-patch';
+  Object.assign(patch.style, { left: t0 + dx - 1 + 'px', top: t1 - top - 1 + 'px', width: t2 - t0 + 2 + 'px', height: t3 - t1 + 2 + 'px' });
+  const title = cut(L.src, L.w, L.h, t0 - 1, t1 - 1, t2 - t0 + 2, t3 - t1 + 2, t0 + dx - 1 + 15, t1 - top - 1);
+  title.classList.add('np', 'np-title');
+  const eq = document.createElement('div'); eq.className = 'np eq' + (playing ? '' : ' paused');
+  eq.innerHTML = '<i></i><i></i><i></i>'; Object.assign(eq.style, { left: t0 + dx + 'px', top: t1 - top + .4 + 'px' });
+  row.append(patch, title, eq);
+}
+function paintMiniSong(layer) {
+  if (layer.dataset.song === nowPlaying) return;
+  layer.dataset.song = nowPlaying; layer.replaceChildren();
+  const { L, b } = boxFor(nowPlaying), k = .84;                       // her mini title is 0.84 × her list title
+  const scaled = (sx, sy, w, h, x, y, sc) => { const c = cut(L.src, L.w, L.h, sx, sy, w, h, x, y); Object.assign(c.style, { transformOrigin: '0 0', transform: `scale(${sc})` }); return c; };
+  layer.append(scaled(42.25, b.cover, 43, 43, 14, 11, 36 / 43));        // cover: her mini cover is 36 square at (14, 657)
+  const [t0, t1, t2, t3] = b.title, [a0, a1, a2, a3] = b.artist;
+  // one line, "Title • Artist", both at her mini size (her list sets artists smaller than titles, so they scale up more)
+  const line = document.createElement('div'); line.className = 'mini-line';
+  Object.assign(line.style, { position: 'absolute', left: '58.2px', top: 663.8 - 646 - 1 + 'px', width: 266 - 58.2 + 'px', height: '12px', overflow: 'hidden' });
+  const tw = (t2 - t0 + 1) * k, ka = k * 1.19;
+  line.append(scaled(t0 - .5, t1 - .5, t2 - t0 + 1, t3 - t1 + 1, 0, 1 - .5 * k, k));
+  const dot = document.createElement('div'); dot.className = 'mini-dot'; Object.assign(dot.style, { left: tw + 3.6 + 'px', top: '4.4px' });
+  line.append(dot, scaled(a0 - .5, a1 - .5, a2 - a0 + 1, a3 - a1 + 1, tw + 9.6, 1 - .5 * ka, ka));
+  if (tw + 9.6 + (a2 - a0 + 1) * ka > 266 - 58.2) line.style.webkitMaskImage = line.style.maskImage = 'linear-gradient(90deg, #000 calc(100% - 18px), transparent)';   // too long: fades out at the edge, no letter cut
+  layer.append(line);
+}
+const presets = { 0: '', 5: '' };                  // song 1 → 2 (Run Your Mouth → No.1) and song 6 → 7 (To Zion → Shea Butter Baby)
+function playlistState(slug) {
+  const m = slug.match(/^(s1-)?(fade|rise|blend|wave|custom)$/);
+  if (m) presets[m[1] ? 0 : 7] = m[2];
+  const playing = slug === '4a-listen-scroll' || slug === 'scroll-continues' || slug === 'mix-pre';
+  const scroll = /^(scroll-continues|pause)$/.test(slug) ? HEAD - STICKY : (m && !m[1]) ? HEAD + 6 * PITCH - 170 : 0;
+  return { playing, scroll };
+}
+function slice(slug, srcY, h, y, srcX = 0, w = 360, x = srcX) {
+  const d = document.createElement('div');
+  d.className = 'slice'; Object.assign(d.style, { top: y + 'px', height: h + 'px', left: x + 'px', width: w + 'px' });
+  load(slug).then(i => { const c = i.cloneNode(); c.style.top = -srcY + 'px'; c.style.left = -srcX + 'px'; d.appendChild(c); });
+  return d;
+}
+// Her 1 Dec ask: EVERY button gets a little smaller while pressed and comes back to size on release. Her buttons are
+// drawn inside her frame pictures, so the press lifts that spot out of the picture under the finger, fills the spot
+// behind it with the colour around it (read from a colour map of that same picture: screens-phone/px, figma/px), and
+// shrinks it 5% from its centre. Song rows and "tap outside" areas aren't buttons and don't shrink.
+const pxCache = new Map(), pxReady = new Map();   // pxReady: colour maps already read, usable the instant a finger lands
+const pxMap = src0 => {
+  const src = orig(src0);
+  const m = src.match(/(screens-phone|figma|screens)\/([^/?]+)\.svg/);
+  const u = m ? src.replace(/(screens-phone|figma|screens)\/([^/?]+)\.svg.*$/, (_, f, n) => `${f === 'screens' ? 'screens-phone' : f}/px/${n}.png`) : src;
+  if (!pxCache.has(u)) pxCache.set(u, new Promise(res => { const i = new Image(); i.onload = () => {
+    try { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(i, 0, 0); g.getImageData(0, 0, 1, 1); const m = { g, w: i.naturalWidth, h: i.naturalHeight }; pxReady.set(src, m); res(m); } catch (e) { res(null); } };
+    i.onerror = () => res(null); i.src = u; }));
+  return pxCache.get(u);
+};
+function pressAny(e) {
+  const d = e.target.closest && e.target.closest('.hot');
+  if (!d || d.classList.contains('quiet') || stage.querySelector('.press-lift')) return;
+  const k = stage.getBoundingClientRect().width / 360, hr = d.getBoundingClientRect();
+  const w = hr.width / k, h = hr.height / k;
+  if (w * h > 200 * 120 || (w >= 280 && h >= 50 && (hr.left - stage.getBoundingClientRect().left) / k < 2)) return;   // song rows (full width from the edge) and tap-outside areas
+  // the picture you see under the button: pictures ignore taps, so for this one look they're made findable by place
+  const cx = hr.left + hr.width / 2, cy = hr.top + hr.height / 2;
+  stage.classList.add('probe');
+  const hits = document.elementsFromPoint(cx, cy).filter(n => !d.contains(n) && !n.closest('.leave, .press-lift'));
+  stage.classList.remove('probe');
+  let under = hits.find(n => n.tagName === 'IMG');
+  // Edit transition screens are live SVG (her playhead moves): the press lifts the same spot from her frame picture
+  const svgHit = hits.find(n => n instanceof SVGElement);
+  if (svgHit && (!under || hits.indexOf(svgHit) < hits.indexOf(under))) {
+    let root = svgHit; while (root.ownerSVGElement) root = root.ownerSVGElement;
+    const pic = new Image(); pic.src = srcOf(current); pic.getBoundingClientRect = () => root.getBoundingClientRect(); under = pic;
+  }
+  if (!under) return;
+  // iPhone Safari drops a tap if something appears a moment after the finger lands, so the press only happens when
+  // its colour map is already read (they're read ahead for every picture on screen); otherwise this press is skipped
+  const map = pxReady.get(orig(under.currentSrc || under.src));
+  if (!map) { pxMap(under.currentSrc || under.src); return; }
+  const ir = under.getBoundingClientRect(), iw = ir.width / k, ih = ir.height / k;
+  const ox = (hr.left - ir.left) / k, oy = (hr.top - ir.top) / k;     // the tap area's spot inside that picture
+  const sx = map.w / iw, sy = map.h / ih;
+  const px = (x, y) => { x = Math.round(x * sx); y = Math.round(y * sy); return x < 0 || y < 0 || x >= map.w || y >= map.h ? null : map.g.getImageData(x, y, 1, 1).data; };
+  // the colour around the tap area (or see-through), then the button's real outline: walk out from the centre until
+  // the picture turns into that surround. The press then shrinks exactly the button, centred, with its own corners.
+  const ring = [[ox - 2, oy + h / 2], [ox + w + 2, oy + h / 2], [ox + w / 2, oy - 2], [ox + w / 2, oy + h + 2]].map(([x, y]) => px(x, y)).filter(Boolean);
+  const clear = !ring.length || ring.some(c => c[3] < 25);
+  const solid = ring.filter(c => c[3] >= 25).sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
+  const bg = clear ? null : solid[Math.floor(solid.length / 2)];
+  const isBg = c => !c || (clear ? c[3] < 25 : Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) < 14);
+  const mx = ox + w / 2, my = oy + h / 2, step = 0.5, lim = 14;
+  let bx0 = ox, bx1 = ox + w, by0 = oy, by1 = oy + h, rad = parseFloat(d.style.borderRadius) || Math.min(h / 2, 14);
+  if (!isBg(px(mx, my))) {
+    const out = (dx, dy, from, max) => { let t = 0; while (t < max && !isBg(px(mx + dx * (t + step), my + dy * (t + step)))) t += step; return t; };
+    const L = out(-1, 0, 0, w / 2 + lim), R = out(1, 0, 0, w / 2 + lim), U = out(0, -1, 0, h / 2 + lim), D = out(0, 1, 0, h / 2 + lim);
+    bx0 = mx - L; bx1 = mx + R; by0 = my - U; by1 = my + D;
+    // corner: how far the left edge's column is shorter than the full height
+    let t = 0; const ex = bx0 + 0.6; while (t < (by1 - by0) / 2 && isBg(px(ex, by0 + t))) t += step;
+    rad = Math.min((by1 - by0) / 2, Math.max(0, t * 1.9));
+  }
+  const bw = bx1 - bx0, bh = by1 - by0;
+  if (bw < 6 || bh < 6) return;
+  // Her 1 Dec (12:48): "as if it was a flat image ... made the whole thing just smaller on a center point", no
+  // outline left behind, nothing shifted. So the press copies the button PLUS a margin of what's around it (region R),
+  // and scales that flat copy 5% about the button's own centre. The margin is wider than the 5% shrink, so the
+  // original button's edge always stays covered by the copy: nothing of it shows around the pressed one.
+  const m = Math.max(6, 0.06 * Math.max(bw, bh));
+  const rx0 = Math.max(0, bx0 - m), ry0 = Math.max(0, by0 - m), rx1 = Math.min(iw, bx1 + m), ry1 = Math.min(ih, by1 + m);
+  const rw = rx1 - rx0, rh = ry1 - ry0, ocx = (bx0 + bx1) / 2 - rx0, ocy = (by0 + by1) / 2 - ry0;
+  const parent = d.parentElement, left = (parseFloat(d.style.left) || 0) + (rx0 - ox), top = (parseFloat(d.style.top) || 0) + (ry0 - oy);
+  const lift = document.createElement('div'); lift.className = 'press-lift';
+  Object.assign(lift.style, { position: 'absolute', left: left + 'px', top: top + 'px', width: rw + 'px', height: rh + 'px',
+    zIndex: getComputedStyle(d).zIndex === 'auto' ? '' : getComputedStyle(d).zIndex, pointerEvents: 'none' });   // same layer as the tap area, just under it
+  const piece = document.createElement('div');
+  Object.assign(piece.style, { position: 'absolute', inset: '0', overflow: 'hidden', transition: 'transform 90ms ease', transformOrigin: `${ocx}px ${ocy}px` });
+  if (!clear) {
+    // a solid picture stays as it is under the copy, so the copy's own edge fades out over the outer half of the
+    // margin (no hard rectangle on a gradient); the fade still sits outside the original button's edge
+    const f = m / 2, g = dir => `linear-gradient(${dir}, transparent 0, #000 ${f}px, #000 calc(100% - ${f}px), transparent 100%)`;
+    piece.style.webkitMaskImage = piece.style.maskImage = `${g('to right')}, ${g('to bottom')}`;
+    piece.style.webkitMaskComposite = 'source-in'; piece.style.maskComposite = 'intersect';
+  }
+  // the copy is the same picture as a background, sized and shifted directly (a cloned <img> in a clipped box was
+  // drawn a few points off in iPhone Safari: her 12:48 "shifted" press)
+  Object.assign(piece.style, { backgroundImage: `url("${under.currentSrc || under.src}")`, backgroundRepeat: 'no-repeat',
+    backgroundSize: `${iw}px ${ih}px`, backgroundPosition: `${-rx0}px ${-ry0}px` });
+  lift.appendChild(piece);
+  let hole = '', holed = false;
+  if (clear) {                                     // a see-through picture (chips, presets): a square hole the size of R,
+    if (!under.isConnected) return;                // its edge out in the see-through margin, so no button pixel is cut
+    hole = under.style.clipPath || ''; holed = true;
+    const W = iw, H = ih;
+    under.style.clipPath = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${rx0}px ${ry0}px, ${rx0}px ${ry1}px, ${rx1}px ${ry1}px, ${rx1}px ${ry0}px, ${rx0}px ${ry0}px)`;
+  }
+  parent.insertBefore(lift, d);
+  const downAt = performance.now();
+  let released = false;
+  const up = () => {
+    if (released) return; released = true;
+    ['pointerup', 'pointercancel'].forEach(t => removeEventListener(t, up, true));
+    holdThen(downAt, () => {
+      piece.style.transition = 'transform 180ms ease'; piece.style.transform = '';
+      setTimeout(() => { lift.remove(); if (holed) under.style.clipPath = hole; }, 190);
+    });
+  };
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, up, true));
+  addEventListener('release-presses', up, { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => { piece.style.transform = 'scale(.95)'; }));
+}
+// A tap on a phone is often under 80 ms, too quick to see a press. Every press stays down at least 130 ms, then
+// springs back, so each tap shows the button going smaller and back (her 1 Dec ask).
+const PRESS_MIN = 130;
+const holdThen = (downAt, fn) => { const left = PRESS_MIN - (performance.now() - downAt); left > 0 ? setTimeout(fn, left) : fn(); };
+function hot(parent, x, y, w, h, onTap, title, pressEl) {
+  const d = document.createElement('div');
+  d.className = 'hot'; d.title = title || '';
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: Math.min(h / 2, 14) + 'px' });
+  const up = () => d.classList.remove('down');
+  // play / pause (her 30 Nov ask): no grey, the button itself shrinks a little as if pushed down
+  if (pressEl) { d.classList.add('quiet'); pressEl.classList.add('pressable'); }
+  let downAt = 0;
+  d.addEventListener('pointerdown', () => { downAt = performance.now(); d.classList.add('down'); if (pressEl) pressEl.classList.add('pushed'); });
+  const upAll = () => holdThen(downAt, () => { up(); if (pressEl) pressEl.classList.remove('pushed'); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => d.addEventListener(e, upAll));
+  // acts the moment the finger lifts (her 1 Dec "doesn't respond quickly": a 90 ms wait here made every tap feel slow)
+  d.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; onTap(); });
+  parent.appendChild(d);
+}
+function chipSrc(i) {
+  const p = presets[i];
+  if (i === 0 && p) return [`s1-${p}`, 484 + 44];
+  if (i === 7 && p) return [p, 312 + 44];       // To Zion → Shea Butter Baby
+  return [null];
+}
+
+// Spotify's "Find on this page" bar sits above the cover, hidden until you pull the playlist down (from her
+// recording, 8.2 s). The page starts scrolled past it; its band above the header stretches the header's own top.
+// The top row of a screen, as a 360 × 1 picture, stretched to fill bands above it (the pulled-down search area, and
+// the strip under the phone's status bar once the frame sits lower), so the screen's colour runs to the top.
+// made ahead of time by tools/make-strips.py (a page isn't allowed to read pixels out of these SVGs)
+const topStrip = slug => Promise.resolve(`screens-phone/strips/${slug}.png`);
+function findZone(body, headSrc) {
+  const u = FIND_X / 16;                          // frame units per point
+  const Z = Math.ceil(FIND_TOP + FIND_H + 60 * u - 59);   // the cover's top sits 60pt under the bar, as in Spotify
+  const band = document.createElement('div'); band.className = 'slice'; band.style.top = '0px'; band.style.height = Z + 60 + 'px';
+  band.style.webkitMaskImage = band.style.maskImage = 'linear-gradient(#000 calc(100% - 30px), transparent)';   // melts into the header, no seam
+  topStrip(headSrc).then(u => { if (u) band.style.background = `url(${u}) 0 0 / 360px ${Z + 60}px`; });
+  const bar = document.createElement('div'); bar.className = 'find';
+  Object.assign(bar.style, { left: FIND_X + 'px', right: FIND_X + 'px', top: FIND_TOP + 'px', height: FIND_H + 'px',
+    borderRadius: 4 * u + 'px', padding: `0 ${8 * u}px`, gap: 9 * u + 'px', fontSize: 12.9 * u + 'px' });
+  bar.style.setProperty('--icon', 15 * u + 'px');
+  bar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Find on this page';
+  body.append(band, bar);
+  return Z;                                        // how far everything below moves down (the page starts scrolled past it)
+}
+
+// Traced from her recording, in points from the front card's top-left. Front card: 27.7 x 39.7, 2pt cream border,
+// 4pt corners, a still of the playlist's first song inside (Run Your Mouth's cover, cut from her Review list).
+// Behind it only a beige wedge shows: straight left side at 30pt (a dark 2.3pt gap from the front card), rounded
+// top-right corner at (33, 9.3), right side slanting in to a sharp point at (30, 31.3).
+const VIDEO_THUMB = `<svg viewBox="0 0 34 40" aria-hidden="true">
+  <path d="M30 6.3 H31 Q33.2 6.4 33.1 9.3 L30 31.3 Z" fill="#D2CAA3"/>
+  <rect x="1" y="1" width="25.7" height="37.7" rx="3" fill="none" stroke="#F6EFCF" stroke-width="2"/>
+</svg>`;
+
+// ---------- Spotify's playlist scroll, layer by layer (from her 30 Nov recording of the real app) ----------
+// Scrolling down:  the cover rises at half the page's speed, shrinks to 85% and fades out by 230px; the top bar
+// (her collapsed blue bar with the title) fades in from 230 to 290px; the play button scrolls with the page until
+// it reaches the bar, then docks there; the chips row scrolls up and sticks under the bar, songs sliding under it.
+// Scrolling back reverses all of it; pulling past the top shows Find on this page and the cover doesn't stretch.
+// Docking uses the browser's own sticky positioning, so it stays glued to the finger even mid-fling.
+// Header sizes, from the real Mix screen on a 402pt iPhone: title line centred 86pt, chips row centred 138pt, so in
+// her frame the chips dock at y 92 and the fading header runs to y 160.
+const CHIPS_DOCK = 92, BAR_H = 160;
+function stickyLayer(body, fromY, toY, z, top, h, left = 0, w = 360) {
+  const wrap = document.createElement('div');
+  Object.assign(wrap.style, { position: 'absolute', left: '0', width: '360px', top: fromY + 'px', height: Math.max(h, toY - fromY) + 'px', zIndex: z, pointerEvents: 'none' });
+  const child = document.createElement('div');
+  Object.assign(child.style, { position: 'sticky', top: top + 'px', marginLeft: left + 'px', width: w + 'px', height: h + 'px', pointerEvents: 'auto' });
+  wrap.appendChild(child); body.appendChild(wrap);
+  return child;
+}
+// her sparkle as its own two layers (the streak behind the square, the glows on top, cut from her cover), over the plain
+// square: hidden = faded out 64pt to the left, where Mix on starts it and Mix off sends it
+const MIX_EASE = 'cubic-bezier(.45,0,.85,.6)', UNMIX_EASE = 'cubic-bezier(.15,.4,.55,1)';   // her clip: slow start, quick end; Mix off the mirror
+// the fading page's chips already read the new ones, so the two rows never show on top of each other
+function swapChips(page, src, w) { page.querySelectorAll('.chips-strip > img').forEach(i => { i.src = src; i.style.width = w + 'px'; }); }
+function sparkleLayers(cover, hidden) {
+  cover.src = 'icons/cover-plain.svg';
+  const layer = src => { const i = new Image(); i.className = 'slice'; i.alt = ''; i.draggable = false; i.src = src;
+    Object.assign(i.style, { top: cover.style.top, left: cover.style.left || '60px', width: '240px', height: '260px', zIndex: 1, transformOrigin: cover.style.transformOrigin,
+      opacity: hidden ? 0 : 1, transform: (cover.style.transform || '') + (hidden ? ' translateX(-64px)' : '') }); return i; };
+  const sb = layer('icons/sparkle-back.png'), sf = layer('icons/sparkle-front.png');
+  cover.before(sb); cover.after(sf); return [sb, sf];
+}
+function layeredHeader(body, sc, o) {
+  // o: { OFF, headH, total, head, bare, bar, play, chips, playClip, onPlay, onMix }
+  // her header from its very first row: the top 30 used to show the end of the Find strip fading into the page's dark
+  // colour, a band that isn't in her Figma (her 1 Dec "different gradient at the top")
+  const back = slice(o.bare, 0, 290, o.OFF); back.style.zIndex = 1;
+  // her cover exactly as her Figma layers it (4a-listen-scroll): the blurred streak BEHIND the cover, the 219 square
+  // (4 corners, her blue gradient), then the three glows and two light streaks ON TOP; plain playlist = the square alone
+  const cover = new Image(); cover.className = 'slice pl-cover'; cover.alt = ''; cover.draggable = false;
+  cover.src = o.head === '1-playlist-view' ? 'icons/cover-plain.svg' : 'icons/cover-mixed.png';
+  Object.assign(cover.style, { top: o.OFF + 30 + 'px', left: '60px', width: '240px', height: '260px', zIndex: 1, transformOrigin: '50% 29px' });
+  const rest = slice(o.bare, 290, o.headH - 290, o.OFF + 290); rest.style.zIndex = 2;
+  // her owner line (spotify.user / Mixed by spotify.user) as its own see-through layer, so Mix on and off swap it at once
+  const owner = new Image(); owner.className = 'slice owner'; owner.alt = ''; owner.draggable = false; owner.src = `icons/owner-${o.head}.svg`;
+  Object.assign(owner.style, { top: o.OFF + 318 + 'px', left: '0', width: '360px', height: '36px', zIndex: 2 });
+  body.append(back, cover, rest, owner);
+  // Mix on, as her 14:31 Spotify recording shows it (60 fps): while the header darkens, the sparkle at the cover's top
+  // edge fades in and slides 64pt to the right, slow at first then quicker, in about 0.55 s. Her sparkle layers (the
+  // streak behind the square, the glows on top, cut from her cover) move over the plain square, then hand back to her
+  // mixed cover, which they match pixel for pixel.
+  if (mixIntro && o.head !== '1-playlist-view' && !(mixIntro = false) && (mixPreScroll ?? 0) < 200) {
+    const [sb, sf] = sparkleLayers(cover, true), ease = MIX_EASE;
+    let started = false;
+    const start = () => { if (started) return; started = true;            // with the darkening: when the old page starts to fade
+      [sb, sf].forEach(i => { i.style.transition = `transform 550ms ${ease}, opacity 550ms ${ease}`; i.style.opacity = 1; i.style.transform = 'none'; });
+      setTimeout(() => { cover.src = 'icons/cover-mixed.png'; (cover.decode ? cover.decode().catch(() => {}) : Promise.resolve()).then(() => { sb.remove(); sf.remove(); }); }, 600); };
+    addEventListener('swap-fade', start, { once: true }); setTimeout(start, 2000);
+  }
+  // Profile picture (her clay character) in place of her grey placeholder, tucked behind the + button like Spotify's
+  const av = document.createElement('div'); av.className = 'avatar';
+  Object.assign(av.style, { top: o.OFF + 326.1 + 'px' });
+  // Spotify's current Video thumbnail: a portrait still of the cover in a light frame, a second card behind it
+  const vid = document.createElement('div'); vid.className = 'vid' + (o.head === '1-playlist-view' ? '' : ' off');
+  Object.assign(vid.style, { top: o.OFF + 383 + 'px' });
+  // the still: Run Your Mouth's cover, filling the card's inside (2pt in, 23.7 x 35.7pt, centred crop)
+  const k = 35.7 * .895 / 43, inW = 23.7 * .895 / k;
+  const still = cut(REVIEW.src, REVIEW.w, REVIEW.h, 42.25 + (43 - inW) / 2, 78, inW, 43, 0, 0);
+  Object.assign(still.style, { left: 2 * .895 + 'px', top: 2 * .895 + 'px', transformOrigin: '0 0', transform: `scale(${k})`, borderRadius: 2.2 / k + 'px' });
+  vid.innerHTML = VIDEO_THUMB; vid.prepend(still);
+  body.append(av, vid);
+  // Spotify's current Mix header (her screenshot, 30 Nov): no hard bar. The header colour runs from the top and fades
+  // into a see-through, blurred dark behind the chips, so songs show faintly through it. Her bar's own colour
+  // (strip from scroll-continues) is the top colour, and her title is cut from her bar and laid on it.
+  const bar = stickyLayer(body, 0, o.total, 3, 0, BAR_H);
+  bar.style.pointerEvents = 'none';
+  const base = document.createElement('div'); base.className = 'mix-base';
+  const colour = document.createElement('div'); colour.className = 'mix-colour';
+  topStrip(o.bar.replace('.bare', '')).then(u => colour.style.backgroundImage = `url(${u})`);   // her bar's own colour
+  const title = new Image(); title.className = 'mix-title'; title.src = 'icons/bar-title.svg'; title.alt = '';
+  bar.append(base, colour, title);
+  const chips = stickyLayer(body, o.OFF + 430, o.total, 4, CHIPS_DOCK, 42);
+  // Her chips row scrolls sideways (Figma: "Frame 433" / "Frame 437", horizontal overflow, 585 / 437 wide), so it's
+  // her full exported row inside its own sideways scroller, sticking under the title when the page scrolls.
+  const row = document.createElement('div'); row.className = 'chips-row';
+  // the row runs edge to edge (chips slide off the screen's edge like Spotify's), starting her chipsX in, 16 spare at the end
+  Object.assign(row.style, { left: '0px', width: '360px' });
+  const strip = document.createElement('div'); strip.className = 'chips-strip'; Object.assign(strip.style, { width: o.chipsW + 16 + 'px', marginLeft: o.chipsX + 'px' });
+  const img = new Image(); img.src = o.chips; img.alt = ''; img.draggable = false; img.style.width = o.chipsW + 'px'; strip.appendChild(img);
+  row.appendChild(strip); chips.appendChild(row);
+  hot(strip, o.mixX, 0, o.mixW, 28, o.onMix, 'Mix');
+  hot(strip, o.detailsX, 0, 133, 28, () => openDetails(o.head), 'Name & details');
+  if (o.onSmart) hot(strip, 149, 0, 120, 28, o.onSmart, 'Smart reorder');
+  hot(strip, o.editX, 0, 69, 28, () => go(o.head === '1-playlist-view' ? PLAIN_EDIT : '3b-edit-manually'), 'Edit');   // the plain playlist edits plainly; Mix adds the mix tools   // Edit opens her Edit Playlist screen (her 1 Dec ask)
+  // Real Spotify docks the play button full size inside the header, on the title's line (her title is centred at
+  // y 66, so the 80px button box, centre 40.5, docks at top 25.5).
+  const play = stickyLayer(body, o.OFF + 362, o.total, 5, 25.5, 80, 286, 74);
+  // her mixed play button drawn from its own Figma layers only (glow, ring, face, icon), so none of her frame's dark
+  // background comes along: no black ring when it docks on the coloured header (her 1 Dec ask)
+  const PLAY_ART = { '4a-listen-scroll': 'icons/play-docked-pause.png', '4b-listen-scroll': 'icons/play-docked-play.png' };
+  const playPiece = src => {
+    if (!PLAY_ART[src]) { const n = slice(src, 362, 80, 0, 286, 74, 0); n.style.clipPath = o.playClip; return n; }
+    const n = new Image(); n.src = PLAY_ART[src]; n.alt = ''; n.draggable = false;
+    Object.assign(n.style, { position: 'absolute', left: '-1px', top: '0px', width: '80px', height: '80px' }); return n;
+  };
+  let pc = playPiece(o.play); play.appendChild(pc);
+  // play <-> pause swaps only this button's picture, so nothing else on the page redraws (no flash)
+  o.swapPlay = src => { const n = playPiece(src); pc.replaceWith(n); pc = n; };
+  play.classList.add('pl-play');
+  if (o.onPlay) hot(play, 12, 14, 54, 54, o.onPlay, 'play / pause', play);
+  hot(body, 140, o.OFF + 384, 36, 36, () => openDetails(o.head), 'More');   // ⋯ → Name & details
+  const onScroll = () => {
+    const s = sc.scrollTop - o.OFF, p = Math.max(0, Math.min(1, s / 230));
+    // Spotify's cover (her 15:09 recording, measured frame by frame): it rides up with the page until its top meets
+    // the bottom of the status bar, then pins there and shrinks from its top edge (0.19% per unit scrolled) while the
+    // title and buttons slide up over it; it stays solid for 27 units after pinning, then fades out by 162.
+    const pinAt = 59 - BACK_TOP, u = Math.max(0, s - pinAt);
+    cover.style.transform = u > 0 ? `translateY(${u}px) scale(${Math.max(.5, 1 - u * 0.0019)})` : '';
+    cover.style.opacity = Math.max(0, Math.min(1, (162 - u) / 135));
+    bar.style.opacity = Math.max(0, Math.min(1, (s - 230) / 60));
+    bar.style.pointerEvents = s > 260 ? 'auto' : 'none';   // once the header shows, taps on it don't fall through to the songs under it
+    if (find) find.style.opacity = Math.max(0, Math.min(1, -s / 24));   // Find shows as the page is pulled down
+
+  };
+  const find = body.querySelector(':scope > .find');
+  sc.addEventListener('scroll', onScroll, { passive: true });
+  // iPhones can deliver the last scroll update late after a fling, which left the header half faded (her 1 Dec
+  // screenshot); so while the page is on screen, the header also follows the scroll position every frame
+  let lastTop = -1, seen = false, tries = 0;
+  const follow = () => { if (sc.isConnected) seen = true; else if (seen || ++tries > 600) return; if (sc.scrollTop !== lastTop) { lastTop = sc.scrollTop; onScroll(); } requestAnimationFrame(follow); };
+  setTimeout(() => requestAnimationFrame(follow), 0);
+  return onScroll;
+}
+function renderPlaylist(slug) {
+  const st = playlistState(slug);
+  const el = document.createElement('div'); el.className = 'scr playlist'; el.style.background = '#121212';   // solid: the page under it never shows through
+  const sc = document.createElement('div'); sc.className = 'pl-scroll';
+  const body = document.createElement('div'); body.className = 'pl-body';
+  let OFF = 0;
+  sc.appendChild(body); el.appendChild(sc);
+  const bottom = document.createElement('div'); bottom.className = 'pl-bottom';
+  el.append(bottom);
+  let onScroll = () => {}, unmix = () => go('1-playlist-view'), playSong = () => {};
+  function paint() {
+    const play = st.playing;
+    body.replaceChildren();
+    const head = play ? '4a-listen-scroll' : '4b-listen-scroll';
+    OFF = findZone(body, head);
+    const pre = slug === 'mix-pre';
+    const recTop = OFF + HEAD + (SONGS.length - 1) * PITCH + 62 + 10;
+    const total = recTop + REC_H + 150;
+    body.style.height = total + 'px';
+    const rows = [], chips = [];
+    recommended(body, recTop);
+    const tpl = play ? 'scroll-continues' : 'pause';
+    const ORDER = pre ? PLAIN_ORDER : SONGS, LST = pre ? EDITL : REVIEW, pic = i => pre ? editRow(ORDER[i]) : i;
+    const BX = pre ? SONG_BOXES.unmixed : SONG_BOXES.mixed, HB = new Set();   // no hard blends on the playlist (her 1 Dec rule)
+    ORDER.forEach((name, i) => {
+      // her 1 Dec evening (9): "Mix is selected … what happened to all the autos and the transitions?": with Mix on the
+      // songs sit apart with a transition between each pair even before Smart Reorder (in their own order then)
+      const top = OFF + HEAD + i * PITCH, RH = 62, above = 18;
+      // row 0 keeps her frame's row (green while it plays); the rest come from her Review list, with her "…"
+      const row = document.createElement('div'); row.className = 'slice'; Object.assign(row.style, { top: top + 'px', height: RH + 'px' });
+      row.append(songRow(LST, pic(i), above, RH, 0), slice(tpl, 142, 62, 0, 300, 60, 300));
+      [...row.children].forEach(c => (c.style.position = 'absolute'));
+      if (name === nowPlaying) markRow(row, LST, BX[pic(i)], above, play);
+      rows.push(body.appendChild(row));
+      hot(body, 0, top, 300, RH, () => playSong(name), name);
+      if (pre && i < ORDER.length - 1) chips.push(body.appendChild(cut(REVIEW.src, REVIEW.w, REVIEW.h, 0, REVIEW.chip(0), 360, 62, 0, top + 62)));   // her Auto (the playlist shows no hard blends)
+      if (!pre && i < SONGS.length - 1) {
+        const [cs, cy] = chipSrc(i);
+        // her 1 Dec rule: the playlist shows only Autos; hard blends show in Edit Playlist and Review only
+        const ci = HARD_BLEND.has(i) ? 4 : i;
+        chips.push(body.appendChild(cs ? slice(cs, cy, 62, top + 62) : cut(LST.src, LST.w, LST.h, 0, LST.chip(ci), 360, 62, 0, top + 62)));
+      }
+    });
+    if (pre && mixIntro) {   // Mix on: the songs spread apart on the plain page first; here the Autos fade in between them
+      chips.forEach(c => { c.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = 'opacity 220ms ease 60ms'; c.style.opacity = 1; })); });
+    }
+    if (reorderIn && !pre) {
+      // Smart Reorder: every song starts where it sat before (plain order and spacing) and glides to its mixed spot,
+      // then the Autos fade in between them
+      const ease = 'cubic-bezier(.2,.9,.25,1)';
+      rows.forEach((r, i) => {
+        const from = OFF + HEAD + PLAIN_ORDER.indexOf(ORDER[i]) * PITCH;   // its slot on the Mix-on page (same spacing, its own order)
+        r.style.transform = `translateY(${from - parseFloat(r.style.top)}px)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => { r.style.transition = `transform 420ms ${ease}`; r.style.transform = ''; }));
+      });
+      // the Autos sit in the same slots before and after, so they stay put while the songs move between them
+    }
+    // Turning Mix off (her pick, 30 Nov): the transition chips fade out, then each song slides back to its spot in
+    // the unmixed order (Play Fight, left out of the mix, fades in at its own spot), then the header changes back.
+    unmix = () => {
+      sc.style.pointerEvents = 'none'; unmixScroll = sc.scrollTop - OFF;   // the pages' tops differ: hand over the scroll past each page's own top
+      // the mirror of Mix on (her 1 Dec: "it literally is the reverse version"): same speeds, run backwards
+      const ease = 'cubic-bezier(.2,.9,.25,1)';
+      // timing from her 14:31 Spotify recording (60 fps), run backwards: Autos fade (~100 ms) while the rows close up
+      // (~160 ms), all done in about a quarter second
+      chips.forEach(c => { c.style.transition = 'opacity 100ms ease'; c.style.opacity = 0; });
+      rows.forEach((r, i) => {
+        const to = OFF + UNMIXED_HEAD + PLAIN_ORDER.indexOf(ORDER[i]) * UNMIXED_PITCH - 10;   // her mixed rows start 10 above the song
+        r.style.transition = `transform 160ms ${ease} 40ms`;
+        r.style.transform = `translateY(${to - parseFloat(r.style.top)}px)`;
+      });
+      // Recommended closes up with the songs. Before Smart Reorder ('mix-pre') the songs already sit at their plain
+      // spots, so it stays put (her 12:45 bug: it jumped up over the first song)
+      const rec = body.querySelector('.rec');
+      if (rec) { rec.style.transition = `transform 160ms ${ease} 40ms`; rec.style.transform = `translateY(${(UNMIXED_HEAD + UNMIX_ORDER.length * UNMIXED_PITCH + 10) - (HEAD + (SONGS.length - 1) * PITCH + 62 + 10)}px)`; }
+      setTimeout(() => { addEventListener('swap-fade', () => {
+        el.querySelectorAll('.owner').forEach(n => (n.src = 'icons/owner-1-playlist-view.svg'));   // the line swaps first
+        swapChips(el, 'figma/chips-unmixed.svg', 437);
+        // then, the mirror of Mix on: the sparkle slides back out to the left and fades while the header lightens
+        const c = el.querySelector('.pl-cover'); if (!c || c.getBoundingClientRect().bottom < 0) return;
+        const t = c.style.transform || '';
+        sparkleLayers(c, false).forEach(i => { i.getBoundingClientRect(); i.style.transition = `transform 550ms ${UNMIX_EASE}, opacity 550ms ${UNMIX_EASE}`; i.style.opacity = 0; i.style.transform = t + ' translateX(-64px)'; });
+      }, { once: true }); go('1-playlist-view'); }, 230);
+    };
+    const nav = slice('1-playlist-view', NAV_Y, 783 - NAV_Y, NAV_Y - BOTTOM_Y);
+    nav.style.opacity = settings.nav === 'clear' ? .9 : 1;
+    bottom.replaceChildren(nav);
+    // play / pause and picking a song change only what changes: the button, the bars, the mini player (no repaint)
+    const refresh = () => {
+      hdr.swapPlay(st.playing ? '4a-listen-scroll' : '4b-listen-scroll');
+      rows.forEach((r, k) => { r.querySelectorAll('.np').forEach(n => n.remove()); if (ORDER[k] === nowPlaying) markRow(r, LST, BX[pic(k)], 18, st.playing); });
+      showMini();
+    };
+    const toggle = () => { st.playing = !st.playing; refresh(); };
+    playSong = name => { if (name !== nowPlaying) songAt = 0; nowPlaying = name; st.playing = true; refresh(); };
+    sc.removeEventListener('scroll', onScroll);
+    const hdr = { OFF, headH: HEAD, total, head, bare: head + '.bare', bar: (play ? 'scroll-continues' : 'pause') + '.bare',
+      play: head, chips: pre ? 'figma/chips-mixed-pre.svg' : 'figma/chips-mixed.svg', chipsX: 13, chipsW: 585, mixX: 76, mixW: 66, detailsX: 432, editX: 277, playClip: 'circle(34px at 38.5px 40.5px)', onPlay: () => toggle(), onMix: () => unmix(),
+      // her 1 Dec evening (3): Smart reorder gets its ring only once Smart Reorder has run; before that, tapping the chip
+      // runs it right here: the ring comes on and the songs glide into their new order
+      onSmart: pre ? () => { if (sc.style.pointerEvents === 'none') return; sc.style.pointerEvents = 'none'; mixPreScroll = sc.scrollTop - OFF; chipReorder = true; go('4a-listen-scroll'); } : null };
+    onScroll = layeredHeader(body, sc, hdr);
+    const showMini = miniPlayer(bottom, () => st.playing, () => toggle());
+    // Every transition chip opens Edit transition, as her Figma links them: the first pair (Run Your Mouth → No.1)
+    // opens s1. 5. Mix screen, every other chip opens 5. Mix screen; a saved preset opens that preset's screen.
+    // Each chip opens Edit transition for ITS two songs (her 30 Nov ask); a hard blend opens Add a bridge song.
+    for (let i = 0; i < ORDER.length - 1; i++) {
+      const y = OFF + HEAD + i * PITCH + 62 + 17;
+      if (HB.has(i)) { const a = MIX_ORDER.indexOf(ORDER[i]), b = MIX_ORDER.indexOf(ORDER[i + 1]); hot(body, 150, y, 160, 42, () => { mixPair = [a, b]; BRIDGE_TO[settings.bridge] && go(BRIDGE_TO[settings.bridge]); }, 'Add bridge song'); continue; }
+      const a = MIX_ORDER.indexOf(ORDER[i]), b = MIX_ORDER.indexOf(ORDER[i + 1]);
+      hot(body, 126, y, 112, 40, () => openTransition(a, b), 'Edit transition');
+    }
+  }
+  paint();
+  let from = (slug === 'mix-pre' || reorderIn) && mixPreScroll != null ? mixPreScroll : st.scroll;   // Smart Reorder keeps the page where it was
+  if (keepScroll != null) { from = keepScroll; keepScroll = null; }
+  el.relScroll = () => sc.scrollTop - OFF;
+  el.restore = () => { sc.scrollTop = from + OFF; onScroll(); };   // run as soon as it's on the stage: no frame at the wrong scroll
+  setTimeout(el.restore, 0);
+  return el;
+}
+
+
+// ---------- Recommended songs + Refresh (the end of every Spotify playlist, from her 15:09 recording) ----------
+// Her recording's section cut at full resolution (1180 x 1490 px at 3x), shown at 360/1206 scale. ⊕ adds the song
+// (turns into Spotify's green check); Refresh swaps the list out and back in.
+const REC_K = 360 / 1206, REC_H = 1490 * REC_K, REC_PLUS_Y = [285, 480, 671, 858, 1053, 1244].map(y => y * REC_K);
+function recommended(body, top) {
+  const box = document.createElement('div'); box.className = 'slice rec';
+  Object.assign(box.style, { top: top + 'px', height: REC_H + 'px' });
+  const img = new Image(); img.src = 'icons/recommended.jpg'; img.alt = ''; img.draggable = false;
+  Object.assign(img.style, { position: 'absolute', left: '0', top: '0', width: 1180 * REC_K + 'px', height: REC_H + 'px' });
+  box.appendChild(img); body.appendChild(box);
+  REC_PLUS_Y.forEach(y => hot(body, 322, top + y - 15, 32, 30, () => {
+    if (box.querySelector(`[data-y="${y}"]`)) return;
+    const ok = document.createElement('div'); ok.className = 'rec-added'; ok.dataset.y = y;
+    Object.assign(ok.style, { left: 1131 * REC_K - .4 + 'px', top: y - 4.6 + 'px' });
+    ok.innerHTML = '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#1CD05E"/><path d="M2.9 5.1 4.4 6.6 7.2 3.7" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    box.appendChild(ok);
+  }, 'Add to playlist'));
+  hot(body, 144.8, top + 407.8, 70.4, 28.6, () => { img.style.opacity = 0; box.querySelectorAll('.rec-added').forEach(n => n.remove()); setTimeout(() => (img.style.opacity = 1), 260); }, 'Refresh');
+  return top + REC_H;
+}
+
+// ---------- The mini player (shared by every playlist) ----------
+// Her mini player with Spotify's icon drawn on it in one fixed spot: pause while playing, play while paused. The white
+// progress line moves while playing at the song's real pace (Run Your Mouth, 2:40, across her 330px track), and keeps
+// its place from screen to screen.
+const PAUSE_ICON = '<svg viewBox="316.75 665.5 18 18"><rect x="319.5" y="666.5" width="3.5" height="16" rx=".5"/><rect x="328.5" y="666.5" width="3.5" height="16" rx=".5"/></svg>';
+// her centroid rule (2 Dec: "there's the optical center and there's the true box center, and you have to go with the optical center"): the triangle sits right of middle so its weight lands where the pause bars sit
+const PLAY_ICON = '<svg viewBox="316.75 665.5 18 18"><path transform="translate(2.35 0)" d="M332.25 674.067C332.583 674.259 332.583 674.741 332.25 674.933L319.5 682.294C319.167 682.487 318.75 682.246 318.75 681.861L318.75 667.139C318.75 666.754 319.167 666.513 319.5 666.706L332.25 674.067Z"/></svg>';
+const SONG_S = 160, TRACK = 330;
+let songAt = 24 / TRACK * SONG_S;            // seconds in: her frames show 24px of 330 played
+function miniPlayer(bottom, isPlaying, toggle) {
+  const base = slice('4b-listen-scroll.mini', BOTTOM_Y, NAV_Y - BOTTOM_Y, 0);
+  // cut to the card itself (her rect 6, 650, 346 × 50, corners 7.5; the progress track runs to 700.5), so nothing
+  // from her frame around the card (the strip above it, a cover peeking out) rides along with the player
+  base.style.clipPath = 'inset(4px 8px 1.5px 6px round 7.5px)';
+  const icon = document.createElement('div'); icon.className = 'mini-icon';
+  const fill = document.createElement('div'); fill.className = 'mini-fill';
+  const song = document.createElement('div'); song.className = 'mini-song';
+  const show = () => { icon.innerHTML = isPlaying() ? PAUSE_ICON : PLAY_ICON; fill.style.width = Math.min(TRACK, songAt / SONG_S * TRACK) + 'px'; paintMiniSong(song); };
+  bottom.prepend(base, song, icon, fill);
+  hot(bottom, 306, 656 - BOTTOM_Y, 44, 44, () => { toggle(); show(); }, 'play / pause', icon);
+  minis.add({ bottom, isPlaying, show });
+  show();
+  return show;
+}
+const minis = new Set();
+let lastTick = performance.now();
+setInterval(() => {                           // the song keeps playing while the visible playlist says so
+  const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
+  const live = [...minis].filter(m => m.bottom.isConnected);
+  minis.forEach(m => { if (!m.bottom.isConnected) minis.delete(m); });
+  const top = live.filter(m => !m.bottom.closest('.leave')).pop();
+  if (top && top.isPlaying()) { songAt = (songAt + dt) % SONG_S; live.forEach(m => m.show()); }
+}, 100);
+
+// ---------- The regular (unmixed) playlist, scrollable ----------
+// Her 1-playlist-view shows the first three songs (58px apart, no chips). The rest is filled in with her own song
+// rows from the other frames, in the order her Edit Playlist screen lists them before mixing (Raining Tomorrow,
+// No.1), then the rest of her songs. Sticky bar: her blue title bar from scroll-continues with this playlist's own
+// green button from 1-playlist-view laid over the mixed one's ringed button.
+const UNMIXED_HEAD = 476, UNMIXED_PITCH = 58;
+// where each mixed row (Run Your Mouth, No.1, Bed & Money, Raining Tomorrow, Pobre Niña, To Zion, Shea Butter Baby,
+// RUNNING IN PLACE) sits in the unmixed list below
+const UNMIX_SPOT = MIX_ORDER.map(n => UNMIX_ORDER.indexOf(n));
+let unmixScroll = null;              // the mixed page's scroll when Mix was turned off, so the list doesn't jump
+const UNMIXED_SONGS = PLAIN_ORDER;
+function renderUnmixed() {
+  const el = document.createElement('div'); el.className = 'scr playlist'; el.style.background = '#121212';   // solid: the page under it never shows through
+  const sc = document.createElement('div'); sc.className = 'pl-scroll';
+  const body = document.createElement('div'); body.className = 'pl-body';
+  sc.appendChild(body); el.appendChild(sc);
+  const OFF = findZone(body, '1-playlist-view');
+  const recTop = OFF + UNMIXED_HEAD + UNMIXED_SONGS.length * UNMIXED_PITCH + 10;
+  body.style.height = (recTop + REC_H + 150) + 'px';
+  const bottom = document.createElement('div'); bottom.className = 'pl-bottom';
+  el.append(bottom);
+  const rowsU = []; let playU = () => {};
+  UNMIXED_SONGS.forEach((name, j) => {
+    const y = OFF + UNMIXED_HEAD + j * UNMIXED_PITCH;
+    const row = document.createElement('div'); row.className = 'slice'; Object.assign(row.style, { top: y + 'px', height: UNMIXED_PITCH + 'px' });
+    row.append(songRow(EDITL, editRow(name), 8, UNMIXED_PITCH, 0), slice('1-playlist-view', 534, UNMIXED_PITCH, 0, 300, 60, 300));
+    [...row.children].forEach(c => (c.style.position = 'absolute'));
+    row.dataset.song = name; rowsU.push(row);
+    body.appendChild(row);
+    hot(body, 0, y, 300, UNMIXED_PITCH, () => playU(name), name);
+  });
+  const markU = () => rowsU.forEach((r, j) => { r.querySelectorAll('.np').forEach(n => n.remove()); if (r.dataset.song === nowPlaying) markRow(r, EDITL, SONG_BOXES.unmixed[editRow(r.dataset.song)], 8, playing); });
+  const total = recTop + REC_H + 150;
+  recommended(body, recTop);
+  const nav = slice('1-playlist-view', NAV_Y, 783 - NAV_Y, NAV_Y - BOTTOM_Y);
+  nav.style.opacity = settings.nav === 'clear' ? .9 : 1;
+  bottom.append(nav);
+  // her green button: centre 325, 402, radius 21 (cut right at its edge so no dark rim shows)
+  const onScroll = layeredHeader(body, sc, { OFF, headH: UNMIXED_HEAD, total, head: '1-playlist-view', bare: '1-playlist-view.bare',
+    bar: 'scroll-continues.bare', play: '1-playlist-view', chips: 'figma/chips-unmixed.svg', chipsX: 14, chipsW: 437, mixX: 76, mixW: 66, detailsX: 304, editX: 149, playClip: 'circle(21.2px at 39px 40px)',
+    onMix: () => mixOn(), onPlay: () => toggle() });
+  // Play / pause everywhere (her 30 Nov ask). Her frame shows this playlist playing; paused, the green button shows
+  // Spotify's black play triangle in the same green circle, and the mini player swaps to her paused one (from 4b).
+  const big = document.createElement('div'); big.className = 'green-play'; big.hidden = true;
+  // her own play triangle (the mixed button's, 4b frame), in black, at the same spot in the circle: same size as her pause icon
+  big.innerHTML = '<svg viewBox="303.8 380.8 42.4 42.4"><path transform="translate(-0.8 0)" d="M334.25 401.067C334.583 401.259 334.583 401.741 334.25 401.933L321.5 409.294C321.167 409.487 320.75 409.246 320.75 408.861L320.75 394.139C320.75 393.754 321.167 393.513 321.5 393.706L334.25 401.067Z"/></svg>';
+  body.querySelector('.pl-play').appendChild(big);
+  let playing = true;
+  let showMini = () => {};
+  const toggle = () => { playing = !playing; big.hidden = playing; showMini(); markU(); };
+  playU = name => { if (name !== nowPlaying) songAt = 0; nowPlaying = name; playing = true; big.hidden = true; showMini(); markU(); };
+  setTimeout(markU, 0);
+  showMini = miniPlayer(bottom, () => playing, toggle);
+  // Turning Mix on, as Spotify does it (her 14:31 recording, frame by frame): the songs keep their order and spread
+  // apart in place (about 0.2 s), the transition chips fade in between them, then the header changes to its mixed
+  // look (Mixed by, ringed play button, Mix outlined, sparkle on the cover) and her Let's Mix sheet rises.
+  // Mix on (her 1 Dec ask): the songs stay exactly where they are, with nothing between them (hard blends only show in
+  // Edit Playlist and Review); the header changes to its mixed look and her Let's Mix sheet rises. The songs move into
+  // their mixed order, with the Autos between them, only when she taps Smart Reorder.
+  function mixOn() {
+    if (sc.style.pointerEvents === 'none') return;
+    sc.style.pointerEvents = 'none'; unmixScroll = null; mixPreScroll = sc.scrollTop - OFF;
+    // her 14:31 Spotify clip: the songs spread apart in their own order first (about 0.2 s), the Autos fade in between,
+    // then the header changes: the exact mirror of Mix off
+    const ease = 'cubic-bezier(.2,.9,.25,1)';
+    rowsU.forEach((r, j) => { const i = PLAIN_ORDER.indexOf(r.dataset.song); r.style.transition = `transform 200ms ${ease}`;
+      r.style.transform = `translateY(${HEAD + i * PITCH + 10 - UNMIXED_HEAD - j * UNMIXED_PITCH}px)`; });
+    const rec = body.querySelector('.rec');
+    if (rec) { rec.style.transition = `transform 200ms ${ease}`; rec.style.transform = `translateY(${HEAD + (PLAIN_ORDER.length - 1) * PITCH + 62 - UNMIXED_HEAD - PLAIN_ORDER.length * UNMIXED_PITCH}px)`; }
+    setTimeout(mixOnSwap, 200);
+  }
+  function mixOnSwap() {
+    // Spotify swaps the owner line to "Mixed by" at once, before anything else changes (her 14:31 clip, frame 774):
+    // when the old page starts to fade, its owner line already reads the new words, so the line swaps on the first frame
+    addEventListener('swap-fade', () => { el.querySelectorAll('.owner').forEach(n => (n.src = 'icons/owner-4a-listen-scroll.svg')); swapChips(el, 'figma/chips-mixed-pre.svg', 585); }, { once: true });
+    quickMix = true; mixIntro = true; go('2-pre-mix-toast');
+  }
+  const keep = unmixScroll; unmixScroll = null;
+  el.restore = () => { sc.scrollTop = (keep ?? 0) + OFF; onScroll(); };
+  setTimeout(el.restore, 0);
+  return el;
+}
+let chipReorder = false, mixIntro = false, quickMix = false, mixPreScroll = null, reorderIn = false, keepScroll = null;   // keepScroll: lowering a sheet keeps the page under it where it is   // Mix on: the header change is a short 0.26 s fade; the list keeps its place
+
+// ---------- Player ----------
+const stage = document.getElementById('stage');
+stage.addEventListener('pointerdown', pressAny, true);
+// switching apps, locking the phone or a system sheet mid-press sends no finger-up: when the page hides or loses
+// focus, every press lets go (lifted copies, holes, pushed play buttons, pressed tap areas)
+const releaseAll = () => {
+  dispatchEvent(new Event('release-presses'));
+  document.querySelectorAll('.pushed').forEach(n => n.classList.remove('pushed'));
+  document.querySelectorAll('.hot.down').forEach(n => n.classList.remove('down'));
+};
+document.addEventListener('visibilitychange', () => document.hidden && releaseAll());
+addEventListener('pagehide', releaseAll); addEventListener('blur', releaseAll);
+const START = '1-playlist-view';
+const cache = new Map();
+const load = slug => {
+  const src = srcOf(slug);
+  if (!cache.has(src)) cache.set(src, new Promise(res => { const i = new Image(); i.decoding = 'async';
+    i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = () => res(i);
+    i.src = src; }));
+  return cache.get(src);
+};
+// prefetch a neighbour's picture; route words and built-only pages (mix-pre is drawn live) have no picture to fetch
+const NO_FILE = /^(mix-pre|cancel-home|bridge-cancel|bridge-save|plain-save|back)$/;
+// the pictures a screen is built from besides its frame, fetched one tap ahead so a tap never waits on the tunnel
+const PAGE_ART = ['figma/review-rows.png', 'figma/edit-rows.png', 'icons/recommended.jpg', 'figma/chips-mixed.svg', 'figma/chips-mixed-pre.svg', 'figma/chips-unmixed.svg',
+  'icons/cover-mixed.png', 'icons/cover-plain.svg', 'icons/sparkle-back.png', 'icons/sparkle-front.png', 'icons/owner-1-playlist-view.svg', 'icons/owner-4a-listen-scroll.svg', 'icons/owner-4b-listen-scroll.svg', 'icons/play-docked-pause.png', 'icons/play-docked-play.png', 'icons/smart-reorder-edit-green.svg', 'figma/review-list.png', 'icons/bar-title.svg'];
+const artFor = slug => BRIDGE_LIST[slug] ? [`figma/${BRIDGE_LIST[slug][0]}-clear-nobar.png`] : slug === '3b-edit-manually' || slug === '3b-edit-manually-pop-up' ? ['figma/edit-list.png'] : slug === '3b-edit-plain' ? ['figma/edit-rows.png']
+  : /^4b-review/.test(slug) ? ['figma/review-list.png'] : PLAYABLE.test(slug) ? ['figma/presets-auto.svg', 'figma/presets-fade.svg', 'figma/presets-rise.svg', 'figma/presets-blend.svg', 'figma/presets-wave.svg', 'figma/review-rows.png']
+  : PLAYLIST.test(slug) ? PAGE_ART : [];
+const warm = slug => { artFor(slug).forEach(a => fetchAsset(assetPath(a))); return NO_FILE.test(slug) ? null : PLAYABLE.test(slug) ? template(srcOf(slug)) : load(slug); };
+setTimeout(() => PAGE_ART.forEach(a => fetchAsset(assetPath(a))), 300);   // the playlist's own pictures, right after start
+const neighbours = slug => { const t = T[slug] || {}; return [...(t.taps || []).map(a => String(a[4]).split('@')[0]), t.swipeUp, t.swipeDown, t.auto && t.auto[1]].filter(x => x && x !== BACK); };
+
+// Bottom sheets: after Mix, the playlist changes first (Auto chips, "Mixed by", ringed play button), THEN the
+// Smart Reorder sheet slides up over it (her 2026-11-30 note, from a recording of the real app). Only the sheet slides:
+// her sheet frame cut at the sheet's own top edge (y 500, rounded 20). Her dark fade above it (y 432, clear → half
+// at 477 → black at 555) is drawn separately and fades in where it is, so no songs ride up with the sheet.
+const SHEETS = {
+  '2-pre-mix-toast': { base: 'mix-pre', top: 500 },
+  '3a-pressed-smart-reorder-toast-v2': { base: '4a-listen-scroll', top: 500, reorder: true },   // Smart Reorder: the songs reorder behind it
+};
+const PLAYLIST = /^(mix-pre|1-playlist-view|4a-listen-scroll|4b-listen-scroll|scroll-continues|pause|(s1-)?(fade|rise|blend|wave|custom))$/;
+const MIX_BEAT = 650;          // ms: the 0.6 s change into the mixed playlist, then the sheet rises
+
+let current = null, timer = null, history_ = [];
+// Fill the phone edge to edge, the way the real Spotify app does: match the screen's width, start at the very top
+// (her frames have the status bar drawn in, and it sits under the phone's real one). Her 360 × 783 frame is the same
+// shape as an iPhone screen, so on iPhones it fills top to bottom too. Only a much shorter screen (a laptop window)
+// falls back to fitting the whole frame.
+function fit() {
+  const full = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const W = Math.max(document.documentElement.clientWidth, innerWidth) || 360;
+  const H = full ? Math.max(innerHeight, screen.height) : Math.max(document.documentElement.clientHeight, innerHeight);
+  let s = W / 360;
+  if (783 * s > H * 1.06) s = H / 783;              // too tall to fit: show the whole screen instead of cropping it
+  // Real Spotify's cover starts 12pt lower than her frame's (68pt vs 56pt on an iPhone 17 Pro, measured from her
+  // recording), so on a phone the whole frame sits 12pt lower. Only empty space at the very bottom goes off-screen.
+  const shift = ON_PHONE ? Math.round(12 * W / 402) : 0;
+  const x = (W - 360 * s) / 2, y = (783 * s > H ? 0 : Math.min(0, (H - 783 * s) / 2)) + shift;
+  stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  // Spotify's back button, in real points: 44pt round, 16pt from the left, its top at the bottom of the status bar.
+  const safeTop = ON_PHONE ? (safeProbe.offsetHeight || 47 * s) : 47 * s;
+  BACK_TOP = (safeTop - shift) / s; BACK_TITLE = 71.5 - 22 / s;   // playlists: Spotify's top spot; titled screens: centred on her title row (y 71.5)
+  Object.assign(backBtn.style, { left: 16 / s + 'px', width: 44 / s + 'px', height: 44 / s + 'px' });
+  PT = 1 / s; placePills();
+  placeBack();
+  FIND_TOP = (safeTop - shift + 52) / s; FIND_H = 36 / s; FIND_X = 16 / s;
+  // the lowest frame row a finger can use: above the home indicator and the screen's rounded bottom
+  SAFE_BOTTOM = (H - (ON_PHONE ? safeProbeB.offsetHeight : 0) - y) / s;
+  placeSearch();
+}
+let SAFE_BOTTOM = 783;
+const cardLift = () => Math.max(0, Math.ceil(754 + 6 - SAFE_BOTTOM));   // her Drag to reorder card ends at y 754
+const safeProbeB = document.createElement('div');
+safeProbeB.style.cssText = 'position:fixed;bottom:0;left:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
+document.body.appendChild(safeProbeB);
+// Spotify's search page (her 1 Dec evening (6): "when I click on it, it doesn't open like a Spotify song search page"):
+// her screenshot of it, in real points over the app; tapping "What would you like to add?" opens it with the keyboard up
+const srch = document.getElementById('srch'), srchIn = srch.querySelector('input');
+function placeSearch() {
+  const r = stage.getBoundingClientRect(), pt = r.width / 402, top = ON_PHONE ? safeProbe.offsetHeight : 0;
+  Object.assign(srch.style, { left: r.left + 'px', width: r.width + 'px' });
+  srch.style.setProperty('--pt', pt + 'px'); srch.style.setProperty('--top', (top ? top + 2.7 * pt : 12 * pt) + 'px');
+}
+function openSearch() { placeSearch(); srchIn.value = ''; srch.classList.add('up'); srchIn.focus(); }
+srch.querySelector('.cx').addEventListener('click', () => { srchIn.blur(); srch.classList.remove('up'); });
+let FIND_TOP = 91, FIND_H = 32, FIND_X = 14, BACK_TOP = 47, BACK_TITLE = 52;
+let PT = 1, TEXT_W = 0.53;   // frame units per point; 'Cancel' width per px of font size
+document.fonts && document.fonts.ready.then(() => {
+  const c = document.createElement('canvas').getContext('2d'); c.font = "700 100px Figtree"; TEXT_W = c.measureText('Cancel').width / 100; placePills(); });
+function placePills() {
+  const b = BUTTONS[current || ''], cancel = document.getElementById('cancel'), save = document.getElementById('save');
+  cancel.hidden = !(b && b.cancel); save.hidden = !b;
+  if (!b) return;
+  const fs = 38 * PT / TEXT_W;                       // Spotify's "Cancel" is 38pt wide
+  for (const [el, w, x] of [[cancel, 72, 16], [save, 62, 360 / PT - 16 - 62]])
+    Object.assign(el.style, { left: x * PT + 'px', width: w * PT + 'px', height: 34 * PT + 'px', top: b.y - 17 * PT + 'px',
+      borderRadius: 17 * PT + 'px', fontSize: fs + 'px', background: b.cover ? '#3a3a3a' : '',   // flat screenshot: cover her old text
+      boxShadow: b.cover && el === cancel ? `${-16 * PT}px 0 0 ${b.cover}` : '' });
+  save.classList.toggle('off', b.save === 'off');
+}
+const TITLED = /^(s1-)?(5-mix-screen(-\w+)?|5b-bars-mix-screen)$/;
+function placeBack() { if (typeof backBtn !== 'undefined') backBtn.style.top = (TITLED.test(current || '') ? BACK_TITLE : BACK_TOP) + 'px'; }
+const safeProbe = document.createElement('div');
+safeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+document.body.appendChild(safeProbe);
+const backBtn = document.getElementById('back');
+const pillTo = {};
+for (const k of ['cancel', 'save']) document.getElementById(k).addEventListener('click', e => {
+  e.stopPropagation(); const to = pillTo[k];
+  if (!to || (k === 'save' && document.getElementById('save').classList.contains('off'))) return;
+  to === BACK ? goBack() : go(to); });   // no wait: the press shows while the finger is down
+backBtn.addEventListener('click', e => { e.stopPropagation(); goBack(); });
+addEventListener('resize', fit); fit();
+
+let showing = 0;
+// Pull the sheet down to close it, like real Spotify: it follows the finger; let go past 90px (or flick) and it
+// slides away, leaving the mixed playlist; let go sooner and it springs back.
+function dragSheet(sheet) {
+  const zone = document.createElement('div');
+  zone.className = 'hot sheet-drag'; zone.style.touchAction = 'none';   // the finger drags the sheet; the browser doesn't take the gesture
+  Object.assign(zone.style, { left: 0, top: sheet.top + 'px', width: '360px', height: (783 - sheet.top) + 'px', borderRadius: '20px 20px 0 0', background: 'transparent' });
+  stage.insertBefore(zone, stage.querySelector(':scope > .hot'));
+  let y0 = null, t0 = 0, dy = 0;
+  const k = () => stage.getBoundingClientRect().height / 783;
+  zone.addEventListener('pointerdown', e => { y0 = e.clientY; t0 = performance.now(); dy = 0; zone.setPointerCapture(e.pointerId); });
+  zone.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    dy = Math.max(0, (e.clientY - y0) / k());
+    const over = stage.querySelector('.scr.sheet:not(.leave)'), sh = stage.querySelector('.scr.shade');
+    if (over) { over.style.transition = 'none'; over.style.transform = `translateY(${dy}px)`; }
+    if (sh) { sh.style.transition = 'none'; sh.style.opacity = Math.max(0, 1 - dy / 300); }
+    if (dy > 6) dragged = true;
+  });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    const over = stage.querySelector('.scr.sheet:not(.leave)'), sh = stage.querySelector('.scr.shade');
+    const flick = dy / Math.max(1, performance.now() - t0) > 0.5;
+    const close = dy > 90 || (flick && dy > 30);
+    [over, sh].forEach(x => x && (x.style.transition = ''));
+    if (close) {                                       // carry on down from where the finger let go
+      if (over) over.style.transform = 'translateY(330px)';
+      if (sh) sh.style.opacity = 0;
+      go((SHEETS[current] || {}).base || 'mix-pre');
+    } else {                                           // spring back up
+      [over, sh].forEach(x => x && (x.style.transform = '', x.style.opacity = ''));
+    }
+  };
+  zone.addEventListener('pointerup', end);
+  zone.addEventListener('pointercancel', end);
+}
+// Edit Playlist and Review: her song list scrolls up and down inside the screen (Figma "Screen", vertical overflow,
+// 1509 / 1545 tall). Her frame stays as it is; her full exported list scrolls in the list area (y 93 to 781) and her
+// frame's top (title, Cancel / Save, Smart Reorder) sits over it, so rows slide under it like the real app.
+const LISTS = { '3b-edit-manually': { src: 'figma/edit-list.png', top: 188, h: 1509 }, '4b-review': { src: 'figma/review-list.png', top: 152, h: 1545 } };
+// The two pop-up frames ("Drag to reorder" card) are the same lists with her card on top: the list still scrolls under it
+LISTS['3b-edit-manually-pop-up'] = { ...LISTS['3b-edit-manually'], base: '3b-edit-manually' };
+LISTS['4b-review-pop-up'] = { ...LISTS['4b-review'], base: '4b-review' };
+const LIST_TOP = 93, LIST_COVER = 190;   // 190: her Smart Reorder button ends at 187, so the strip over the list keeps its whole bottom edge (2 Dec: it was cut flat)
+const listBase = sl => sl && LISTS[sl] ? (LISTS[sl].base || sl) : null;
+let listKeep = null, listFlow = false;   // list -> same list (card closed) or Smart Reorder: swap in place, same scroll
+// Edit Playlist on the plain (unmixed) playlist (her 1 Dec ask): no Smart Reorder, no hard blends, no Autos, no bpm
+// or key; those belong to Mix. Her Edit Playlist header (Cancel · Edit Playlist · Save) over her own song rows (minus,
+// cover, name, drag handle), in the playlist's order, cut from her Edit list with the bpm / key column and chips left out.
+const PLAIN_EDIT = '3b-edit-plain', PLAIN_TOP = 142, PLAIN_PITCH = 62;
+async function renderPlainEdit() {
+  const el = document.createElement('div'); el.className = 'scr'; el.style.background = '#000';
+  const head = slice('3b-edit-manually', 0, PLAIN_TOP, 0); head.style.zIndex = 2;
+  const sheet = document.createElement('div');
+  Object.assign(sheet.style, { position: 'absolute', left: '0', top: PLAIN_TOP + 'px', width: '360px', bottom: '0', background: '#2B2B2B' });
+  const sc = document.createElement('div'); sc.className = 'vscroll'; Object.assign(sc.style, { top: PLAIN_TOP + 'px', height: 783 - PLAIN_TOP + 'px' });
+  const inner = document.createElement('div'); inner.className = 'vscroll-inner'; inner.style.height = PLAIN_ORDER.length * PLAIN_PITCH + 40 + 'px';
+  plainDraft = [...PLAIN_ORDER];
+  const slot = j => 6 + j * PLAIN_PITCH, rows = new Map();
+  plainDraft.forEach((name, j) => {
+    const c = EDITL.cover(editRow(name)), row = document.createElement('div'); row.className = 'edit-row';
+    Object.assign(row.style, { position: 'absolute', left: '0', top: '0', width: '360px', height: '63px', transform: `translateY(${slot(j)}px)` });
+    row.append(cut(EDITL.src, EDITL.w, EDITL.h, 0, c - 10, 262, 63, 0, 0),      // minus, cover, name and artist
+               cut(EDITL.src, EDITL.w, EDITL.h, 326, c - 10, 36, 63, 326, 0));   // drag handle
+    rows.set(name, row); inner.appendChild(row);
+    // her 1 Dec: press and hold the ≡ handle, the whole row lifts, drag it, drop it between any two songs
+    const grip = document.createElement('div'); grip.className = 'grip';
+    Object.assign(grip.style, { position: 'absolute', left: '300px', top: '0', width: '60px', height: '63px', touchAction: 'none', pointerEvents: 'auto' });
+    row.appendChild(grip);
+    let timer = 0, lifted = false, y0 = 0, from = 0, at = 0;
+    const place = (skip, ms = 180) => plainDraft.forEach((n, k) => { const r = rows.get(n); if (r === skip) return;
+      r.style.transition = `transform ${ms}ms cubic-bezier(.2,.9,.25,1)`; r.style.transform = `translateY(${slot(k)}px)`; });
+    grip.addEventListener('pointerdown', e => {
+      try { grip.setPointerCapture(e.pointerId); } catch (_) {} y0 = e.clientY;
+      timer = setTimeout(() => {
+        lifted = true; from = at = plainDraft.indexOf(name);
+        row.classList.add('lifted'); row.style.transition = 'transform 120ms ease, box-shadow 120ms ease';
+        row.style.transform = `translateY(${slot(from)}px) scale(1.03)`;
+      }, 250);
+    });
+    grip.addEventListener('pointermove', e => {
+      if (!lifted) { if (Math.abs(e.clientY - y0) > 8) clearTimeout(timer); return; }
+      const k = stage.getBoundingClientRect().width / 360, dy = (e.clientY - y0) / k;
+      row.style.transition = 'box-shadow 120ms ease'; row.style.transform = `translateY(${slot(from) + dy}px) scale(1.03)`;
+      const to = Math.max(0, Math.min(plainDraft.length - 1, Math.round((slot(from) + dy - 6) / PLAIN_PITCH)));
+      if (to !== at) { plainDraft.splice(at, 1); plainDraft.splice(to, 0, name); at = to; place(row); }
+      // near the top or bottom edge, the list scrolls under the finger
+      const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 40) sc.scrollTop += 6; else if (e.clientY < r.top + 40) sc.scrollTop -= 6;
+    });
+    const drop = () => {
+      clearTimeout(timer); if (!lifted) return; lifted = false;
+      row.classList.remove('lifted'); row.style.transition = 'transform 180ms cubic-bezier(.2,.9,.25,1), box-shadow 180ms ease';
+      row.style.transform = `translateY(${slot(plainDraft.indexOf(name))}px)`;
+    };
+    ['pointerup', 'pointercancel'].forEach(t => grip.addEventListener(t, drop));
+  });
+  sc.appendChild(inner);
+  el.append(sheet, sc, head);
+  return el;
+}
+async function renderList(slug) {
+  const L = LISTS[slug], frame = L.base || slug;
+  const el = document.createElement('div'); el.className = 'scr';
+  const base = (await load(frame)).cloneNode(); base.style.cssText = 'position:absolute;left:0;top:0;width:360px;height:783px';
+  const sc = document.createElement('div'); sc.className = 'vscroll';
+  const inner = document.createElement('div'); inner.className = 'vscroll-inner'; inner.style.height = (L.top - LIST_TOP + L.h + 24) + 'px';
+  const img = new Image(); img.src = L.src; img.alt = ''; img.draggable = false;
+  Object.assign(img.style, { position: 'absolute', left: '0', top: L.top - LIST_TOP + 'px', width: '362px', height: L.h + 'px', clipPath: L.top < 188 ? `inset(${188 - L.top}px 0 0 0)` : '' });
+  // her Review list picture starts with a copy of the Smart Reorder button (its top 35); it's cut off, and the list area is her
+  // sheet colour, so pulling the list down past its top shows plain sheet (her 1 Dec screenshot: a second button rode down with the songs)
+  sc.style.background = '#2B2B2B';
+  inner.appendChild(img); sc.appendChild(inner);
+  const cover = slice(frame, 0, LIST_COVER, 0); cover.style.zIndex = 2; cover.style.pointerEvents = 'none';
+  // a little of her sheet colour under Smart Reorder, so rows slide away a few px below the button
+  const gap = document.createElement('div'); Object.assign(gap.style, { position: 'absolute', left: '0', top: LIST_COVER + 'px', width: '360px', height: '10px', background: 'linear-gradient(#2B2B2B 60%, rgba(43,43,43,0))', zIndex: 2, pointerEvents: 'none' });
+  el.append(base, sc, cover, gap);
+  if (L.base) {   // her "Drag to reorder" card, cut from her pop-up frame (rect 10, 607, 341 x 147, corners 11); taps on it don't reach the list
+    // above the home indicator where the phone would cut its bottom off (as her search bar, 1 Dec evening (6))
+    const card = slice(slug, 607, 147, 607 - cardLift(), 10, 341, 10); card.classList.add('list-card'); Object.assign(card.style, { zIndex: 3, clipPath: 'inset(0 round 11px)', pointerEvents: 'auto' }); el.appendChild(card);
+  }
+  if (frame === '3b-edit-manually') {
+    // her 1 Dec evening: Smart Reorder hasn't happened yet on Edit manually, so it shows active: her green, black words
+    // her 1 Dec evening (15): "I asked you to change the colors not the whole button": her own grey button from this frame
+    // (rect 28.42, 152, 303.15 x 35, corners 17.5), same size, spot and words; only its fill is her green and its words black
+    const BX = 28.4219, BY = 152, BW = 303.152, BH = 35;
+    const btn = document.createElement('div'); btn.className = 'slice';
+    Object.assign(btn.style, { left: BX + 'px', top: BY + 'px', width: BW + 'px', height: BH + 'px', zIndex: 4, transition: 'transform 120ms ease' });
+    btn.classList.add('press-flat');   // her press: the whole button scales to .95 about its centre, like a flat picture
+    const bi = new Image(); bi.src = 'icons/smart-reorder-edit-green.svg'; bi.alt = ''; bi.draggable = false; bi.style.cssText = `display:block;width:${BW}px;height:${BH}px`;
+    // her sheet colour over the grey button underneath, so no grey edge ever shows round the green (her 12:48 rule)
+    const under = document.createElement('div'); Object.assign(under.style, { position: 'absolute', left: '28px', top: '151px', width: '304px', height: '37px', background: '#2B2B2B', zIndex: 3 });
+    btn.appendChild(bi); el.append(under, btn);
+    el.rewire = () => {   // its tap area (taps are rebuilt whenever the screen changes in place)
+      hot(el, BX, BY, BW, BH, () => smartReorderEdit(el, btn), 'Smart Reorder', btn);
+      el.lastElementChild.style.zIndex = 5;
+    };
+    el.rewire();
+  }
+  if (listKeep != null) { const k = listKeep; el.restore = () => { sc.scrollTop = k; }; }
+  return el;
+}
+// Smart Reorder pressed on Edit Playlist (her 1 Dec evening): the songs slide from her Edit Playlist order into the
+// order Smart Reorder gives (her Review list), the hard blends fade out, the Autos fade in between them, and the
+// button goes to her used (dim) look. Then the screen is her Review list, at the same scroll.
+function smartReorderEdit(el, btn) {
+  if (el.dataset.reordered) return; el.dataset.reordered = '1';
+  const inner = el.querySelector('.vscroll-inner'), list = inner.querySelector(':scope > img');
+  inner.querySelectorAll('.hot').forEach(h => h.remove());   // the old chips' taps go with them
+  const E = LISTS['3b-edit-manually'], R = LISTS['4b-review'], y0 = E.top - LIST_TOP;
+  const ease = 'cubic-bezier(.2,.9,.25,1)', later = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+  const bg = document.createElement('div'); Object.assign(bg.style, { position: 'absolute', left: '0', top: y0 + 'px', width: '360px', height: E.h + 'px', background: '#2B2B2B' });
+  const chips = UNMIX_ORDER.slice(0, -1).map((_, j) => cut(E.src, EDITL.w, EDITL.h, 0, 95 + 124 * j, 362, 61, 0, y0 + 95 + 124 * j));
+  const rows = UNMIX_ORDER.map((name, j) => {
+    const r = cut(EDITL.src, EDITL.w, EDITL.h, 0, EDITL.cover(j) - 10, 362, 63, 0, y0 + EDITL.cover(j) - 10);
+    r.style.zIndex = 1; r.dataset.to = MIX_ORDER.indexOf(name) - j; return r;
+  });
+  inner.append(bg, ...chips, ...rows); list.style.visibility = 'hidden';
+  // her Edit list and Review list rows sit on the same 124 slots, so each song moves by whole slots
+  later(() => {
+    chips.forEach(c => { c.style.transition = 'opacity 150ms ease'; c.style.opacity = 0; });
+    rows.forEach(r => { r.style.transition = `transform 460ms ${ease} 90ms`; r.style.transform = `translateY(${124 * r.dataset.to}px)`; });
+  });
+  setTimeout(() => {
+    const rv = new Image(); rv.src = R.src; rv.alt = ''; rv.draggable = false;
+    Object.assign(rv.style, { position: 'absolute', left: '0', top: R.top - LIST_TOP + 'px', width: '362px', height: R.h + 'px', clipPath: `inset(${188 - R.top}px 0 0 0)`, opacity: 0, transition: 'opacity 220ms ease' });
+    bg.after(rv);
+    const used = slice('4b-review', 152, 35, 152, 28, 304, 28); Object.assign(used.style, { zIndex: 4, opacity: 0, transition: 'opacity 220ms ease' }); el.appendChild(used);
+    btn.style.transition = 'opacity 220ms ease';
+    later(() => { rv.style.opacity = 1; used.style.opacity = 1; btn.style.opacity = 0; });
+    setTimeout(() => { listFlow = true; go('4b-review', true); }, 260);
+  }, 560);
+}
+
+// ---------- Add a bridge song, live (her 1 Dec asks) ----------
+// The list screens of each bridge set are built from her frame in layers: her two songs on top, "Insert song here"
+// between them, and the sheet of suggestions. Every suggestion's + adds it: the + turns green, the song lifts into the
+// gap between her two songs and the gap opens up 40 so it isn't cramped; + again takes it out. Save keeps it and goes
+// back to the playlist; Cancel goes back to where you came from. Her selected / Intro / Outro frames stay as they are.
+const BRIDGE_LIST = { '1-bridge-song': ['1-bridge-song', null], '1-bridge-song-1': ['1-bridge-song', 0], '2-bridge-song': ['1-bridge-song', 1],
+  '3-bridge-song': ['3-bridge-song', null], '3-bridge-song-1': ['3-bridge-song', 0], '4-bridge-song': ['3-bridge-song', 1],
+  's1-bridge-song': ['s1-bridge-song', null], 's1-bridge-song-selected': ['s1-bridge-song', 0], 's2-bridge-song': ['s1-bridge-song', 1] };
+const BRIDGE = /^(s?[1-4])-bridge-song/;
+const FRAME_PAIR = { '1-bridge-song': [7, 8], '3-bridge-song': null, 's1-bridge-song': [0, 1] };
+const BR_SELECTED = { '1-bridge-song': ['1-bridge-song-selected', '2-bridge-song-selected'], '3-bridge-song': ['3-bridge-song-selected', '4-bridge-song-selected'],
+  's1-bridge-song': ['s1-bridge-song-selected-v2', 's2-bridge-song-selected'] };
+const BR_ROW = k => 455 + 78 * k, BR_GAP = 40, BR_INS = 200;   // suggestion covers 78 apart; the added song's cover sits at y 200
+let bridgeArrive = false, bridgeHome = '1-playlist-view', lastPlaylist = '1-playlist-view', bridgeSong = null;
+// her bpm box from the Add a bridge song frame (rect 288.5, 114.5, 59 x 48, rx 9.5, radial stroke at 20%), as she drew it
+const BPM_BOX = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="49" viewBox="288 114 60 49" fill="none" style="display:block">'
+  + '<rect x="288.5" y="114.5" width="59" height="48" rx="9.5" stroke="url(#bpmbox)" stroke-opacity="0.2"/>'
+  + '<defs><radialGradient id="bpmbox" cx="0" cy="0" r="1" gradientTransform="matrix(29.9287 -0.335616 0.0123561 24.4418 318 138.5)" gradientUnits="userSpaceOnUse"><stop offset="0.95"/><stop offset="1" stop-color="white"/></radialGradient></defs></svg>';
+function renderBridge(slug) {
+  const [base, added] = BRIDGE_LIST[slug];
+  if (added !== null) bridgeSong = added;
+  const el = document.createElement('div'); el.className = 'scr'; el.style.background = '#121212';
+  const layer = (y, h, z) => { const d = slice(base, y, h, y); d.style.zIndex = z; d.style.transition = 'transform 300ms cubic-bezier(.2,.9,.25,1)'; el.appendChild(d); return d; };
+  const top = layer(0, 190, 1), line = layer(190, 30, 1), card2 = layer(220, 99, 2), sheet = layer(319, 386, 3), search = layer(705, 78, 5);
+  // her "What would you like to add?" bar (10, 719, 341 x 44, corners 22): on a phone that would cut it off at the bottom
+  // (her 1 Dec evening (6)), it rises above the home indicator; her sheet colour fills where it was
+  const lift = Math.max(0, Math.ceil(763 + 6 - SAFE_BOTTOM));
+  if (lift) {
+    const fill = document.createElement('div'); Object.assign(fill.style, { position: 'absolute', left: '0', top: 741 - lift + 'px', width: '360px', height: 783 - 741 + lift + 'px', background: '#2B2B2B', zIndex: 5 });   // from the lifted bar's middle down, so no corner of the old one shows
+    const bar = slice(base, 719, 44, 719 - lift, 10, 341, 10); Object.assign(bar.style, { clipPath: 'inset(0 round 22px)', zIndex: 5 });
+    el.append(fill, bar);
+  }
+
+  line.style.transition = 'opacity 200ms ease';
+  // her two songs: the pair you came from, cut from her Review list (covers at 117 and 243, bpm boxes at 288.5)
+  const fp = FRAME_PAIR[base];
+  if (!fp || fp[0] !== mixPair[0] || fp[1] !== mixPair[1]) [[mixPair[0], 117, top], [mixPair[1], 243, card2]].forEach(([k, T, host]) => {
+    const y0 = parseFloat(host.style.top), c = REVIEW.cover(k);
+    const pad = document.createElement('div'); Object.assign(pad.style, { position: 'absolute', left: '8px', top: T - 6 - y0 + 'px', width: '278px', height: '56px', background: '#121212' });
+    const box = document.createElement('div'); Object.assign(box.style, { position: 'absolute', left: '291px', top: T - 1 - y0 + 'px', width: '54px', height: '42px', background: '#121212', borderRadius: '8px' });
+    const pieces = [pad, box, cut(REVIEW.src, REVIEW.w, REVIEW.h, 40, c - 4, 234.5, 51, 9.75, T - 4 - y0), cut(REVIEW.src, REVIEW.w, REVIEW.h, 275, c + 6, 56, 34, 291.8, T + 5 - y0)];
+    pieces.forEach(p => (p.style.zIndex = 1)); host.append(...pieces);   // above her frame picture, which loads after
+  });
+  // green + (her added frame's own circle, cut to the circle) for the song that's in
+  const green = slice('1-bridge-song-1', BR_ROW(0) + 8, 28, 0, 320, 28, 320); green.style.clipPath = 'circle(13.9px at 13.9px 13.9px)'; green.style.zIndex = 4;
+  // the added song: its row from the sheet (cover, name, artist, bpm, key), without its +
+  let flying = null;
+  const place = (k, animate) => {
+    // a song taken out (or swapped for another) slides back down into its row in the list, then goes (nothing vanishes)
+    if (flying) { const f = flying; if (animate) { f.style.transition = 'transform 360ms cubic-bezier(.2,.9,.25,1), opacity 200ms ease 220ms'; f.style.transform = 'translateY(0px)'; f.style.opacity = 0; setTimeout(() => f.remove(), 440); } else f.remove(); }
+    flying = null;
+    if (animate && green.isConnected && k === null) { green.style.transition = 'opacity 200ms ease'; green.style.opacity = 0; setTimeout(() => bridgeSong === null && green.remove(), 220); }
+    else green.remove();
+    const open = k !== null;
+    card2.style.transform = sheet.style.transform = open ? `translateY(${BR_GAP}px)` : '';
+    line.style.opacity = open ? 0 : 1;
+    document.getElementById('save').classList.toggle('off', !open);
+    if (!open) return;
+    green.style.top = BR_ROW(k) + 8 - 319 + 'px'; sheet.appendChild(green);
+    if (animate) { green.style.transition = 'none'; green.style.opacity = 0; green.getBoundingClientRect(); green.style.transition = 'opacity 200ms ease'; green.style.opacity = 1; } else green.style.opacity = 1;   // the + fills, it doesn't pop
+    // from a see-through copy of her frame (sheet colour taken out), so no grey box travels with it; ends before its +
+    // laid out like her two songs above it (her 1 Dec ask): cover and name 1 left, and its bpm and key 37 right inside
+    // her bpm box (her rect 288.5, 59 x 48, 9.5 corners, her faint radial stroke), the box 2.5 above the cover
+    const R = BR_ROW(k) - 8;
+    flying = document.createElement('div'); flying.className = 'slice';
+    Object.assign(flying.style, { left: '0px', top: R + 'px', width: '360px', height: '59px', overflow: 'visible', zIndex: 6 });
+    const box = document.createElement('div'); box.innerHTML = BPM_BOX;
+    Object.assign(box.style, { position: 'absolute', left: '288px', top: 8 - 2.5 - 0.5 + 'px', width: '60px', height: '49px' });
+    // from her frame with her search bar's layers left out: her 4th song sits under that bar, and a copy cut from the
+    // plain frame carried a strip of the bar up with it (her 1 Dec evening (8) screenshot)
+    const src = `figma/${base}-clear-nobar.png`;
+    flying.append(cut(src, 360, 783, 8, R, 242, 59, 7, 0), box, cut(src, 360, 783, 250, R, 60, 59, 287, 0));
+    el.appendChild(flying);
+    const to = BR_INS - BR_ROW(k);
+    if (animate) {
+      flying.style.transform = `translateY(${BR_GAP}px)`; flying.getBoundingClientRect();
+      flying.style.transition = 'transform 360ms cubic-bezier(.2,.9,.25,1)';
+    }
+    flying.style.transform = `translateY(${to}px)`;
+  };
+  place(bridgeSong, false);
+  // her 1 Dec evening (5): "the bridge song that I add to actually be going up into the middle of the two instead of
+  // blinking into place". Coming from her chosen-song / Intro / Outro screens (sheet 62 higher there, the chosen row 62
+  // or 69 higher), everything starts where it was on that screen and moves to its place in one go
+  const arrive = bridgeArrive; bridgeArrive = false;
+  if (arrive && bridgeSong !== null && flying) {
+    const fin = { sheet: sheet.style.transform, card2: card2.style.transform, fly: flying.style.transform };
+    [sheet, card2, flying].forEach(n => (n.style.transition = 'none'));
+    sheet.style.transform = 'translateY(-62px)'; card2.style.transform = ''; line.style.opacity = 1;
+    flying.style.transform = `translateY(${bridgeSong === 0 ? -62 : -69}px)`;
+    el.restore = () => setTimeout(() => {
+      const ease = 'transform 460ms cubic-bezier(.2,.9,.25,1)';
+      [sheet, card2, flying].forEach(n => (n.style.transition = ease)); line.style.transition = 'opacity 200ms ease';
+      sheet.style.transform = fin.sheet; card2.style.transform = fin.card2; flying.style.transform = fin.fly; line.style.opacity = 0;
+    }, 60);
+  }
+  for (let k = 0; k < 4; k++) {
+    hot(el, 306, BR_ROW(k) - 3, 50, 48, () => { bridgeSong = bridgeSong === k ? null : k; place(bridgeSong, true); }, 'add bridge song');
+    { const h = el.lastChild; h.addEventListener('pointerdown', () => { if (bridgeSong === k) { green.classList.add('pressable', 'pushed'); } });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => h.addEventListener(t, () => green.classList.remove('pushed'))); }
+    // a song: her first two open their Intro / Outro preview; the others go in like +
+    hot(el, 0, BR_ROW(k) - 17, 296, 76, () => (k < 2 && bridgeSong === null ? go(BR_SELECTED[base][k]) : (bridgeSong = bridgeSong === k ? null : k, place(bridgeSong, true))), 'bridge song');
+  }
+  // the hot areas ride with the sheet when the gap opens
+  el.querySelectorAll(':scope > .hot').forEach(h => (h.style.zIndex = 7));   // above every layer: a real finger hits the top one
+  hot(el, 10, 719 - lift, 341, 44, openSearch, 'search'); el.lastChild.style.zIndex = 8;   // over the last song row's tap area
+  const fix = () => el.querySelectorAll(':scope > .hot').forEach(h => (h.style.transform = bridgeSong !== null && h.title !== 'search' ? `translateY(${BR_GAP}px)` : ''));   // the search bar stays put
+  el.addEventListener("click", () => setTimeout(fix, 150), true); fix();
+  return el;
+}
+// Intro / Outro preview (her 1 Dec evening (5): "I want that green bar to be moving"): her frame with her bar (track
+// #0A662C, 334 x 5 at x 14, green #1CD05E) laid on it and running. One clock per song + Intro/Outro, so it keeps going
+// through her two frames of the same preview; tapping it again pauses (the bar stays put), tapping it once more goes on.
+const PREVIEW = /^(s?\d)-bridge-song-(intro|outro)-\d+$/, PREVIEW_MS = 12000;
+let preview = null;   // { key, done (ms played before), at (when it last started), paused }
+function previewBar(el, slug) {
+  const [, set, kind] = slug.match(PREVIEW), key = set + kind, y = /^s?[13]$/.test(set) ? 511 : 582;
+  if (!preview || preview.key !== key || preview.done >= PREVIEW_MS) preview = { key, done: 0, at: performance.now() };
+  else if (preview.paused) { preview.at = performance.now(); preview.paused = false; }
+  const track = document.createElement('div'), fill = document.createElement('div');
+  Object.assign(track.style, { position: 'absolute', left: '14px', top: y + 'px', width: '334px', height: '5px', borderRadius: '2.5px', background: '#0A662C', overflow: 'hidden', zIndex: 2 });
+  Object.assign(fill.style, { height: '5px', borderRadius: '2.5px', background: '#1CD05E', width: '0px' });
+  track.appendChild(fill);
+  const host = el.querySelector('.br-sheet'); if (host) { track.style.top = y - SHEET_UP + 'px'; host.appendChild(track); } else el.appendChild(track);
+  const p = preview, tick = () => {
+    if (preview !== p || p.paused) return;
+    const t = Math.min(1, (p.done + performance.now() - p.at) / PREVIEW_MS);
+    fill.style.width = (334 * t).toFixed(2) + 'px';
+    if (t >= 1) { p.done = PREVIEW_MS; p.paused = true; return; }   // the end: it stops full; tapping it again starts over
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function pausePreview() { if (preview && !preview.paused) { preview.done += performance.now() - preview.at; preview.paused = true; } }
+// Her chosen-song / Intro / Outro frames have the sheet raised to y 257 (her lists: 319, and 359 with the gap open)
+const SHEET_UP = 257;
+const sheetTopOf = sl => BRIDGE_LIST[sl] ? (bridgeSong !== null ? 319 + BR_GAP : 319) : SHEET_UP;
+// her second song: cover at 243 in her lists (283 with the gap open), 191 on her chosen-song frames
+const song2Of = sl => BRIDGE_LIST[sl] ? (bridgeSong !== null ? 243 + BR_GAP : 243) : 191;
+async function screenEl(slug) {
+  if (BRIDGE.test(slug) && !BRIDGE_LIST[slug]) {
+    // her frame in two layers: the top (her two songs) and the sheet, so moving between frames the sheet slides
+    // (her 1 Dec evening (7): "nothing should ever blink into place … especially on the bridge song page")
+    // no background of its own: while its top fades in, the screen it replaces shows through (a dark fill blinked, filmed)
+    const el = document.createElement('div'); el.className = 'scr';
+    const top = slice(slug, 0, 172, 0), top2 = slice(slug, 172, SHEET_UP - 172, 172), sheet = slice(slug, SHEET_UP, 783 - SHEET_UP, SHEET_UP);
+    top.classList.add('br-top'); top2.classList.add('br-top2'); sheet.classList.add('br-sheet'); sheet.style.zIndex = 1;
+    el.append(top, top2, sheet);
+    if (PREVIEW.test(slug)) previewBar(el, slug);
+    return el;
+  } if (slug === PLAIN_EDIT) return renderPlainEdit(); if (BRIDGE_LIST[slug]) return renderBridge(slug); if (LISTS[slug]) return renderList(slug); if (MIXED.test(slug)) return renderPlaylist(slug); if (slug === '1-playlist-view') return renderUnmixed(); return PLAYABLE.test(slug) ? inlineScreen(slug) : (await load(slug)).cloneNode(); }
+function place(el, how) {
+  el.className = `scr enter-${how}`;
+  stage.insertBefore(el, document.getElementById('rv-tab')); el.restore && el.restore();
+  el.getBoundingClientRect();
+  el.className = 'scr';
+  el.style.transform = ''; el.style.opacity = '';
+}
+// every picture on a page has arrived and is decoded (her pieces load as they're cut), or 500 ms has passed
+async function drawn(el) {
+  await new Promise(r => setTimeout(r, 0));
+  const imgs = [...el.querySelectorAll('img')];
+  await Promise.race([Promise.all(imgs.map(i => (i.complete && i.src ? (i.decode ? i.decode().catch(() => {}) : 0) : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })))), new Promise(r => setTimeout(r, 500))]);
+}
+// Changing one playlist page into another (Mix on / off; her 1 Dec "stuff overlaps… super messy"): the new page goes
+// UNDER the old one, fully shown, and waits until every picture on it is painted; then the old page fades away on
+// top of it. Wherever the two pages match, nothing changes on screen; only what differs (the header) cross-fades,
+// and nothing ever shows half-loaded or blank.
+async function swapUnder(el, ms, stale, curve = 'ease') {
+  const olds = [...stage.querySelectorAll('.scr')].filter(o => o !== el && !o.classList.contains('leave') && !o.classList.contains('sheet') && !o.classList.contains('shade'));
+  const lowered = [...stage.querySelectorAll('.scr.sheet, .scr.shade')];   // any sheet already here belongs to the old screen
+  el.className = el.className.replace(/\benter-\w+/g, '').trim() || 'scr';
+  stage.insertBefore(el, olds[0] || document.getElementById('rv-tab')); el.restore && el.restore();
+  await drawn(el);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // painted, not just decoded (two frames)
+  if (stale()) return;
+  dispatchEvent(new Event('swap-fade'));
+  olds.forEach(o => { o.style.transition = `opacity ${ms}ms ${curve}`; o.style.opacity = 0; o.style.pointerEvents = 'none'; setTimeout(() => o.remove(), ms + 40); });
+  lowered.forEach(o => setTimeout(() => o.remove(), ms + 40));   // a sheet that was already lowered goes too
+}
+function afterFade(el, ms, fn) {
+  let done = false; const go1 = () => { if (!done) { done = true; fn(); } };
+  el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'opacity') go1(); });
+  setTimeout(() => { if (getComputedStyle(el).opacity === '1') go1(); else setTimeout(go1, 400); }, ms + 40);
+}
+function clearOld(...keep) {
+  stage.querySelectorAll('.scr').forEach(o => { if (keep.includes(o)) return; o.classList.add('leave'); setTimeout(() => o.remove(), 300); });
+}
+let tapLockUntil = 0;
+document.addEventListener('click', e => { if (performance.now() < tapLockUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+async function show(slug, how = 'fade') {
+  // like iOS: a sheet or pop-up ignores taps for its first 0.3 s, so a double tap can't land on the next sheet's
+  // button in the same spot (Smart Reorder → Start listening); quick taps between presets still work
+  if (SHEETS[slug] || SHEETS[current] || /pop-up|toast/.test(slug)) tapLockUntil = performance.now() + 300;
+  // a pressed button never rides onto the next screen: a press drawn on the stage goes now; one inside the old screen
+  // stays with it (its hole and copy leave together when that screen is removed, so no frame shows a hollow button)
+  stage.querySelectorAll(':scope > .press-lift').forEach(n => n.remove());
+  const my = ++showing;
+  if (srch.classList.contains('up')) { srchIn.blur(); srch.classList.remove('up'); }   // the search page never outlives the screen it opened from
+  clearTimeout(timer);
+  const sheet = SHEETS[slug], was = SHEETS[current];
+  stage.querySelectorAll('.hot, #loading').forEach(n => n.remove());
+  if (sheet) {
+    const over = await screenEl(slug); if (my !== showing) return;
+    over.classList.add('sheet');
+    over.style.clipPath = `inset(${sheet.top}px 0 0 0 round 20px 20px 0 0)`;
+    if (was && was.base === sheet.base) {             // sheet to sheet: only the sheet's content changes
+      const oldOver = stage.querySelector('.scr.sheet');
+      over.style.opacity = 0; over.className = 'scr sheet up';
+      stage.insertBefore(over, document.getElementById('rv-tab'));
+      over.getBoundingClientRect(); over.style.opacity = '';
+      if (oldOver) { oldOver.classList.add('leave'); setTimeout(() => oldOver.remove(), 300); }
+    } else if (was && sheet.reorder && stage.querySelector('.scr.sheet')) {
+      // her 1 Dec ask: tapping Smart Reorder reorders the songs right then, behind the sheet; the sheet doesn't move,
+      // only its words change, and Start listening just lowers it
+      reorderIn = true; const base = await screenEl(sheet.base); reorderIn = false; if (my !== showing) return;
+      const oldBase = [...stage.querySelectorAll('.scr')].filter(x => !x.classList.contains('sheet') && !x.classList.contains('shade')).pop(), shade = stage.querySelector('.scr.shade');
+      base.className = 'scr playlist';
+      stage.insertBefore(base, shade || stage.querySelector('.scr.sheet'));
+      base.restore && base.restore();
+      if (oldBase) setTimeout(() => oldBase.remove(), 50);
+      const oldOver = stage.querySelector('.scr.sheet');
+      over.style.opacity = 0; over.className = 'scr sheet up';
+      stage.insertBefore(over, document.getElementById('rv-tab'));
+      over.getBoundingClientRect(); over.style.opacity = '';
+      if (oldOver) { oldOver.classList.add('leave'); setTimeout(() => oldOver.remove(), 300); }
+    } else {
+      const base = await screenEl(sheet.base); if (my !== showing) return;
+      if (how === 'pop') { place(base, 'pop'); }
+      else { const quick = quickMix; quickMix = false; await swapUnder(base, quick ? 550 : 600, () => my !== showing, quick ? MIX_EASE : 'ease'); if (my !== showing) return; }
+      if (how === 'pop') clearOld(base);
+      const shade = document.createElement('div'); shade.className = 'scr shade';
+      stage.insertBefore(shade, document.getElementById('rv-tab'));
+      over.className = 'scr sheet';
+      stage.insertBefore(over, document.getElementById('rv-tab'));
+      setTimeout(() => { if (my === showing) { over.getBoundingClientRect(); over.classList.add('up'); shade.classList.add('up'); } }, MIX_BEAT);
+    }
+  } else {
+    if (was && was.base === slug) {                    // Start listening: the page under the sheet stays exactly where it is
+      const ob = [...stage.querySelectorAll('.scr')].filter(x => x.relScroll).pop();
+      if (ob) keepScroll = ob.relScroll();
+    }
+    listKeep = listBase(slug) && (listBase(slug) === listBase(current) || listFlow) ? ((stage.querySelector('.scr:not(.leave) .vscroll') || {}).scrollTop || 0) : null; listFlow = false;
+    // closing her "Drag to reorder" card (her 1 Dec: "the whole screen like blinks"): the same screen stays, only the card fades
+    const oldList = LISTS[current] && LISTS[current].base && slug === LISTS[current].base && stage.querySelector('.scr:not(.leave) .list-card');
+    if (oldList) listKeep = null;
+    if (PREVIEW.test(current || '') && !(PREVIEW.test(slug) && slug.match(PREVIEW).slice(1).join() === current.match(PREVIEW).slice(1).join())) pausePreview();
+    if (!BRIDGE.test(slug)) preview = null;
+    if (BRIDGE_LIST[slug] && BRIDGE_LIST[slug][1] !== null && BRIDGE.test(current || '') && !BRIDGE_LIST[current]) bridgeArrive = true;
+    const morphFrom = BRIDGE.test(current || '') && BRIDGE.test(slug) && !BRIDGE_LIST[slug] ? sheetTopOf(current) : null, morphSong2 = song2Of(current || '');
+    const fromChip = chipReorder; chipReorder = false; if (fromChip) reorderIn = true;
+    const el = oldList ? oldList.closest('.scr') : await screenEl(slug); reorderIn = false; if (my !== showing) return;
+    if (fromChip) how = 'none';
+    if (oldList) { oldList.style.transition = 'opacity 180ms ease'; oldList.style.opacity = 0; oldList.style.pointerEvents = 'none'; setTimeout(() => oldList.remove(), 220); el.rewire && el.rewire(); how = 'kept'; }
+    if (PLAYABLE.test(slug)) {                         // wire it while hidden, so no template card or row flashes first
+      el.style.visibility = 'hidden'; stage.insertBefore(el, stage.querySelector('.scr') || document.getElementById('rv-tab'));   // under the screen on show, never over it
+      if (slug.startsWith('s1-')) mixPair = [0, 1];
+      wirePlayer(el); wirePresets(el, slug); patchCards(el); wireBars(el); wireWaves(el);
+      el.style.visibility = '';
+      // another preset on the same transition: only the screen's content changes, nothing slides (her 1 Dec "spazzy")
+      if (PLAYABLE.test(current || '') && slug.startsWith('s1-') === current.startsWith('s1-')) how = 'none';
+    }
+    if (BRIDGE.test(slug) && BRIDGE.test(current || '')) how = 'none';
+    if (listKeep != null) how = 'list';
+    if (morphFrom !== null) how = 'morph';
+    const oldOver = stage.querySelector('.scr.sheet');
+    if (was && oldOver) {                              // leaving a sheet: it slides back down first
+      stage.querySelectorAll('.scr.sheet, .scr.shade').forEach(n => n.classList.remove('up'));   // every sheet layer, even one mid-swap
+      await new Promise(r => setTimeout(r, 380)); if (my !== showing) return;
+    }
+    // Playlist to playlist (un-mixing, a saved transition, playing ↔ paused): the same page changing, so it eases
+    // over 0.6 s on top of the old one, like Mix does. Nothing slides sideways.
+    const samePage = PLAYLIST.test(slug) && (PLAYLIST.test(current || '') || (was && PLAYLIST.test(was.base)));
+    const closedUp = slug === '1-playlist-view' && MIXED.test(current || '');   // rows already moved: only the header changes
+    if (samePage && how !== 'none') {
+      await swapUnder(el, closedUp ? 550 : 600, () => my !== showing, closedUp ? UNMIX_EASE : 'ease');   // Mix off: the mirror of Mix on (her 14:31 clip), owner line first, sparkle out as the header lightens
+    } else if (how === 'morph') {
+      // the new frame on top: its sheet starts where the old one was and slides to its own height while the parts that
+      // only change (a button turning green, the + filling, Intro / Outro opening) cross-fade in; the old frame goes after
+      const olds = [...stage.querySelectorAll('.scr')].filter(o => o !== el && !o.classList.contains('sheet') && !o.classList.contains('shade'));
+      el.className = 'scr'; stage.insertBefore(el, document.getElementById('rv-tab'));
+      // her second song and the insert line slide with the sheet (one song on screen at a time, never two)
+      const top = el.querySelector('.br-top'), top2 = el.querySelector('.br-top2'), sh = el.querySelector('.br-sheet'), dy = morphFrom - SHEET_UP, dy2 = morphSong2 - 191;
+      sh.style.transform = `translateY(${dy}px)`; top2.style.transform = `translateY(${dy2}px)`;
+      if (!dy) { sh.style.opacity = 0; top.style.opacity = 0; top2.style.opacity = 0; }   // same layout: only the changed parts cross-fade
+      await drawn(el); if (my !== showing) return;
+      const ease = 'cubic-bezier(.2,.9,.25,1)';
+      [top, top2, sh].forEach(n => (n.style.transition = `transform 420ms ${ease}, opacity 220ms ease`));
+      requestAnimationFrame(() => [top, top2, sh].forEach(n => { n.style.transform = ''; n.style.opacity = 1; }));
+      olds.forEach(o => { o.classList.add('leave'); setTimeout(() => o.remove(), 460); });
+    } else if (how === 'kept') { /* the screen already on show */ }
+    else if (how === 'list') { listKeep = null; await swapUnder(el, 200, () => my !== showing); }   // card closes / Smart Reorder done: same list, same scroll
+    else if (how === 'none') { await swapUnder(el, 160, () => my !== showing); }   // in place (preset → preset): painted underneath, then a short cross-fade (her rule: nothing snaps)   // in place (preset → preset): painted first, then swapped, no blink
+    else { place(el, how); clearOld(el); }
+  }
+  if (BRIDGE.test(slug) && !BRIDGE.test(current || '')) { bridgeHome = current || '1-playlist-view'; if (!BRIDGE_LIST[slug] || BRIDGE_LIST[slug][1] === null) bridgeSong = null; }
+  if (PLAYLIST.test(slug)) lastPlaylist = slug;
+  else if (SHEETS[slug] && PLAYLIST.test(SHEETS[slug].base)) lastPlaylist = SHEETS[slug].base;   // under a sheet, the playlist is the one behind it
+  current = slug;
+  if (BRIDGE_LIST[slug]) setTimeout(() => document.getElementById('save').classList.toggle('off', bridgeSong === null), 0);
+  backBtn.hidden = !HAS_BACK.test(slug); placeBack(); placePills();
+  const pageOf = sheet ? sheet.base : slug;   // under a sheet, the top colour is the page's under it
+  const topOf = MIXED.test(pageOf) ? (playlistState(pageOf).playing ? '4a-listen-scroll' : '4b-listen-scroll') : pageOf;
+  topStrip(topOf).then(u => { if (current === slug) document.getElementById('topfill').style.backgroundImage = u ? `url(${u})` : 'none'; });
+  if (window.showSwitchesFor) showSwitchesFor(slug);
+  const t = (MIXED.test(slug) || slug === '1-playlist-view') ? { taps: [] } : BRIDGE_LIST[slug] ? { taps: (T[slug] || { taps: [] }).taps.filter(a => a[1] < 100) } : (T[slug] || { taps: [] });
+  const pb = BUTTONS[slug];
+  pillTo.cancel = pillTo.save = null;
+  for (const [x, y, w, h, to] of t.taps) {
+    if (PLAYABLE.test(slug) && (y === 578 || String(to).includes('5b-bars'))) continue;   // presets scroll in their own row; 4 bars opens as a sheet
+    if (pb && Math.abs(y + h / 2 - pb.y) < 24 && (x >= 280 || (x < 80 && pb.cancel))) { pillTo[x >= 280 ? 'save' : 'cancel'] = to; continue; }
+    const d = document.createElement('div');
+    d.className = 'hot';
+    const onCard = LISTS[slug] && LISTS[slug].base && (to === 'info' || to === LISTS[slug].base);
+    const listInner = LISTS[slug] && !onCard && y >= LIST_COVER && stage.querySelector('.scr:not(.leave) .vscroll-inner');
+    Object.assign(d.style, { left: x + 'px', top: (listInner ? y - LIST_TOP : onCard ? y - cardLift() : y) + 'px', width: w + 'px', height: h + 'px' });
+    d.title = to;
+    const pressable = w * h < 200 * 120;            // big "tap outside to close" areas don't press
+    if (pressable) {
+      d.style.borderRadius = Math.min(h / 2, 14) + 'px';
+      const up = () => d.classList.remove('down');
+      d.addEventListener('pointerdown', () => d.classList.add('down'));
+      d.addEventListener('pointerup', up);
+      d.addEventListener('pointerleave', up);
+      d.addEventListener('pointercancel', up);
+    }
+    d.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; to === BACK ? goBack() : go(to); });
+    (listInner || stage).appendChild(d);
+  }
+  // every green button presses, even one her prototype doesn't link yet (the green Suggested tab): a press-only spot
+  if (!BRIDGE_LIST[slug] && GREEN_BTNS[slug]) setTimeout(() => {
+    if (current !== slug) return;
+    const r = stage.getBoundingClientRect(), k = r.width / 360;
+    for (const [x, y, w, h, rad] of GREEN_BTNS[slug]) {
+      // a real tap area covers it? (by the screen's own tap list: a sheet may still be sliding up, so not by what's on screen)
+      const cx = x + w / 2, cy = y + h / 2;
+      if (t.taps.some(([tx, ty, tw, th]) => cx >= tx && cx <= tx + tw && cy >= ty && cy <= ty + th)) continue;
+      const d = document.createElement('div'); d.className = 'hot press-only';   // pressAny presses it like every other button
+      Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: rad + 'px', zIndex: 8 });
+      stage.appendChild(d);
+    }
+  }, 0);
+  const live = stage.querySelector('.scr:not(.leave) svg') && PLAYABLE.test(slug);
+  if (sheet) { dragSheet(sheet); stage.querySelectorAll('.scr.playlist').forEach(p => p.classList.add('inert')); }
+  if (live) {
+    // tapping a song's bpm / key box opens her "Making mixing easy" page
+    for (const y of [104.5, 494.5]) hot(stage, 289.5, y, 59, 48, () => go('info'), 'bpm and key');
+  }
+  if (t.auto) timer = setTimeout(() => current === slug && go(t.auto[1], true), t.auto[0]);
+  // read the colour maps of every picture on this screen ahead of time, so any button presses the instant it's touched
+  setTimeout(() => {
+    if (current !== slug) return;
+    const seen = new Set([...stage.querySelectorAll('.scr:not(.leave) img')].map(i => i.currentSrc || i.src).filter(Boolean));
+    if (stage.querySelector('.scr:not(.leave) svg') && PLAYABLE.test(slug)) seen.add(new URL(srcOf(slug), location.href).href);
+    // one colour map per idle moment, never in the middle of a fade or a scroll
+    const q = [...seen]; const nextMap = () => { const u = q.shift(); if (!u) return; pxMap(u).then(() => idle(nextMap)); }; idle(nextMap);
+  }, 250);
+  // the playlist's own buttons (Edit, Mix, Autos) are live, not in tapmap: their screens are one tap away too
+  const live1 = PLAYLIST.test(slug) ? (slug === '1-playlist-view' ? ['3b-edit-plain', '2-pre-mix-toast'] : ['3b-edit-manually', 's1-5-mix-screen', '5-mix-screen']) : [];
+  const next = neighbours(slug).concat(live1, SHEETS[slug] ? [] : neighbours(slug).filter(n => SHEETS[n]).map(n => SHEETS[n].base));
+  next.forEach((n, i) => setTimeout(() => warm(n), 120 + i * 60));
+  // keep ready copies only for screens one tap away (memory stays small on a phone)
+  for (const k of [...ready.keys()]) if (!next.includes(k)) ready.delete(k);
+  idle(() => next.filter(n => PLAYABLE.test(n)).slice(0, 5).forEach(prebuild));
+}
+function go(slug, replace = false) {
+  const orig = slug;
+  // Cancel goes where Save goes, to the playlist you were on, with nothing saved (her 1 Dec ask)
+  let back = false;   // her 1 Dec evening (5): Cancel on Add a bridge song goes back to the page you were on before it
+  if (slug === 'bridge-cancel') { bridgeSong = null; slug = bridgeHome || lastPlaylist; back = true; }
+  if (slug === 'cancel-home') slug = lastPlaylist;
+  if (slug === 'bridge-save') slug = lastPlaylist;   // her 1 Dec ask: Save goes back to the playlist
+  if (slug === 'plain-save') { if (plainDraft) PLAIN_ORDER.splice(0, PLAIN_ORDER.length, ...plainDraft); plainDraft = null; slug = lastPlaylist; }
+  if (orig === 'cancel-home') plainDraft = null;
+  if (slug && slug.includes('@')) { const [s0, t] = slug.split('@'); mixPair = pairOf(t); slug = s0; }
+  if (!T[slug] && !slug) return;
+  const depth = (history.state && history.state.depth) || 0;   // how many screens deep inside the app
+  if (replace) history.replaceState({ slug, depth }, '', '#' + slug); else history.pushState({ slug, depth: depth + 1 }, '', '#' + slug);
+  show(slug, replace ? 'fade' : back ? 'pop' : 'push');
+}
+// back only ever steps through this app's own screens: on the first screen opened (a link, a reload, the home-screen
+// icon) it goes to the playlist instead of leaving the app for whatever the browser showed before (found in round 8)
+function goBack() {
+  if (history.state && history.state.depth > 0) return history.back();
+  const home = current === START ? null : START;
+  if (!home) return;
+  history.replaceState({ slug: home, depth: 0 }, '', '#' + home); show(home, 'pop');
+}
+addEventListener('popstate', e => { const sl = (e.state && e.state.slug) || location.hash.slice(1); if (!known(sl)) { history.replaceState({ slug: START, depth: 0 }, '', '#' + START); return show(START, 'pop'); } show(sl, 'pop'); });
+
+// ---------- Review switches (Spotify project only) ----------
+// SPEED: how long the playhead takes to cross · SCROLL A: jump to the collapsed header · B: screen follows your finger
+// BRIDGE: where Edit Manually's "Add bridge song" leads · ZION: which playlist chips open To Zion → Shea Butter Baby
+const SWITCH_SCREENS = {
+  speed: /^(s1-)?5-mix-screen/,
+  bridge: /^3b-edit-manually(-pop-up)?$/,
+  nav: /^(1-playlist-view|4a-listen-scroll|4b-listen-scroll|scroll-continues|pause|(s1-)?(fade|rise|blend|wave|custom))$/,
+};
+window.showSwitchesFor = showSwitchesFor;
+function showSwitchesFor(slug) {
+  let any = false;
+  document.querySelectorAll('#rv-dock [role=group]').forEach(g => { const on = SWITCH_SCREENS[g.dataset.key].test(slug); g.hidden = !on; any = any || on; });
+  document.getElementById('rv-tab').classList.toggle('has', any);
+  if (!any) { document.getElementById('rv-dock').classList.remove('open'); }
+}
+const DEFAULTS = { speed: '8', scroll: 'jump', bridge: 'westcoast', zion: 'lower', nav: 'clear' };
+let settings = { ...DEFAULTS };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('spotify-mix-switches') || '{}')); } catch (e) {}
+const BRIDGE_TO = { westcoast: '3-bridge-song', zion: '1-bridge-song', none: null };
+const ORIGINAL = JSON.parse(JSON.stringify(T));
+function applySettings() {
+  for (const k of ['3b-edit-manually', '3b-edit-manually-pop-up']) {
+    T[k].taps = ORIGINAL[k].taps.flatMap(t => String(t[4]).split('@')[0] === '3-bridge-song' ? (BRIDGE_TO[settings.bridge] ? [[...t.slice(0, 4), BRIDGE_TO[settings.bridge] + (String(t[4]).includes('@') ? '@' + String(t[4]).split('@')[1] : '')]] : []) : [t]);
+  }
+  for (const k of ['pause', 'scroll-continues']) {
+    T[k].taps = ORIGINAL[k].taps.filter(t => t[4] !== '5-mix-screen' || settings.zion === 'lower' || t[1] === 352);
+  }
+  document.querySelectorAll('#rv-dock [role=group]').forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === settings[g.dataset.key])) ));
+}
+document.querySelectorAll('#rv-dock [role=group]').forEach(g => {
+  g.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) {
+      settings[g.dataset.key] = b.dataset.v;
+      try { localStorage.setItem('spotify-mix-switches', JSON.stringify(settings)); } catch (err) {}
+      applySettings();
+      if (current) show(current, 'none');
+    } else if (e.target.closest('span')) {
+      go(g.dataset.screen);                         // tap the switch name to jump to the screen it changes
+    }
+  });
+});
+const tab = document.getElementById('rv-tab'), dock = document.getElementById('rv-dock');
+tab.addEventListener('click', () => {
+  const open = dock.classList.toggle('open');
+  tab.setAttribute('aria-expanded', String(open));
+  tab.querySelector('path').setAttribute('d', open ? 'M4.5 2.5 8 6l-3.5 3.5' : 'M7.5 2.5 4 6l3.5 3.5');
+});
+applySettings();
+
+// ---------- Swipe up / down on the playlist ----------
+let y0 = null, dragged = false, ghost = null, swipeTo = null, cur = null;
+stage.addEventListener('pointerdown', e => { y0 = e.clientY; dragged = false; swipeTo = null; cur = [...stage.querySelectorAll('.scr')].pop(); });
+stage.addEventListener('pointermove', e => {
+  if (y0 === null) return;
+  const s = stage.getBoundingClientRect().height / 783, dy = (e.clientY - y0) / s;
+  if (Math.abs(dy) > 8) dragged = true;
+  if (settings.scroll !== 'follow') return;
+  const t = MIXED.test(current || '') ? {} : (T[current] || {}), to = dy < 0 ? t.swipeUp : t.swipeDown;
+  if (!to || Math.abs(dy) < 8) return;
+  if (swipeTo !== to) {
+    ghost && ghost.remove();
+    swipeTo = to; ghost = null;
+    load(to).then(i => { if (swipeTo !== to) return; ghost = i.cloneNode(); ghost.className = 'scr'; ghost.style.transition = 'none'; ghost.style.opacity = 0; stage.insertBefore(ghost, stage.querySelector('.hot')); });
+  }
+  const p = Math.min(1, Math.abs(dy) / 220);
+  cur.style.transition = 'none';
+  cur.style.transform = `translateY(${dy * 0.45}px)`;      // the page scrolls with your finger
+  cur.style.opacity = 1 - p * 0.9;
+  if (ghost) { ghost.style.opacity = p; ghost.style.transform = `translateY(${(dy < 0 ? 1 : -1) * (1 - p) * 60}px)`; }
+});
+stage.addEventListener('pointerup', e => {
+  if (y0 === null) return;
+  const s = stage.getBoundingClientRect().height / 783, dy = (e.clientY - y0) / s; y0 = null;
+  const t = MIXED.test(current || '') ? {} : (T[current] || {});
+  if (settings.scroll === 'follow' && swipeTo) {
+    const done = Math.abs(dy) > 70;
+    if (ghost) ghost.remove(); ghost = null;
+    const to = swipeTo; swipeTo = null;
+    if (done) { history.pushState({ slug: to }, '', '#' + to); show(to, 'none'); }
+    else { cur.style.transition = ''; cur.style.transform = ''; cur.style.opacity = ''; }
+    return;
+  }
+  if (dy < -40 && t.swipeUp) go(t.swipeUp);
+  if (dy > 40 && t.swipeDown) go(t.swipeDown);
+});
+
+if (new URLSearchParams(location.search).has('hot')) document.body.classList.add('debug');
+
+// ---------- Spotify's Name & details sheet (her screenshot of the real app, 30 Nov) ----------
+// Floats 8pt in from the sides, rises from the bottom over a dark scrim. Save stays dull until the name or
+// description changes. Cancel, the scrim, or pulling it down closes it.
+const nd = document.getElementById('nd'), ndSheet = nd.querySelector('.sh'), ndSave = nd.querySelector('.save');
+const ndName = nd.querySelector('input'), ndDesc = nd.querySelector('textarea');
+let ndSaved = { name: ndName.value, desc: '' };
+function placeDetails() {
+  const r = stage.getBoundingClientRect(), w = r.width;
+  Object.assign(nd.style, { left: r.left + 'px', width: w + 'px' });
+  const pt = w / 402; nd.style.setProperty('--pt', pt + 'px');
+  // type sizes from the letter heights in her screenshot (Figtree runs wider than Spotify's own face, so heights match)
+  const size = (sel, n) => nd.querySelectorAll(sel).forEach(el => (el.style.fontSize = n * pt + 'px'));
+  size('.ttl', 18); size('.txt', 14.5); size('input, textarea, .opt span', 16.5);
+}
+function openDetails(head) {
+  placeDetails();
+  nd.querySelector('.cover').style.backgroundImage = `url(${srcOf(head)})`;
+  const k = 107.3 / 219;   // her cover is 219 square at (71, 59) in the frame
+  Object.assign(nd.querySelector('.cover').style, { backgroundSize: `calc(${360 * k} * var(--pt)) calc(${783 * k} * var(--pt))`,
+    backgroundPosition: `calc(${-71 * k} * var(--pt)) calc(${-59 * k} * var(--pt))` });
+  ndName.value = ndSaved.name; ndDesc.value = ndSaved.desc; ndSave.classList.add('off');
+  ndSheet.style.transform = ''; nd.classList.add('open'); nd.setAttribute('aria-hidden', 'false');
+}
+function closeDetails() { ndSheet.style.transition = ''; ndSheet.style.transform = ''; nd.classList.remove('open'); nd.setAttribute('aria-hidden', 'true'); document.activeElement && document.activeElement.blur(); }
+const ndChanged = () => ndSave.classList.toggle('off', ndName.value === ndSaved.name && ndDesc.value === ndSaved.desc);
+ndName.addEventListener('input', ndChanged); ndDesc.addEventListener('input', ndChanged);
+nd.querySelector('.cancel').addEventListener('click', closeDetails);
+nd.querySelector('.dim').addEventListener('click', closeDetails);
+ndSave.addEventListener('click', () => { if (ndSave.classList.contains('off')) return; ndSaved = { name: ndName.value, desc: ndDesc.value }; closeDetails(); });
+{ let y0 = null, t0 = 0, dy = 0;
+  ndSheet.addEventListener('pointerdown', e => { if (e.target.closest('input, textarea, button')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; ndSheet.setPointerCapture(e.pointerId); ndSheet.style.transition = 'none'; });
+  ndSheet.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); ndSheet.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 === null) return; y0 = null; ndSheet.style.transition = '';
+    if (dy > 90 || dy / Math.max(1, performance.now() - t0) > 0.5) closeDetails(); else ndSheet.style.transform = ''; };
+  ndSheet.addEventListener('pointerup', end); ndSheet.addEventListener('pointercancel', end); }
+addEventListener('resize', () => nd.classList.contains('open') && placeDetails());
+// a link to a screen that doesn't exist opens the playlist (no blank page)
+const known = sl => !!(T[sl] || PLAYLIST.test(sl) || BRIDGE_LIST[sl] || SHEETS[sl] || LISTS[sl] || BUTTONS[sl] || PLAYABLE.test(sl));
+const first = known(location.hash.slice(1)) ? location.hash.slice(1) : START;
+history.replaceState({ slug: first, depth: 0 }, '', '#' + first);
+show(first);
+</script>
+</body>
+</html>
