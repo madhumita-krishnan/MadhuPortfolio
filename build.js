@@ -4532,6 +4532,12 @@ if (!process.env.VERCEL) copyDir(path.join(ROOT, 'links'), path.join(DIST, 'link
 if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'studies'))) copyDir(path.join(ROOT, 'studies'), path.join(DIST, 'studies'));
 /* ERROR SCREENS review, localhost only (her 2026-11-30): errors/ → /errors/, with HER bezels from phoneFrame()/macFrame() so they stay verbatim. Nothing is wired live */
 if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'errors'))) { copyDir(path.join(ROOT, 'errors'), path.join(DIST, 'errors')); fs.writeFileSync(path.join(DIST, 'errors', 'bezels.js'), 'window.MK_BEZELS=' + JSON.stringify({ phone: phoneFrame('<iframe title="Error screen"></iframe>'), mac: macFrame({ src: 'x.png', url: 'm--k.me', tab: 'M--K' }) }) + ';'); }
+/* PUZZLE LINES (her 2026-12-02: "the lines are great"): the line drawing on each H puzzle piece, puzzle-lines/lines.js, loaded on the home page below.
+   Local builds get the whole folder (its review page /puzzle-lines/ too); on Vercel only once LINES_LIVE is true, and then only lines.js. */
+const LINES_LIVE = true,   /* her 2026-12-02: "the lines are great" + "ship a for train" */ LINES_ON = LINES_LIVE || !process.env.VERCEL;
+if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'puzzle-lines'))) copyDir(path.join(ROOT, 'puzzle-lines'), path.join(DIST, 'puzzle-lines'));
+else if (LINES_ON) { fs.mkdirSync(path.join(DIST, 'puzzle-lines'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'puzzle-lines', 'lines.js'), path.join(DIST, 'puzzle-lines', 'lines.js')); }
+if (LINES_ON) { const ip = path.join(DIST, 'index.html'), ih = fs.readFileSync(ip, 'utf8'); if (!ih.includes('puzzle-lines/lines.js')) fs.writeFileSync(ip, ih.replace('</body>', '<script src="puzzle-lines/lines.js" defer></script>\n</body>')); }
 fs.copyFileSync(path.join(ROOT, 'README.md'), path.join(DIST, 'design-systems', 'README.md'));
 
 /* The custom domain has to be written INTO dist/, not just set in Settings > Pages.
