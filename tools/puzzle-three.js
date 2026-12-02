@@ -110,7 +110,7 @@ ${Object.entries(BLUES).map(([id, [c, ink]]) => `html[data-orb=i] .pz3-p[data-to
 .pz3-p{position:absolute;pointer-events:none;transform-origin:50% 50%}
 .pz3-vid{position:absolute;opacity:.001;pointer-events:none}   /* the source only: what you see is the same frames painted onto the 3D card */
 .pz3-vid>*{width:100%;height:100%;display:block}
-.pz3-l{all:unset;position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,2.2vw,28px);color:var(--ink);pointer-events:none}
+.pz3-l{all:unset;position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1vw,12px);padding:clamp(10px,2.2vw,28px);color:var(--ink);pointer-events:none}
 /* hover (her 2026-12-02: "I liked the way that like mobile editing and editor and all that stuff disappeared before"): where the piece has a
    loop, the icon and title simply fade out in place while the component fades in on the card; on leave they fade back */
 .pz3-l>*{transition:opacity .35s ease}.pz3-p.has-vid.on .pz3-l>*{opacity:0}
@@ -202,7 +202,8 @@ function arrive(p,i,now){var k=met?Math.min(1,Math.max(0,((FZ!=null?FZ:now-t0)-i
  p.me.position.set(d.at[0]+d.o[0]*105*q,d.at[1]+d.o[1]*105*q,z);
  p.me.rotation.set(-d.o[1]*.05*q+p.ax,d.o[0]*.05*q+p.ay,d.rot*Math.PI/180*q);return k<1}
 var cur=null,aim=new THREE.Vector2(),ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),-Z0),wp=new THREE.Vector3();
-function lift(id){if(id===cur)return;cur=id;inn.classList.toggle('hot',!!id);P.forEach(function(p){var on=p.d.id===id;p.goal=on?1:0;p.el.classList.toggle('on',on); var v=p.vid;if(!v)return;clearTimeout(p.off);if(v.tagName==='VIDEO'){if(on){v.currentTime=0;var pr=v.play();pr&&pr.catch(function(){})}else p.off=setTimeout(function(){v.pause()},450)}
+function lift(id){if(id===cur)return;cur=id;try{dispatchEvent(new CustomEvent('mk-wh',{detail:id?{dataset:{curious:'Try me!'}}:null}))}catch(e){}   /* her 2026-12-02: "something that shows us that the puzzle pieces are actually clickable ... an I'm curious thing should pop up": the site's own cursor pill */
+ inn.classList.toggle('hot',!!id);P.forEach(function(p){var on=p.d.id===id;p.goal=on?1:0;p.el.classList.toggle('on',on); var v=p.vid;if(!v)return;clearTimeout(p.off);if(v.tagName==='VIDEO'){if(on){v.currentTime=0;var pr=v.play();pr&&pr.catch(function(){})}else p.off=setTimeout(function(){v.pause()},450)}
   else if(on)v.src=v.dataset.src;else p.off=setTimeout(function(){v.removeAttribute('src')},450)});kick()}   /* an animated webp starts again from its first frame on every hover and stops decoding once hidden */
 /* the titles and pictures ride on their pieces: project the top face's centre and a point 100 units along it; at rest the transform is cleared so the type stays pixel crisp */
 var a=new THREE.Vector3(),c2=new THREE.Vector3();function place(p){var me=p.me;me.updateMatrixWorld();a.set(0,0,TOP).applyMatrix4(me.matrixWorld).project(cam);c2.set(100,0,TOP).applyMatrix4(me.matrixWorld).project(cam);
