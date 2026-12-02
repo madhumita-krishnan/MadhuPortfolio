@@ -4514,7 +4514,7 @@ copyDir(path.join(ROOT, 'design-systems'), path.join(DIST, 'design-systems'));
 copyDir(path.join(ROOT, 'check'), path.join(DIST, 'check'));
 copyDir(path.join(ROOT, 'train-ai'), path.join(DIST, 'train-ai'));
 copyDir(path.join(ROOT, 'todo-demo'), path.join(DIST, 'todo-demo'));   // To-do list (her 2026-12-02): the 5th AI tool's demo, all made-up tasks   // How I train AI (her 2026-12-01): the 4th AI tool's page
-copyDir(path.join(ROOT, 'spotify-mix-prototype'), path.join(DIST, 'spotify-mix-prototype'));   // Spotify Mix web prototype (her 2026-12-02), unchanged; refresh with spotify-mix-app/tools/export-portfolio.py
+if (fs.existsSync(path.join(ROOT, 'spotify-mix-prototype'))) copyDir(path.join(ROOT, 'spotify-mix-prototype'), path.join(DIST, 'spotify-mix-prototype'));   // Spotify Mix web prototype (her 2026-12-02), unchanged; refresh with spotify-mix-app/tools/export-portfolio.py
 if (process.env.VERCEL) {   // review switches never go live (her rule): strip train-ai's review block from the deployed copy
   const tp = path.join(DIST, 'train-ai', 'index.html');
   const th = fs.readFileSync(tp, 'utf8').replace(/<!--review:start-->[\s\S]*?<!--review:end-->/g, '');
