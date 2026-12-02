@@ -9,7 +9,7 @@
    Every drawing is a pure function of time (seek(t)), so any frame can be checked exactly. ES5 on purpose (no lookbehind: 2026-08-17).
    Drawn in BOARD UNITS inside the piece's STAGE = puzzle-three's safeRect (checked by puzzle-lines/make-stage.js), so all four share one scale. */
 (function () {
-  var STAGE = {"editor":{"s":[16,26,310,264],"box":[0,0,560,280]},"phone":{"s":[654,26,984,264],"box":[560,0,1000,280]},"train":{"s":[16,296,326,534],"box":[0,280,420,560]},"todo":{"s":[436,296,890,544],"box":[420,280,1000,560]}};
+  var STAGE = {"editor":{"s":[26,16,268,188],"box":[0,0,560,280]},"phone":{"s":[654,26,984,264],"box":[560,0,1000,280]},"train":{"s":[16,296,326,534],"box":[0,280,420,560]},"todo":{"s":[436,296,890,544],"box":[420,280,1000,560]}};
   var SW = 3.6, MINPX = 1.6;   // the one line weight, in board units (about 4px on a 1440 laptop); never thinner than MINPX on screen
   var INK = { editor: '#fff', phone: '#161a24', train: '#fff', todo: '#fff' }, GREEN = '#1CD05E';
   var NS = 'http://www.w3.org/2000/svg', uid = 0;
@@ -381,7 +381,7 @@
       items.forEach(function (it) {
         if (!it.on || !it.inst) return; any = 1; var t = (now - it.t0) / 1000;
         if (t < 0) return; it.el.classList.add('pzl-on');
-        if (it.once) { t *= 1.6; if (t > it.inst.rest + .4) { stop(it); return; } it.inst.seek(Math.min(t, it.inst.rest)); }   /* her 2026-12-02: "they take kind of forever to finish ... as soon as they stop, the text needs to pop up a lot faster" */   /* phone: rest on the last frame, then the title */
+        if (it.once) { if (t > it.inst.rest + .4) { stop(it); return; } it.inst.seek(Math.min(t, it.inst.rest)); }   /* her 2026-12-02: "they take kind of forever to finish ... as soon as they stop, the text needs to pop up a lot faster" */   /* phone: rest on the last frame, then the title */
         else it.inst.seek(t % it.inst.T);
       });
       if (any) kick();
@@ -395,7 +395,7 @@
     /* PHONE (no hover) · proposal: when the puzzle scrolls into view, each piece draws once, one after another, rests on its last frame for a
        beat, then its title comes back. Again each time the puzzle comes back into view */
     var seen = 0, ratio = 0;
-    function play() { if (!on() || !phone.matches || seen || ratio < .6) return; seen = 1; items.forEach(function (it, i) { it.once = 1; start(it, i * 350); }); }
+    function play() { if (!on() || !phone.matches || seen || ratio < .6) return; seen = 1; items.forEach(function (it, i) { it.once = 1; start(it, i * 700); }); }
     new IntersectionObserver(function (es) { es.forEach(function (x) { ratio = x.intersectionRatio; if (!x.isIntersecting) { seen = 0; items.forEach(stop); } play(); }); }, { threshold: [0, .6] }).observe(w);
     new MutationObserver(function () { if (!on()) { seen = 0; items.forEach(stop); } else play(); }).observe(de, { attributes: true, attributeFilter: ['data-orb'] });
     if (window.ResizeObserver) new ResizeObserver(size).observe(w); else addEventListener('resize', size);

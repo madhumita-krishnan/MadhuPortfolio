@@ -45,9 +45,9 @@ const Y = 280, XT = 560, XB = 420;   // four tools, two over two (her 2026-12-02
 // cuts are offset (560 above, 420 below) so it reads as a real puzzle, not a grid; every knob points away from a title or icon (self-check below)
 // and sits near the END of its seam, leaving each piece's middle open for its component (her 2026-12-02: "move the puzzle piece connections to
 // different places so that you can put the pictures in clearer")
-const tV = seam([XT, 0], [XT, Y], 95, 'knob', -1);           // Editor | Mobile editing (into Mobile, above its title)
+const tV = seam([XT, 0], [XT, Y], 95, 'knob', -1);           // Editor | Mobile editing (ORIGINAL position, restored 2026-12-02 at her ask: "Why are you changing them?")           // Editor | Mobile editing (into Mobile, above its title)
 const bV = seam([XB, Y], [XB, H], 205, 'knob', 1);           // How I train AI | To-do list (into How I train AI, clear of its title)
-const hL = seam([0, Y], [XB, Y], 355, 'knob', -1);           // Editor | How I train AI (up into Editor, right of its title)
+const hL = seam([0, Y], [XB, Y], 280, 'knob', -1);   // her 2026-12-02: "the green one can be closer to the middle of the red thing. It doesn't need to be so close to the edge" (was 355)           // Editor | How I train AI (up into Editor, right of its title)
 const hM = seam([XB, Y], [XT, Y], 70, 'knob', -1);           // Editor | To-do list
 const hR = seam([XT, Y], [W, Y], 375, 'knob', 1);            // Mobile editing | To-do list (down into To-do list)
 const s1 = hL, s2a = tV, s2b = hM, s3a = bV, s3b = hR, s4 = hR;   // (names the self-check below walks)

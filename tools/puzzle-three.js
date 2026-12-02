@@ -58,6 +58,18 @@ function labelSpot(p) {
   for (let y = y0 + 4; y + LH <= y1; y += 4) for (let x = x0 + 4; x + LW <= x1; x += 4) if (all(x, y, x + LW, y + LH)) return [x, y];
   return [x0 + 16, y0 + 16];
 }
+/* her 2026-12-02: "the icon goes on the top left of each puzzle piece, and then the title goes on the bottom left ... kind of like how it's on the
+   website": icon = the first knob-free spot from the TOP-left; title = the first knob-free spot from the BOTTOM-left (scanning up, then right) */
+/* her 2026-12-02: icon top-left, title right under it, the pieces' connectors exactly as designed ("Why are you changing them?").
+   The icon + title block sits in the top-left corner; where a connector already sits in that corner (Mobile editing), the whole block slides
+   right just past it, icon and title staying together. Never touches a knob (clearGrid = the same clearance everything else uses). */
+function blockX(p) {
+  const { all } = clearGrid(p), [x0, y0, x1] = p.box, LW = Math.min(250, x1 - x0 - 44);
+  for (let x = x0 + 22; x + LW <= x1 - 8; x += 2) if (all(x, y0 + 22, x + 44, y0 + 66) && all(x, y0 + 76, x + LW, y0 + 128)) return x;
+  throw new Error(`puzzle-three: no clear spot for the ${p.id} icon + title`);
+}
+function iconSpot(p) { return [blockX(p), p.box[1] + 22]; }
+function titleSpot(p) { return [blockX(p), p.box[1] + 76, 52]; }
 const pngSize = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const PIC = {};
 // OFF (her 2026-12-02: "The puzzle piece stuff is horrible. I don't know what you are doing on top of the puzzle piece stuff"): nothing goes on a
@@ -101,7 +113,8 @@ function html(T = '') {
     const q = PIC[p.id], loop = !!q;
     const pic = !loop ? '' : `<div class="pz3-vid" style="left:${pct(q.box[0] - x0, bw)};top:${pct(q.box[1] - y0, bh)};width:${pct(q.box[2] - q.box[0], bw)};height:${pct(q.box[3] - q.box[1], bh)}"><img data-src="${T}puzzle/loops/${p.id}.webp" alt="" decoding="async"></div>`;
     return `<div class="pz3-p${loop ? ' has-vid' : ''}" data-tool="${p.id}" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(bw, W)};height:${pct(bh, H)};--ink:${p.ink || '#fff'};--lo:${shade(p.c, -.34)};--hi:${shade(p.c, .32)}">${pic}`
-      + `<button type="button" class="pz3-l" data-tool="${p.id}" style="inset:auto;left:${pct(labelSpot(p)[0] - x0, bw)};top:${pct(labelSpot(p)[1] - y0, bh)};right:0;bottom:0;padding:0"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></button></div>`;
+      + (() => { const ic = iconSpot(p), ti = titleSpot(p);
+        return `<button type="button" class="pz3-l" data-tool="${p.id}" style="padding:0"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:${pct(ic[0] - x0, bw)};top:${pct(ic[1] - y0, bh)}">${ICON[p.id]}</svg><span class="pz3-t" style="position:absolute;left:${pct(ti[0] - x0, bw)};top:${pct(ti[1] - y0, bh)}">${p.name}</span></button></div>`; })();
   }).join('')}</div></div>`;
 }
 
@@ -245,6 +258,14 @@ function pick(e){var r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.client
  if(ray.ray.intersectPlane(plane,wp))aim.set(wp.x,wp.y);return h?D[h.object.userData.i].id:null}
 inn.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var id=pick(e);lift(id);if(cur)kick()});
 inn.addEventListener('pointerleave',function(){lift(null)});
+/* her 2026-12-02: "each of these puzzle pieces on the phone need to feel clickable. So like when I put my thumb on them, maybe we can like tilt them
+   around a little bit": a thumb on a piece lifts it and tilts it toward the thumb (stronger than the 3° hover), following the thumb while it rests;
+   letting go settles it; a scroll that starts on it (pointercancel) settles it too */
+var tdown=0,tprev=null,trel=0;
+function tEnd(){if(!tdown)return;tdown=0;clearTimeout(trel);trel=setTimeout(function(){if(tprev===null)de.removeAttribute('data-tilt');else de.setAttribute('data-tilt',tprev);lift(null)},160)}
+inn.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch')return;var id=pick(e);if(!id)return;clearTimeout(trel);if(!tdown){tprev=de.getAttribute('data-tilt')}tdown=1;de.setAttribute('data-tilt','7');lift(id);kick()});
+inn.addEventListener('pointermove',function(e){if(e.pointerType!=='touch'||!tdown)return;pick(e);kick()});
+['pointerup','pointercancel','pointerleave'].forEach(function(n){inn.addEventListener(n,function(e){if(e.pointerType==='touch')tEnd()})});
 inn.addEventListener('click',function(e){var l=e.target.closest('.pz3-l'),id=l?l.dataset.tool:pick(e);if(!id)return;var o=b.querySelector('.tb-tool[data-tool="'+id+'"] .tb-open');if(o)o.click()});
 w.querySelectorAll('.pz3-l').forEach(function(l){l.addEventListener('focus',function(){var p=P[D.findIndex(function(d){return d.id===l.dataset.tool})];aim.set(p.d.at[0]-p.d.hw*.5,p.d.at[1]+p.d.hh*.4);lift(l.dataset.tool)});l.addEventListener('blur',function(){lift(null)})});
 de.classList.add('pz3-gl');size();night();
