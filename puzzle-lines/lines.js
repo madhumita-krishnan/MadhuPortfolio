@@ -356,7 +356,7 @@
     css.textContent = '.pzl{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}.pzl svg{display:block;width:100%;height:100%;overflow:visible}' +
       'html[data-orb=h] .pz3-p.pzl-on .pzl{opacity:1;transition-duration:.12s}' +
       /* her: "I liked the way that like mobile editing and editor and all that stuff disappeared before": the title + icon simply fade as the drawing draws in */
-      'html[data-orb=h] .pz3-p.pzl-on .pz3-l>*{opacity:0}';
+      'html[data-orb=h] .pz3-p.pzl-on .pz3-l>*{opacity:0}' + '@media (hover:none){html[data-orb=h] .pz3-l>*{transition-duration:.15s}}';
     document.head.appendChild(css);
     var phone = matchMedia('(hover: none)'), items = [];
     [].forEach.call(w.querySelectorAll('.pz3-p[data-tool]'), function (el) {
@@ -381,7 +381,7 @@
       items.forEach(function (it) {
         if (!it.on || !it.inst) return; any = 1; var t = (now - it.t0) / 1000;
         if (t < 0) return; it.el.classList.add('pzl-on');
-        if (it.once) { if (t > it.inst.rest + 2.6) { stop(it); return; } it.inst.seek(Math.min(t, it.inst.rest)); }   /* phone: rest on the last frame, then the title */
+        if (it.once) { t *= 1.6; if (t > it.inst.rest + .4) { stop(it); return; } it.inst.seek(Math.min(t, it.inst.rest)); }   /* her 2026-12-02: "they take kind of forever to finish ... as soon as they stop, the text needs to pop up a lot faster" */   /* phone: rest on the last frame, then the title */
         else it.inst.seek(t % it.inst.T);
       });
       if (any) kick();
@@ -395,7 +395,7 @@
     /* PHONE (no hover) · proposal: when the puzzle scrolls into view, each piece draws once, one after another, rests on its last frame for a
        beat, then its title comes back. Again each time the puzzle comes back into view */
     var seen = 0, ratio = 0;
-    function play() { if (!on() || !phone.matches || seen || ratio < .6) return; seen = 1; items.forEach(function (it, i) { it.once = 1; start(it, i * 700); }); }
+    function play() { if (!on() || !phone.matches || seen || ratio < .6) return; seen = 1; items.forEach(function (it, i) { it.once = 1; start(it, i * 350); }); }
     new IntersectionObserver(function (es) { es.forEach(function (x) { ratio = x.intersectionRatio; if (!x.isIntersecting) { seen = 0; items.forEach(stop); } play(); }); }, { threshold: [0, .6] }).observe(w);
     new MutationObserver(function () { if (!on()) { seen = 0; items.forEach(stop); } else play(); }).observe(de, { attributes: true, attributeFilter: ['data-orb'] });
     if (window.ResizeObserver) new ResizeObserver(size).observe(w); else addEventListener('resize', size);

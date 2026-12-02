@@ -51,6 +51,13 @@ function safeRect(p, asp) {
   }
   return best.r;
 }
+/* her 2026-12-02 (phone screenshot: "all this stuff is like very badly put in place"): each title sits at the first spot, from the piece's
+   top-left, where a label-sized box is clear of every knob and seam (the same clearance the loops used), so no title or icon ever touches a knob */
+function labelSpot(p) {
+  const { all } = clearGrid(p), [x0, y0, x1, y1] = p.box, LW = Math.min(250, x1 - x0 - 32), LH = 96;
+  for (let y = y0 + 4; y + LH <= y1; y += 4) for (let x = x0 + 4; x + LW <= x1; x += 4) if (all(x, y, x + LW, y + LH)) return [x, y];
+  return [x0 + 16, y0 + 16];
+}
 const pngSize = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const PIC = {};
 // OFF (her 2026-12-02: "The puzzle piece stuff is horrible. I don't know what you are doing on top of the puzzle piece stuff"): nothing goes on a
@@ -94,7 +101,7 @@ function html(T = '') {
     const q = PIC[p.id], loop = !!q;
     const pic = !loop ? '' : `<div class="pz3-vid" style="left:${pct(q.box[0] - x0, bw)};top:${pct(q.box[1] - y0, bh)};width:${pct(q.box[2] - q.box[0], bw)};height:${pct(q.box[3] - q.box[1], bh)}"><img data-src="${T}puzzle/loops/${p.id}.webp" alt="" decoding="async"></div>`;
     return `<div class="pz3-p${loop ? ' has-vid' : ''}" data-tool="${p.id}" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(bw, W)};height:${pct(bh, H)};--ink:${p.ink || '#fff'};--lo:${shade(p.c, -.34)};--hi:${shade(p.c, .32)}">${pic}`
-      + `<button type="button" class="pz3-l" data-tool="${p.id}"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></button></div>`;
+      + `<button type="button" class="pz3-l" data-tool="${p.id}" style="inset:auto;left:${pct(labelSpot(p)[0] - x0, bw)};top:${pct(labelSpot(p)[1] - y0, bh)};right:0;bottom:0;padding:0"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></button></div>`;
   }).join('')}</div></div>`;
 }
 
