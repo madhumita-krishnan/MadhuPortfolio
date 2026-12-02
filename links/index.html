@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Portfolio links</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<!-- PORTFOLIO LINKS (her 2026-12-01: "Can't you just make a portfolio link bookmark page"): ONE page for her phone's home screen, so the phone
+     link never has to be switched between pages. LOCAL ONLY: build.js copies links/ only off Vercel; it never ships.
+     Add a row whenever something new is waiting for her to look at. -->
+<script>(function(){var t=null;try{t=localStorage.getItem('mk-theme')}catch(e){}var h=new Date().getHours();
+document.documentElement.dataset.theme=t==='day'||t==='night'?t:(h>=7&&h<19?'day':'night')})()</script>
+<style>
+:root{--bg:#f5f4f0;--ink:#161a24;--mut:#5b6370;--card:#fff;--line:#e3e6ea;--new:#3a62ab}
+html[data-theme=night]{--bg:#111317;--ink:#eef1f6;--mut:#a9adb7;--card:#1b1e24;--line:#2c313a;--new:#9cc3e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{width:min(640px,calc(100vw - 32px));margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 0 calc(48px + env(safe-area-inset-bottom))}
+h1{font-weight:500;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:24px 0 24px}
+h2{font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;color:var(--mut);margin:32px 0 12px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+a{display:flex;flex-direction:column;gap:2px;min-height:64px;justify-content:center;padding:14px 18px;border-radius:16px;background:var(--card);color:inherit;text-decoration:none;box-shadow:0 0 0 1px var(--line);-webkit-tap-highlight-color:transparent}
+a:active{transform:scale(.98)}
+a:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+b{font-weight:600}
+span{font-size:14px;color:var(--mut)}
+.new{color:var(--new)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Portfolio links</h1>
+
+  <!-- her 2026-12-01: "the todo list can be featured on my portfolio website": first thing on this page (local only, never the live site: it holds her private notes) -->
+  <ul class="todo"><li><a href="https://claude.ai/artifact/N4WWGjW9yjFLjq4pTqYzvP"><b>Your to-do list</b><span class="new">Everything waiting on you, kept up to date</span></a></li></ul>
+
+  <h2>TO READ</h2>
+  <ul>
+    <li><a href="https://claude.ai/artifact/A9JoU17kej1y8CyZ2AkDxr"><b>Figma to coded prototype in one shot</b><span>Your doc from the Spotify Mix work</span></a></li>
+  </ul>
+
+  <h2>WAITING FOR YOUR OK</h2>
+  <ul>
+    <li><a href="../driftwood-retention.html"><b>Driftwood toggles: 3 open</b><span class="new">TRADE-OFF, ROW, EDITOR · hold one to vote or talk</span></a></li>
+    <li><a href="../train-ai/"><b>How I train AI</b><span class="new">10 before/afters, motion and timing as shipped</span></a></li>
+    <li><a href="../#ai-tools-band"><b>My AI tools</b><span class="new">Editor, Mobile editing, Video editor, How I train AI, To-do list</span></a></li>
+    <li><a href="../driftwood-retention.html#impact"><b>Driftwood: new order</b><span class="new">Impact right after What shipped</span></a></li>
+    <li><a href="../driftwood-retention.html#final"><b>Driftwood: heading</b><span class="new">Making sure onboarding pieces don’t get lost</span></a></li>
+    <li><a href="../errors/all.html"><b>Error screens</b><span class="new">Page not found, offline, private case study</span></a></li>
+  </ul>
+
+  <h2>YOUR SITE</h2>
+  <ul>
+    <li><a href="../driftwood-retention.html?archived"><b>Archived toggles</b><span>Options you liked but didn't ship (TAP, TITLE, LIGHT)</span></a></li>
+    <li><a href="../"><b>Home</b><span>As it is on your laptop</span></a></li>
+    <li><a href="../driftwood-retention.html"><b>Driftwood walkthrough</b><span>The onboarding case study</span></a></li>
+    <li><a href="../spotify-mix.html"><b>Spotify Mix</b></a></li>
+    <li><a href="../message-testing.html"><b>Atlantic Health</b></a></li>
+    <li><a href="../pratus-kitchen.html"><b>Pratu’s Kitchen</b></a></li>
+    <li><a href="../stack.html"><b>Stack</b></a></li>
+    <li><a href="../vantage.html"><b>Vantage</b></a></li>
+    <li><a href="../driftwood.html"><b>Driftwood website</b></a></li>
+  </ul>
+</div>
+</body>
+</html>

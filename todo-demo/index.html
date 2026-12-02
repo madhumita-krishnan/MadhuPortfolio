@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>To-do list · Madhu</title>
+<meta name="description" content="My to-do list skill: more than three asks in one message and the AI starts a list by itself.">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<!-- TO-DO LIST, the 5th AI tool (her 2026-12-02: "I think my to-do list is a skill ... it's like a tool ... so maybe it should have its own
+     thing ... don't have stuff in it that is actually real. Make it fake stuff."). Everything below is MADE UP: a fake app ("Harbor"), fake
+     asks, fake tasks. Never put her real list here. The look copies her real to-do page (groups, tick to approve to ship, agent tags, a folded
+     Done list). Lines in my words are listed in requests.md for her OK. Day/night follows the site's saved choice (mk-theme), else the clock. -->
+<script>(function(){var t=null;try{t=localStorage.getItem('mk-theme')}catch(e){}var h=new Date().getHours();
+document.documentElement.dataset.theme=t==='day'||t==='night'?t:(h>=7&&h<19?'day':'night')})()</script>
+<style>
+:root{--bg:#f5f4f0;--ink:#161a24;--mut:#5b6370;--card:#fff;--line:#d9dde3;--soft:#e7ecf1;--good:#3a62ab;--good-t:#3a62ab;--ok:#2f7a4a}
+html[data-theme=night]{--bg:#111317;--ink:#e3e7ee;--mut:#a9adb7;--card:#1b1e24;--line:#353b46;--soft:#262b33;--good:#6c9fcc;--good-t:#8fb6d9;--ok:#6fcf8f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;font:400 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(720px,calc(100vw - 32px));margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
+.back{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);color:var(--ink)}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+h1{font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.1;letter-spacing:-.02em;margin:56px 0 24px}
+.grp{margin:48px 0 16px;font:600 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--good-t)}
+/* what starts it: her words, the main line (her 2026-12-02: "that subline should just be the main thing") */
+.lead{margin:0;font-size:clamp(24px,4vw,32px);font-weight:500;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+/* the list: her real to-do list's rows, copied whole from the todo-list skill's template (her 2026-12-02: "the tick boxes feel like
+   they're not aesthetically aligned like they normally are"; this page had its own near-copy: 16px text, 12 gap, box 2px higher) */
+.list{margin:0;padding:24px 20px 8px;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--line);font:300 17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.list h2{margin:0 0 6px;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.sum{margin:0 0 8px;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hint{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.list h3{display:flex;justify-content:space-between;gap:12px;margin:36px 0 6px;font-size:13px;font-weight:600;line-height:1.5;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.list h3 small{font-size:13px;letter-spacing:.04em;font-weight:500;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:14px;align-items:flex-start;padding-block:12px;border-top:1px solid var(--line)}
+li .b{flex:0 0 20px;height:20px;margin-top:3px;border-radius:6px;border:1.5px solid var(--mut);box-sizing:border-box}
+li .t{min-width:0;overflow-wrap:anywhere}
+li.d .b{background:var(--good);border-color:var(--good)}
+li.d .t{text-decoration:line-through;color:var(--mut)}
+li .ship{flex:0 0 44px;height:44px;margin:-9px -12px -12px -12px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+li .ship i{display:block;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--mut);box-sizing:border-box;position:relative}
+li .ship[aria-checked=true] i{background:var(--ok);border-color:var(--ok)}
+li .ship[aria-checked=true] i::after{content:"";position:absolute;left:5.5px;top:1.5px;width:5px;height:10px;border:solid var(--card);border-width:0 2px 2px 0;transform:rotate(45deg)}
+li .ship:focus-visible i{outline:2px solid var(--good);outline-offset:3px}
+li .okt{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--ok);margin-top:2px}
+li .okt[hidden]{display:none}
+li .okt{animation:okt 2.4s ease both}@keyframes okt{0%{opacity:0;transform:translateY(-2px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}   /* her 2026-12-02: APPROVED TO SHIP pops up once, then goes (every to-do list) */
+li .w{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--good-t);padding-top:4px}
+li .go{margin-left:auto;flex:0 0 auto;align-self:center;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.1em;color:var(--bg);background:var(--ink);padding:10px 14px;border-radius:8px}
+details{margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);list-style-position:inside}
+summary small{font-weight:500;letter-spacing:.04em;margin-left:6px}
+details ul{margin-top:10px}
+
+/* BACK, PINNED (her 2026-12-02: "the back button needs to be ... in a consistent spot. It's not supposed to just be over the letters that it's above.
+   It needs to always be pinned to the most, left, top corner"): fixed to the screen's top-left corner on every page, above the content, on a soft
+   page-coloured disc so it reads over anything scrolling under it; the page keeps a 72px head start so nothing ever sits under it */
+.back{position:fixed!important;top:max(16px,calc(env(safe-area-inset-top) + 10px));left:max(16px,calc(env(safe-area-inset-left) + 16px));z-index:50;
+  background:color-mix(in srgb,var(--bg,#fafaf8) 94%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px -6px rgba(22,26,36,.18)}
+@media (min-width:861px){.back{top:24px;left:24px}}
+body{padding-top:72px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../#ai-tools-band" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 L5 12 M11 6 L5 12 L11 18"/></svg></a>
+  <h1>To-do list</h1>
+
+  <p class="grp">What starts it</p>
+  <p class="lead">More than 3 asks in one&nbsp;message</p>
+
+  <p class="grp">What it makes</p>
+  <section class="list" aria-label="Example to-do list (made up)">
+    <h2>Harbor to-do</h2>
+    <p class="sum">4 to do · 1 done</p>
+    <p class="hint">Tick a box to approve it to&nbsp;ship</p>
+
+    <h3>Your picks<small>1 left</small></h3>
+    <ul>
+      <li><button class="ship" role="checkbox" aria-checked="false" aria-label="Approve to ship: button colour"><i></i></button><span class="t">Button colour: the warmer coral or today’s blue, side by&nbsp;side<span class="okt" hidden>APPROVED TO SHIP</span></span><span class="go" aria-hidden="true">OPEN</span></li>
+    </ul>
+
+    <h3>Look and tell me<small>1 left</small></h3>
+    <ul>
+      <li><button class="ship" role="checkbox" aria-checked="false" aria-label="Approve to ship: welcome screen"><i></i></button><span class="t">Welcome screen, tightened: does it feel&nbsp;right?<span class="okt" hidden>APPROVED TO SHIP</span></span><span class="go" aria-hidden="true">OPEN</span></li>
+    </ul>
+
+    <h3>Being done now<small>2 left</small></h3>
+    <ul>
+      <li><button class="ship" role="checkbox" aria-checked="false" aria-label="Approve to ship: gap under the photos"><i></i></button><span class="t">Gap under the photos, counted from the&nbsp;shadow<span class="okt" hidden>APPROVED TO SHIP</span></span><span class="w">AGENT</span></li>
+      <li><button class="ship" role="checkbox" aria-checked="false" aria-label="Approve to ship: phone link"><i></i></button><span class="t">Phone link with the new&nbsp;screens<span class="okt" hidden>APPROVED TO SHIP</span></span><span class="w">AGENT</span></li>
+    </ul>
+
+    <details>
+      <summary>Done <small>1</small></summary>
+      <ul><li class="d"><span class="b" aria-hidden="true"></span><span class="t">Rename the settings tab</span></li></ul>
+    </details>
+  </section>
+</div>
+<script>/* the tick boxes work here too (nothing is saved: it's an example) */
+document.querySelectorAll(".ship").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(on));var o=b.parentNode.querySelector(".okt");clearTimeout(o.t);o.hidden=!on;if(on)o.t=setTimeout(function(){o.hidden=true},2400)})});</script>
+</body>
+</html>

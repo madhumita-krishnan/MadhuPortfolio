@@ -36,7 +36,13 @@
      it's glitchy and it's not taking me to the homepage"): a tap on it from home came back with this page as referrer, so the whole goo
      loader replayed for ~7 s. A real reload still plays it (the how !== 'reload' check below) */
   var fromSite = false; try { var rf = document.referrer && new URL(document.referrer); fromSite = !!rf && rf.hostname === location.hostname; } catch (e) {}
-  if (how !== 'reload' && (how === 'back_forward' || fromSite) && !/[?&]boot\b/.test(location.search)) { B.parentNode.removeChild(B); de.classList.add('booted'); window.__mkBootAt = now(); window.__mkBoot = Promise.resolve(); return; }
+  /* ONCE PER VISIT (her 2026-12-02, replacing "everytime I reload": "the loading animation always shows up every single time ... every time I
+     go back to one of these pages, it just shows up again. I'm like, what? You had to load again?"): it plays on the first page view, then
+     not again until she has been away from the site for 30 minutes (reloads, back, her to-do's OPEN tabs, the review link's live reloads
+     all go straight to the page). Every page view pushes the 30 minutes on */
+  var seen = 0; try { seen = +localStorage.getItem('mk-boot-at') || 0; localStorage.setItem('mk-boot-at', String(Date.now())); } catch (e) {}
+  var recent = Date.now() - seen < 30 * 60 * 1000;
+  if ((recent || how === 'back_forward' || (fromSite && how !== 'reload')) && !/[?&]boot\b/.test(location.search)) { B.parentNode.removeChild(B); de.classList.add('booted'); window.__mkBootAt = now(); window.__mkBoot = Promise.resolve(); return; }
   var res; window.__mkBoot = new Promise(function (r) { res = r; });
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)
     addEventListener('pointermove', function (e) { S.ptr = { x: e.clientX, y: e.clientY }; }, { passive: true });   // where her cursor dot is (the swoop's target)

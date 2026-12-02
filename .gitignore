@@ -20,3 +20,6 @@ font-proofs/
 data/*.local.json
 .vercel
 .env*
+
+# speaker notes for interview rehearsal (her 2026-11-30: "never publish or push these speech bubbles"): local only, never committed
+speaker-notes/

@@ -54,6 +54,25 @@
   ],
   "rewrites": [
     {
+      "source": "/demo/:tool(editor|video-editor|phone)",
+      "destination": "/demo/:tool/index.html"
+    },
+    {
+      "source": "/assets/og/demo-:tool(editor|video-editor|phone)-share.jpg",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|TelegramBot)(.*)"
+        }
+      ],
+      "destination": "/assets/og/demo-:tool-square.jpg"
+    },
+    {
+      "source": "/assets/og/demo-:tool(editor|video-editor|phone)-share.jpg",
+      "destination": "/assets/og/demo-:tool.jpg"
+    },
+    {
       "source": "/assets/og/share.jpg",
       "has": [
         {

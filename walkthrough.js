@@ -1537,6 +1537,7 @@ window.__checkIcons = () => {
   const bad = [];
   $$('button, [role=button], a.edge, .cmp-knob').forEach(el => {
     const svg = $(':scope > svg, :scope > .ic', el); if (!svg) return;
+    if (svg.hasAttribute && svg.hasAttribute('data-optical')) return; // drawn off its box ON PURPOSE so the ink looks centred (her Optical centring lesson; e.g. the moon) — the box test would flag it red (her 2026-12-02: "there's like a red ring around night mode")
     if ((el.textContent || '').trim()) return; // icon + words: aligned by flex, not by centre
     const b = el.getBoundingClientRect(); if (!b.width || !b.height) return; // hidden right now
     const shape = $('path, polygon, polyline, rect, circle', svg); if (!shape) return;

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Error screens · M--K</title>
+<link rel="icon" href="/assets/favicon/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+<!-- her bezels come from the site's own stylesheet (PHONE_CSS + the MacBook block) and build.js phoneFrame()/macFrame() (bezels.js) -->
+<link rel="stylesheet" href="/styles.css">
+<script src="/errors/screens.js"></script>
+<script src="/errors/bezels.js"></script>
+<style>
+/* LOCAL REVIEW ONLY (her 2026-11-30). One viewport on top, the picker under it (her same day: "there should just be like a
+   viewport at the top ... things can be tucked away") */
+body{font-weight:400;background:var(--bg-base)}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--bg-base);border-bottom:1px solid var(--line)}
+.stage{height:min(64vh,660px);display:flex;align-items:center;justify-content:center;padding:24px 16px 8px}
+.stage .phone-media,.stage .mac-media{max-width:none;flex:none}
+.stage .phone-screen iframe,.stage .mac-page iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:transparent}
+.bar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 20px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;min-height:40px;min-width:44px;padding:0 16px;border-radius:999px;box-sizing:border-box;display:inline-flex;align-items:center;
+  font:500 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.12em;color:var(--text-secondary)}
+.seg button[aria-pressed=true]{background:var(--ink-blue);color:var(--bg-base)}
+.seg button:focus-visible,.pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar .btn{min-height:48px;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1040px;margin:0 auto;padding:32px 16px 96px}
+.cols .h{font:500 13px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.14em;color:var(--text-secondary);margin:0 0 12px 16px}
+.pick{display:block;width:100%;text-align:left;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink-blue);
+  padding:16px;border-radius:18px;font:inherit;transition:background-color .18s,border-color .18s}
+.pick:hover{background:var(--bg-deep-raised)}
+.pick[aria-pressed=true]{border-color:var(--line-accent);background:var(--accent-wash)}
+.pick b{display:block;font-weight:600;font-size:17px;line-height:24px}
+.pick span{display:block;font-size:15px;line-height:22px;color:var(--text-primary);margin-top:4px;max-width:44ch}
+details{margin:4px 16px 16px;font-size:14px;line-height:21px;color:var(--text-secondary)}
+details summary{cursor:pointer;font-weight:500;font-size:12px;letter-spacing:.12em;color:var(--accent);list-style:none;display:inline-flex;min-height:44px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details p{margin:4px 0 0;max-width:46ch}
+@media (max-width:760px){.cols{grid-template-columns:1fr;gap:16px}.stage{height:56vh}.bar{gap:6px;padding:10px 8px 14px}.bar .btn{padding:0 16px;min-height:44px}.seg button{padding:0 10px;min-height:36px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="stage" id="stage"></div>
+<div class="bar">
+  <button class="btn solid" type="button" id="replay" data-hand="REPLAY">REPLAY</button>
+  <div class="seg" role="group" aria-label="Day or night"><button type="button" data-t="day">DAY</button><button type="button" data-t="night">NIGHT</button></div>
+  <div class="seg" role="group" aria-label="Button labels"><button type="button" data-l="caps">CAPS</button><button type="button" data-l="site">LOWER</button></div>
+</div></div>
+<div class="cols">
+  <div><p class="h">LAPTOP</p><div id="laptop"></div></div>
+  <div><p class="h">PHONE</p><div id="phone"></div></div>
+</div>
+<script>
+/* name = the row title (her words for the problem, 1-3 words). why = why it's real + how the site would know, tucked away */
+var LIST = [
+  { d: 'laptop', e: 'notfound', name: 'Page not found', url: 'm--k.me/driftwood-old',
+    why: ['Real: any old, mistyped or renamed link. Pages have moved before (the resume link needed a redirect).', 'Detected: Vercel serves 404.html for any address with no file.'] },
+  { d: 'laptop', e: 'offline', name: 'Offline', url: 'm--k.me/driftwood',
+    why: ['Real: the Wi-Fi drops, then they click a project. Today Chrome shows its dinosaur page.', 'Detected: a small service worker sees the page fail to load and shows this instead. Opens the page by itself when back.'] },
+  { d: 'phone', e: 'notfound', name: 'Page not found', url: 'm--k.me/driftwood-old',
+    why: ['Real: the same broken links, tapped from LinkedIn, texts and email.', 'Detected: Vercel serves 404.html for any address with no file.'] },
+  { d: 'phone', e: 'offline', name: 'Offline', url: 'm--k.me/driftwood',
+    why: ['Real: subway, elevator, a weak cell edge mid-visit. Safari shows its own grey page.', 'Detected: the same service worker. Opens the page by itself when back.'] },
+];
+var de = document.documentElement, stage = document.getElementById('stage'), K = window.mkError.kinds;
+var st = { i: 0, t: de.getAttribute('data-theme') === 'night' ? 'night' : 'day', l: 'caps' };
+try { var saved = JSON.parse(localStorage.getItem('mk-errors-review') || '{}'); for (var k in saved) st[k] = saved[k]; } catch (e) {}
+de.removeAttribute('data-device');
+/* a link can open one screen: /errors/#4 (row number), ?theme=night */
+if (/^#\d+$/.test(location.hash)) st.i = Math.min(LIST.length - 1, +location.hash.slice(1));
+var tq = /[?&]theme=(day|night)/.exec(location.search); if (tq) st.t = tq[1];
+LIST.forEach(function (it, i) {
+  var key = K[it.e + '_' + it.d] ? it.e + '_' + it.d : it.e;
+  var wrap = document.createElement('div');
+  wrap.innerHTML = '<button class="pick" type="button"><b>' + it.name + '</b><span>' + K[key].say + '</span></button>' +
+    '<details><summary>WHY</summary>' + it.why.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</details>';
+  wrap.firstChild.onclick = function () { st.i = i; show(); };
+  document.getElementById(it.d).appendChild(wrap);
+});
+document.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { st.t = b.dataset.t; show(); }; });
+document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { st.l = b.dataset.l; show(); }; });
+document.getElementById('replay').onclick = function () { var f = stage.querySelector('iframe'); f.src = f.src; };
+var cur = '';
+function show() {
+  try { localStorage.setItem('mk-errors-review', JSON.stringify(st)); } catch (e) {}
+  if (st.t === 'night') de.setAttribute('data-theme', 'night'); else de.removeAttribute('data-theme');
+  document.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === st.t)); });
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === st.l)); });
+  document.querySelectorAll('.pick').forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === st.i)); });
+  var it = LIST[st.i];
+  if (cur !== it.d) {   // her bezels, exactly as build.js draws them
+    cur = it.d;
+    stage.innerHTML = it.d === 'phone' ? MK_BEZELS.phone : MK_BEZELS.mac;
+    if (it.d === 'laptop') stage.querySelector('.mac-page').innerHTML = '<iframe title="Error screen"></iframe>';
+  }
+  var o = stage.querySelector('.omni'); if (o) { o.lastChild.nodeValue = it.url; stage.querySelector('.tab-t').textContent = it.e === 'notfound' ? 'Page not found · M--K' : 'M--K'; }
+  stage.querySelector('iframe').src = '/errors/screen.html?review&e=' + it.e + '&d=' + it.d + '&theme=' + st.t + '&labels=' + st.l;
+  fit();
+}
+/* the device fills the stage; the screen inside is a real 402 x 874 phone page or a 1512pt-wide laptop page, scaled down */
+function fit() {
+  stage.style.height = '';
+  var it = LIST[st.i], H = stage.clientHeight - 32, W = stage.clientWidth - 32, f = stage.querySelector('iframe');
+  if (it.d === 'phone') {
+    var pm = stage.querySelector('.phone-media'); pm.style.width = Math.min(W, H * 1.1036 / 2.2705) + 'px';
+    var sc = stage.querySelector('.phone-screen').getBoundingClientRect(), s = sc.width / 402;
+    f.style.width = '402px'; f.style.height = (sc.height / s) + 'px'; f.style.transform = 'scale(' + s + ')';
+  } else {
+    var mm = stage.querySelector('.mac-media'); mm.style.width = Math.min(W, H * 896 / 546) + 'px';
+    var pg = stage.querySelector('.mac-page').getBoundingClientRect(), m = pg.width / 1512;
+    f.style.width = '1512px'; f.style.height = (pg.height / m) + 'px'; f.style.transform = 'scale(' + m + ')';
+    stage.style.height = Math.ceil(mm.getBoundingClientRect().height + 40) + 'px';
+  }
+}
+addEventListener('resize', fit);
+show();
+</script>
+</body>
+</html>

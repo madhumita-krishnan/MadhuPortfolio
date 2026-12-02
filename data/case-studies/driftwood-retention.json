@@ -421,7 +421,7 @@
     {
      "type": "step",
      "n": 1,
-     "title": "The email lands right after the call",
+     "title": "Making sure onboarding pieces don’t get lost",
      "bullets": [
       "One card, two buttons: **Set up**, or **Remind me tomorrow.**",
       "We tried \"Set up\" alone and saw **2 people open the email and leave it.** \"Remind me tomorrow\" brings it back to the top of their inbox at a better time, so we didn't have to chase them."

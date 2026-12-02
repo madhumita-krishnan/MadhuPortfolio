@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>All error animations</title>
+<style>
+/* her 2026-12-01: "Can you quickly show me all the animations for the website that you're going to be using for the error messages?"
+   Every screen at once, replaying every 5s. Local review only (build.js copies errors/ only when not on Vercel). */
+:root{--bg:#fafaf8;--ink:#161a24;--dim:#5d6472;--line:#dedcd4}
+html[data-t=night]{--bg:#0f1013;--ink:#f3f4f6;--dim:#a9adb7;--line:#2a2e36}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 'Plus Jakarta Sans',system-ui,sans-serif;padding:20px 16px 40px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;font-weight:600;margin-right:auto}
+button{font:600 12px/1 inherit;letter-spacing:.1em;padding:12px 16px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+figure{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.box{position:relative;height:300px;overflow:hidden}
+iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+figcaption{padding:10px 12px;font-size:13px;color:var(--dim);border-top:1px solid var(--line)}
+figcaption b{color:var(--ink);font-weight:600}
+</style></head><body>
+<div class="top"><h1>All error animations</h1><button id="r">REPLAY</button><button class="ghost" id="t">NIGHT</button></div>
+<div class="grid" id="g"></div>
+<script>
+var ROWS=[['laptop','notfound','Page not found'],['laptop','offline','Wi-Fi dropped'],
+ ['phone','notfound','Page not found'],['phone','offline','Offline'],['laptop','locked','Private case study'],['phone','locked','Private case study']];
+var theme='day',g=document.getElementById('g');
+function draw(){g.innerHTML=ROWS.map(function(r){return '<figure><div class="box"><iframe data-d="'+r[0]+'" src="screen.html?review&e='+r[1]+'&d='+r[0]+'&theme='+theme+'&labels=caps&v='+Date.now()+'"></iframe></div><figcaption><b>'+r[2]+'</b> · '+(r[0]==='laptop'?'Laptop':'Phone')+'</figcaption></figure>'}).join('');fit()}
+/* each tile zooms on the middle of its screen (crop cw×ch), where the drawing, words and button sit */
+function fit(){[].forEach.call(g.querySelectorAll('iframe'),function(f){var b=f.parentNode,L=f.dataset.d==='laptop',w=L?1280:402,h=L?800:874,cw=L?480:402,ch=L?420:(/reloaded/.test(f.src)?874:640),s=Math.min(b.clientWidth/cw,b.clientHeight/ch);
+ f.style.width=w+'px';f.style.height=h+'px';f.style.transform='translate('+(b.clientWidth/2-w*s/2)+'px,'+(b.clientHeight/2-h*s/2)+'px) scale('+s+')'})}
+function replay(){[].forEach.call(g.querySelectorAll('iframe'),function(f){try{f.contentWindow.location.reload()}catch(e){}})}
+document.getElementById('r').onclick=replay;
+document.getElementById('t').onclick=function(){theme=theme==='day'?'night':'day';document.documentElement.dataset.t=theme;this.textContent=theme==='day'?'NIGHT':'DAY';draw()};
+addEventListener('resize',fit);draw();setInterval(replay,5000);
+</script></body></html>

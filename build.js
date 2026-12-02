@@ -4,7 +4,9 @@
    No dependencies. */
 const fs = require('fs');
 const path = require('path');
-const wordmarkSVG = require('./wordmark.js');   // the logo: the stretched goo M~K
+const wordmarkSVG = require('./wordmark.js');
+const PZ2 = require('./tools/puzzle-card.js');
+const PZ3 = require('./tools/puzzle-three.js');   // AI tools · H: the same puzzle in three.js (her 2026-12-02)   // AI tools · E: the real puzzle (her 2026-12-02)   // the logo: the stretched goo M~K
 const LOADER = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/loader.json'), 'utf8')).values;   // her loader study numbers
 
 const ROOT = __dirname;
@@ -370,7 +372,7 @@ p,h1,h2,h3,li,figcaption,blockquote{text-wrap:pretty}
 body.dc-on,body.dc-on a,body.dc-on button,body.dc-on [role=tab]{cursor:none}
 .dc{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:0;
   will-change:transform;transition:opacity .25s linear}
-.dc.live{opacity:1}
+.dc.live{opacity:1}.dc.live.on-ui{opacity:0;transition:none}
 .dc-spin{position:absolute;left:0;top:0;transform:translate(-50%,-50%);transform-style:preserve-3d}
 /* a solid circle has no features, so a spin would be invisible — rotateY works because
    the disc foreshortens to a line and back on each half turn */
@@ -3033,7 +3035,13 @@ function makeJS() {
   if(dc&&finePointer.matches&&!rmActive()){
     document.body.classList.add('dc-on');
     let tx=innerWidth/2, ty=innerHeight/2, x=tx, y=ty, seen=false, raf=0;
+    /* her 2026-12-02 "the mouse disappears when ... right clicks to like vote ... comes": the dot sat at z 9999, UNDER the review switches
+       (z 2147483100) and the vote bubble / tip / mic (2147483647) while the page hides the real pointer, so over them there was no mouse at
+       all. The dot now rides above every switch; over the review tool's own bubble and buttons (a shadow-root host) the real arrow shows
+       and the dot steps aside, so there is always exactly one pointer */
+    dc.style.zIndex='2147483647';
     addEventListener('pointermove',e=>{
+      const ui=e.target&&e.target.shadowRoot&&e.target.parentNode===document.body;dc.classList.toggle('on-ui',!!ui);
       tx=e.clientX;ty=e.clientY;
       if(!seen){seen=true;x=tx;y=ty;dc.classList.add('live');if(!raf)raf=requestAnimationFrame(tick);setTimeout(()=>dc.classList.add('opened'),180)}   // case studies: the dot opens into the ring (.cur-open)
     },{passive:true});
@@ -3695,7 +3703,7 @@ function photoBlock(p) { return `<div class="project-media scard-photo${p.photo.
 
 const LOOK_TOGGLE = '<span class="lt-toggle" role="group" aria-label="Day or night">'
   + '<button type="button" class="lt-btn" data-look-to="day" aria-label="Day mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.63 1.63M17.02 17.02l1.63 1.63M5.35 18.65l1.63-1.63M17.02 6.98l1.63-1.63"/></svg></button>'
-  + '<button type="button" class="lt-btn" data-look-to="night" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.24 13.45A8 8 0 0 1 10.74 2.95a8 8 0 1 0 10.5 10.5z"/></svg></button>'   // moon drawn 1.64 right, 1.45 up so its ink centre sits on the button's centre (icon audit 2026-11-25)
+  + '<button type="button" class="lt-btn" data-look-to="night" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-optical=""><path d="M21.24 13.45A8 8 0 0 1 10.74 2.95a8 8 0 1 0 10.5 10.5z"/></svg></button>'   // moon drawn 1.64 right, 1.45 up so its ink centre sits on the button's centre (icon audit 2026-11-25)
   /* SOUND (her 2026-11-23: "We probably need like a mute site button somewhere"): mutes her avatar's sounds, the only sounds on the site; remembered */
   + '<span class="lt-sep" aria-hidden="true"></span><button type="button" class="lt-mute" aria-label="Mute sounds" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.6h3.2L12 5.6v12.8l-4.8-4H4z"/><path class="lm-on lm-w1" pathLength="1" d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path class="lm-on lm-w2" pathLength="1" d="M17.9 6.7a7.6 7.6 0 0 1 0 10.6"/><path class="lm-off lm-x1" pathLength="1" d="M16 9.6l4.8 4.8"/><path class="lm-off lm-x2" pathLength="1" d="M20.8 9.6L16 14.4"/></svg></button></span>';
 const LOOK_TOGGLE_JS = `<script>
@@ -3750,7 +3758,7 @@ function navBar(kind) {
   /* the SAME links on every page (her ask 2026-10-24: "the nav bar isn't consistent across the site"); off the home page
      they point back into it. walkthrough.js draws the identical bar for the walkthrough case studies. */
   const pre = home ? '' : 'index.html';
-  const links = `<a href="${pre}#work" data-hand="Work">Work</a><a class="optional" href="${pre}#disciplines" data-hand="Disciplines">Disciplines</a><a class="optional" href="${pre}#about" data-hand="About">About</a><a href="assets/Madhumita-Krishnan-Resume.pdf?v=${BUILD_V}" target="_blank" rel="noopener" data-hand="Resume">Resume</a>`;
+  const links = `<a href="${pre}#work" data-hand="Work">Work</a><a class="optional" href="${pre}#disciplines" data-hand="Disciplines">Disciplines</a><a class="optional" href="${pre}#about" data-hand="About">About</a>${/* her 2026-12-02: "my AI tools is like its own section, which means it needs something in the nav bar at the top": shown wherever the band is (local now; when AI_TOOLS_LIVE goes true, drop this VERCEL check too) */ !process.env.VERCEL ? `<a class="optional" href="${pre}#ai-tools-band" data-hand="AI tools">AI tools</a>` : ''}<a href="assets/Madhumita-Krishnan-Resume.pdf?v=${BUILD_V}" target="_blank" rel="noopener" data-hand="Resume">Resume</a>`;
   return `<div class="edge-fade top" aria-hidden="true"></div><div class="edge-fade bottom" aria-hidden="true"></div>
 <div class="nav-wrap"><nav class="bar glass" aria-label="Main">
   <a class="wordmark${home ? ' wm-load' : ''}" href="index.html" aria-label="M--K, home">${wordmarkSVG('nav')}</a>
@@ -4474,10 +4482,15 @@ for (const cs of cases) fs.writeFileSync(path.join(DIST, `${cs.slug}.html`), lin
 /* PHONE_LOOK: the phone case-study redesign is still being built (her 2026-11-23 push: "push after checks", phone redesign next): ship today's
    phone layout ('now'). Set to '' (the redesign's default) when she approves the redesign. */
 const PHONE_LOOK = 'now';
+const SPEAKER_NOTES = !process.env.CI && !process.env.VERCEL && fs.existsSync(path.join(ROOT, 'speaker-notes', 'notes.js'));
 { const LIVE_CS = path.join(ROOT, 'case-studies-live');
   if (fs.existsSync(LIVE_CS)) for (const f of fs.readdirSync(LIVE_CS).filter(f => f.endsWith('.html')))
     fs.writeFileSync(path.join(DIST, f), fs.readFileSync(path.join(LIVE_CS, f), 'utf8').split('?v=__V__').join('?v=' + BUILD_V).replace(/(clips\/dashboard\.(?:mp4|jpg))"/g, '$1?v=' + BUILD_V + '"')   /* the re-recorded dashboard clip (2026-11-23): every link gets the build's version, so a returning visitor never sees the old cached one */
-    .replace(/<html\b/, PHONE_LOOK ? '<html data-phone="' + PHONE_LOOK + '"' : '<html'));
+    .replace(/<html\b/, PHONE_LOOK ? '<html data-phone="' + PHONE_LOOK + '"' : '<html')
+    /* SPEAKER NOTES (her 2026-11-30, interview rehearsal; "never publish or push these speech bubbles"): LOCAL ONLY. speaker-notes/ is
+       git-ignored, so a CI/Vercel build never has it and adds nothing; locally ?notes fetches it, a normal visit runs one regex */
+    .replace('</body>', SPEAKER_NOTES ? '<script>if(/[?&]notes(=|&|$)/.test(location.search)){var s=document.createElement("script");s.src="speaker-notes/notes.js?v=' + BUILD_V + '";document.body.appendChild(s)}</script>\n</body>' : '</body>'));
+  if (SPEAKER_NOTES) copyDir(path.join(ROOT, 'speaker-notes'), path.join(DIST, 'speaker-notes'));
   /* DAY/NIGHT CARRIES into them (her 2026-11-22: "if we are in day mode on the home page. we are in day mode on all the case studies"):
      a card click takes the home page's look along as ?look=, which those pages read and keep; their links home send ?theme= back */
   const ip = path.join(DIST, 'index.html');
@@ -4499,6 +4512,16 @@ copyDir(path.join(ROOT, 'design-systems'), path.join(DIST, 'design-systems'));
    then does the home page load check/probe.js FIRST (before any of its own scripts), which reports to the cloud collector api/check.js.
    Normal visits run one regex and nothing else. */
 copyDir(path.join(ROOT, 'check'), path.join(DIST, 'check'));
+copyDir(path.join(ROOT, 'train-ai'), path.join(DIST, 'train-ai'));
+copyDir(path.join(ROOT, 'todo-demo'), path.join(DIST, 'todo-demo'));   // To-do list (her 2026-12-02): the 5th AI tool's demo, all made-up tasks   // How I train AI (her 2026-12-01): the 4th AI tool's page
+copyDir(path.join(ROOT, 'spotify-mix-prototype'), path.join(DIST, 'spotify-mix-prototype'));   // Spotify Mix web prototype (her 2026-12-02), unchanged; refresh with spotify-mix-app/tools/export-portfolio.py
+if (process.env.VERCEL) {   // review switches never go live (her rule): strip train-ai's review block from the deployed copy
+  const tp = path.join(DIST, 'train-ai', 'index.html');
+  const th = fs.readFileSync(tp, 'utf8').replace(/<!--review:start-->[\s\S]*?<!--review:end-->/g, '');
+  if (/class="rv-|rv-sw2/.test(th)) throw new Error('train-ai: a review switch would ship');
+  fs.writeFileSync(tp, th);
+}
+if (!process.env.VERCEL) copyDir(path.join(ROOT, 'links'), path.join(DIST, 'links'));   // her phone's bookmark page (2026-12-01): LOCAL ONLY, never ships
 {
   const ip = path.join(DIST, 'index.html'); let h = fs.readFileSync(ip, 'utf8');
   const LOADER = '<script>try{if(/[?&]vcheck(=|&|$)/.test(location.search)||localStorage.getItem("vcheck-pending"))document.write(\'<script src="/check/probe.js"><\\/script>\')}catch(e){}</script>';
@@ -4507,6 +4530,8 @@ copyDir(path.join(ROOT, 'check'), path.join(DIST, 'check'));
 }
 /* design studies (preview only): standalone playable studies served at /studies/<name>/ */
 if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'studies'))) copyDir(path.join(ROOT, 'studies'), path.join(DIST, 'studies'));
+/* ERROR SCREENS review, localhost only (her 2026-11-30): errors/ → /errors/, with HER bezels from phoneFrame()/macFrame() so they stay verbatim. Nothing is wired live */
+if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'errors'))) { copyDir(path.join(ROOT, 'errors'), path.join(DIST, 'errors')); fs.writeFileSync(path.join(DIST, 'errors', 'bezels.js'), 'window.MK_BEZELS=' + JSON.stringify({ phone: phoneFrame('<iframe title="Error screen"></iframe>'), mac: macFrame({ src: 'x.png', url: 'm--k.me', tab: 'M--K' }) }) + ';'); }
 fs.copyFileSync(path.join(ROOT, 'README.md'), path.join(DIST, 'design-systems', 'README.md'));
 
 /* The custom domain has to be written INTO dist/, not just set in Settings > Pages.
@@ -4585,7 +4610,7 @@ scan();document.addEventListener('DOMContentLoaded',scan);addEventListener('load
   
   const walk = d => fs.readdirSync(d).forEach(f => {
     const p = path.join(d, f);
-    if (fs.statSync(p).isDirectory()) { if (!/^(studies|vendor)$/.test(f)) walk(p); return; }
+    if (fs.statSync(p).isDirectory()) { if (!/^(studies|vendor|spotify-mix-prototype)$/.test(f)) walk(p); return; }   // the prototype ships byte-for-byte as built
     if (!/\.(css|html)$/.test(f)) return;
     let s = fs.readFileSync(p, 'utf8');
     /* idempotent: the 1cqw inside an already-rewritten var(--cqw, 1cqw) and the measurer's own '1cqw' test are left
@@ -4700,6 +4725,11 @@ addEventListener('resize',draw);addEventListener('load',draw);hd.addEventListene
     fs.writeFileSync(ip, h.replace('</body>', DIV + '\n</body>'));
   }
 }
+/* the three AI tools' names + her one lines: ONE copy, shared by the home band and the /demo/<tool> pages */
+const TOOL_COPY = {
+  editor: ['Editor', 'Granular editing for taste'],   // her words 2026-12-01 (was "Click any text on a page and rewrite it in place.")
+  phone: ['Mobile editing', 'Easier editing directly on your phone'],   // name: her words 2026-12-01 (was "Mobile website editor")   // her words 2026-12-01 (was "Making mobile website editing easier.")
+};
     /* AI TOOLS, reimagined (her 2026-11-23: "clear, simple, not very noisy ... just tools I've coded ... showcase it very differently, not
    traditionally, just creatively"; "you're showing me random screens ... I kind of just want to see the tools and hover over them and it
    gives me like a quick sentence"; "you've put the AI tool still in the traditional case study format ... I want to reimagine how we
@@ -4715,6 +4745,19 @@ addEventListener('resize',draw);addEventListener('load',draw);hd.addEventListene
   /* her 2026-11-23: "when you click on the AI tools, I want you to be able to demo each tool" -> the tile is a button that opens the try-it demo (tool-demos.js); the name still links to the tools page */
   const tool = (id, name, line, vis) => `<figure class="tb-tool" data-tool="${id}"><div class="tb-vis">${vis}<button type="button" class="tb-open" aria-label="Try ${name}" aria-haspopup="dialog"></button></div><figcaption><a href="ai-tools.html#${id}">${name}</a>`
     + `<span>${line}</span></figcaption></figure>`;
+const PZ_DIR = path.join(ROOT, 'assets/case-studies/ai-tools/puzzle/gen');
+  /* each look (her 2026-12-02: "I want them to kind of be connected so that they form like a full thing ... fun puzzle pieces"): [switch value, file, hotspots as % of the picture (left, top, width, height) for editor, phone, video editor, train, to-do, measured on each picture] */
+  const PZ_STYLES = [['', 'f1-flat-disc.png', [[29.5, 13.4, 18, 35], [48, 12.5, 20, 37], [55, 35, 17, 37], [29, 47, 20, 36], [44, 55, 22, 32]], 1.03],
+    ['pebble', 'f2-flat-pebble.png', [[28, 15, 21, 33], [50, 14, 20, 33], [51.5, 45, 20, 37], [27.5, 50, 23, 34], [40.5, 38, 16.5, 26]], 1.03],
+    ['tile', 'f3-flat-tile.png', [[28.5, 12, 18, 32], [28.5, 45, 21, 40], [46.5, 12, 23.5, 36], [48.5, 52, 18, 32], [64.5, 30, 22.5, 40]], 1.03],
+    ['cloud', 'f4-paper-cloud.png', [[27, 29, 18, 26], [42, 16, 20, 33], [55, 31, 24, 33], [20, 49, 26, 31], [45.5, 57, 33, 23]], 1.03]]   /* her 2026-12-02 "a little bit less 3D so it kind of fits with my website": the FLAT looks */
+    .filter(x => fs.existsSync(path.join(PZ_DIR, x[1]))).map(([k, f, hot, b]) => ({ k, src: T + 'puzzle/gen/' + f, hot, b }));   /* b = brightness that lifts each picture's cream ground to the page's, so multiply leaves no box */
+  const PZ_TOOLS = [['editor', 'Try ' + TOOL_COPY.editor[0]], ['phone', 'Try ' + TOOL_COPY.phone[0]], ['train', 'Open How I train AI'], ['todo', 'Open To-do list']];
+  const PZ_HTML = PZ_STYLES.length ? `<div class="tb-pzg"><div class="tb-pzg-in"><img alt="" decoding="async" loading="lazy">${PZ_TOOLS.map(([id, l]) => `<button type="button" class="tb-hot" data-tool="${id}" aria-label="${l}"></button>`).join('')}</div></div>` : '';
+  const PZ_JS = `<script>(function(){var s=document.getElementById('ai-tools-band'),box=s&&s.querySelector('.tb-pzg');if(!box)return;var img=box.querySelector('img'),H=[].slice.call(box.querySelectorAll('.tb-hot')),ST=${JSON.stringify(PZ_STYLES)},de=document.documentElement;
+function set(){if(s.dataset.lay!=='puzzle')return;var k=de.dataset.pzs||'',st=ST.filter(function(x){return x.k===k})[0]||ST[0];if(img.getAttribute('src')!==st.src)img.src=st.src;img.style.setProperty('--pzb',st.b);H.forEach(function(b,i){var h=st.hot[i];b.style.cssText='left:'+h[0]+'%;top:'+h[1]+'%;width:'+h[2]+'%;height:'+h[3]+'%'})}
+new MutationObserver(set).observe(de,{attributes:true,attributeFilter:['data-pzs']});new MutationObserver(set).observe(s,{attributes:true,attributeFilter:['data-lay']});set();
+box.addEventListener('click',function(e){var b=e.target.closest('.tb-hot');if(!b)return;var o=s.querySelector('.tb-tool[data-tool="'+b.dataset.tool+'"] .tb-open');if(o)o.click()})})();</script>`;
   const BAND = `<script>/* NEW: take AI tools out of the case-study deck + list before app.js counts the cards (it is the last card, so the others keep their numbers) */
 (function(){document.documentElement.dataset.ats='new';
 var c=document.querySelector('.scard[data-brand=ai-tools]'),n=c&&c.dataset.i;if(c)c.remove();var b=n!=null&&document.querySelector('.sdeck-progress button[data-i="'+n+'"]');if(b)b.remove();
@@ -4722,27 +4765,64 @@ var w=document.querySelector('.w-name[data-brand=ai-tools]'),li=w&&w.closest('.w
 <section id="ai-tools-band" class="tb" aria-labelledby="tb-h">
   <h2 class="section-title" id="tb-h">My AI tools</h2>
   <div class="tb-row">
-${tool('editor', 'Editor', 'Click any text on a page and rewrite it in place.', `<img src="${T}editor-tool.jpg" alt="The editor on one of her pages: a heading selected with its handles, an ✕ on the line under it, and the style panel beside it" loading="lazy" decoding="async">`)}
-${tool('video-editor', 'Video editor', 'A demo video of a real site, the camera easing in on each click.', `<div class="ve-pre"><video src="${T}zoom-demo-click.mp4" poster="${T}zoom-demo-click.jpg" muted loop playsinline autoplay preload="metadata" aria-label="The video editor's camera easing in on a SHOP NOW button as it is clicked"></video><span class="vf" aria-hidden="true"></span></div>`
-  + `<div class="ve-tl" aria-hidden="true"><div class="ve-keys">${[.95, 1.55, 2.55, 3.12].map(k => `<i style="left:${(k / 5.9 * 100).toFixed(1)}%"></i>`).join('')}</div>`
-  + `<div class="ve-strip">${'<b></b>'.repeat(7)}</div><span class="ve-ph"></span></div>`)}
+${tool('editor', ...TOOL_COPY.editor, `<img src="${T}editor-tool.jpg?v=3" alt="The editor: a heading selected on a card with rulers along its edges, the style panel beside it, and the tools ADD TEXT, CALL OUT, SNAP, RULERS and RESET" loading="lazy" decoding="async">`)}
 ${/* her 2026-11-24: "I didn't see the mobile website editor in my Ai tool set up". Name + line = her words ("Making mobile website editing
    easier"). Picture = the real vote bubble on iPhone Safari, in her iPhone bezel; tap → tool-demos.js phone() */
-  tool('phone', 'Mobile website editor', 'Making mobile website editing easier.', `<div class="phone-media"><div class="phone">${['l action', 'l volup', 'l voldn', 'r power', 'r camera'].map(c => `<span class="phone-btn ${c}" aria-hidden="true"></span>`).join('')}<div class="phone-screen"><img src="${T}phone-vote.jpg" alt="Her Driftwood draft on an iPhone: the TITLE switch on A, with a thumbs up, thumbs down and microphone bubble above it" loading="lazy" decoding="async"></div><span class="phone-island" aria-hidden="true"></span></div></div>`)}
+  tool('phone', ...TOOL_COPY.phone, `<div class="phone-media"><div class="phone">${['l action', 'l volup', 'l voldn', 'r power', 'r camera'].map(c => `<span class="phone-btn ${c}" aria-hidden="true"></span>`).join('')}<div class="phone-screen"><img src="${T}phone-edit.jpg?v=3" alt="The Mobile editing demo up close: the TAP and SWAP toggles under the before and after dashboard card, HALO picked" loading="lazy" decoding="async"></div><span class="phone-island" aria-hidden="true"></span></div></div>`)}
+${/* Video editor removed 2026-12-02 (her: "Can you just drop the video editor from my entire thing? Like, I kind of hate it.") */''}${/* HOW I TRAIN AI as the 4th tool (her 2026-12-01: "how I train AI, that's like a tool, right, in itself … like a design system"): the card opens
+   train-ai/, a vertical scroll of before/afters with the math drawn on. Picture = the nested-corner lesson, after. Line under the name: her words 2026-12-01 ("Design principles, rules and skills") */''}<figure class="tb-tool" data-tool="train"><div class="tb-vis tb-train"><svg viewBox="0 0 400 300" aria-hidden="true"><rect x="70" y="50" width="260" height="200" rx="32" class="tt-o"/><rect x="82" y="62" width="236" height="120" rx="20" class="tt-i"/><path d="M82 82a20 20 0 0 1 20-20" class="tt-a"/><path d="M70 82a32 32 0 0 1 32-32" class="tt-a"/><text x="200" y="222" text-anchor="middle" class="tt-t">32 = 20 + 12</text></svg><a class="tb-open" href="train-ai/" aria-label="Open How I train AI"></a></div><figcaption><a href="train-ai/">How I train AI</a><span>Design principles, rules and skills</span></figcaption></figure>${/* TO-DO LIST as the 5th tool (her 2026-12-02: "I think my to-do list is a skill ... it's like a tool ... make it fake stuff"): the card opens todo-demo/, an example list built from made-up asks. Line under the name is MINE, listed for her OK. */''}<figure class="tb-tool" data-tool="todo"><div class="tb-vis tb-todo"><svg viewBox="0 0 400 300" aria-hidden="true"><rect x="70" y="40" width="260" height="220" rx="20" class="td-c"/><rect x="98" y="72" width="110" height="12" rx="6" class="td-h"/><rect x="98" y="108" width="20" height="20" rx="6" class="td-k"/><path d="M103 118 l4 4 8-8" class="td-m"/><rect x="132" y="112" width="150" height="12" rx="6" class="td-l"/><rect x="98" y="148" width="20" height="20" rx="6" class="td-b"/><rect x="132" y="152" width="120" height="12" rx="6" class="td-l"/><rect x="98" y="188" width="20" height="20" rx="6" class="td-b"/><rect x="132" y="192" width="168" height="12" rx="6" class="td-l"/><rect x="98" y="228" width="72" height="10" rx="5" class="td-l"/></svg><a class="tb-open" href="todo-demo/" aria-label="Open To-do list"></a></div><figcaption><a href="todo-demo/">To-do list</a><span>More than three asks becomes a list</span></figcaption></figure>
   </div>
-</section>`;
+  ${PZ2.html(T)}${PZ3.html(T)}
+  <div class="tb-bg" aria-hidden="true"><span class="tb-giant">AI tools</span></div>
+</section>`;   /* E · PUZZLE: each tool's puzzle-piece picture, shown only in that layout */   /* the separate TRAIN band is now the 4th tool's own page (train-ai/) */
   /* HIDDEN ON THE LIVE SITE for now (her 2026-11-23 push: "Hide it this push" while the hi-fi demos are rebuilt): on Vercel only the
      card-removal script ships (AI tools is not a case study), not the band, its CSS or the demo scripts. Local builds show it all.
      Set AI_TOOLS_LIVE to true when she has tried and approved the demos. */
-  const AI_TOOLS_LIVE = false, aiLive = AI_TOOLS_LIVE || !process.env.VERCEL;
+  const AI_TOOLS_LIVE = true, aiLive = AI_TOOLS_LIVE || !process.env.VERCEL;   /* LIVE 2026-12-02 (her: "push puzzle pieces without any of the hover stuff ... just the puzzle pieces and AI tools") */
+  /* THE LOOK SHE PICKED (her 2026-12-02: "ship the colorful one, not the blue one" + "you can ship 3%"): H, the colourful three.js puzzle, tilt 3°. Set before any script reads it */
+  h = h.replace('</head>', '<script>document.documentElement.dataset.orb||(document.documentElement.dataset.orb="h")</script>\n</head>');
   h = h.replace('<section id="disciplines"', (aiLive ? BAND : BAND.slice(0, BAND.indexOf('<section id="ai-tools-band"'))) + '\n<section id="disciplines"');
+  /* LAYOUT (her 2026-12-02, starting over: "Just come up with a bunch of fresh new layouts. I don't like that it's actually getting big when you hover. The slightly getting big is more than enough ... It's overstimulating"):
+     one script for every layout. It names the layout on the section (data-lay, from her LAYOUT switch; laptops 1024px+ only, PUZZLE on
+     phones too), fits the big background words, glides the SHELF, and pauses all motion off screen (.off). */
+  h = h.replace('</body>', `<script>(function(){var s=document.getElementById('ai-tools-band');if(!s)return;var row=s.querySelector('.tb-row'),T=[].slice.call(row.querySelectorAll('.tb-tool')),de=document.documentElement,mq=matchMedia('(min-width:1024px)');
+var MAP={'':'shelf',c:'drift',d:'shelf',e:'puzzle',f:'puzzle',g:'puzzle',i:'puzzle',h:'puzzle'},GI={c:'line',d:'line'},bg=s.querySelector('.tb-bg'),g=s.querySelector('.tb-giant'),cv;
+var vis=0,run=0,last=0,v=1,hold=0,pos=0,dir=1,idle=0;
+function lay(){var o=de.dataset.orb||'',l=mq.matches?(MAP[o]||MAP['']):(o==='e'||o==='h'||o==='i'?'puzzle':''),gi=GI[o];if(l)s.dataset.lay=l;else delete s.dataset.lay;if(gi)s.dataset.giant=gi;else delete s.dataset.giant;fit();
+ row.scrollLeft=0;pos=0;dir=1;run=0;go()}
+/* the big words fill the band top to bottom (her 2026-12-02: "it needs to be massive. Like it takes up the entire height" + her later "I don't like that you made it super skinny. It needs to follow the font and it needs to just be one line of text ... just make it AI tools"): one line, its tallest letter = band height, in her title's own weight (read from the title), its ink starting on her title's left edge; it pans slowly (16px a second) to show the rest */
+function fit(){if(!s.dataset.giant)return;var h2=s.querySelector('.section-title'),hs=getComputedStyle(h2);g.style.fontWeight=hs.fontWeight;var H=bg.clientHeight,cs=getComputedStyle(g),t=g.textContent;cv=cv||document.createElement('canvas').getContext('2d');cv.font=hs.fontWeight+' 100px '+cs.fontFamily;
+ var top=0;t.replace(/\s/g,'').split('').forEach(function(ch){top=Math.max(top,cv.measureText(ch).actualBoundingBoxAscent)});var m=cv.measureText(t[0]),cap=top/100,a=m.fontBoundingBoxAscent/100,d=m.fontBoundingBoxDescent/100,lsb=-m.actualBoundingBoxLeft/100;
+ var F=H/cap,b=(F-(a+d)*F)/2+a*F,tf=parseFloat(hs.fontSize),hl=h2.getBoundingClientRect().left-bg.getBoundingClientRect().left;
+ g.style.fontSize=F.toFixed(1)+'px';g.style.lineHeight=F.toFixed(1)+'px';g.style.top=(H-b).toFixed(1)+'px';g.style.left=(-lsb*F).toFixed(1)+'px';   /* her 2026-12-02 "so much space to like the left of the big AI ... the whole thing needs to be taken up": the ink starts at the band's very left edge, full height */
+ var tr=Math.max(0,g.offsetWidth-2*lsb*F-bg.clientWidth);g.style.setProperty('--gx',-tr.toFixed(0)+'px');g.style.animationDuration=Math.max(30,tr/16).toFixed(0)+'s'}
+document.fonts&&document.fonts.ready.then(fit);addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(bg);
+/* NATIVE SIDEWAYS SCROLL in every layout (her 2026-12-02: "I feel like you should be able to horizontally scroll through all of the different demos"; her standing rule: no scroll-jacking): the row is an ordinary overflow-x scroller. The SHELF glides it by itself (10px a second, back and forth) only while nobody is touching it: any wheel / swipe / press / key stops the glide at once and it waits 8s after her last touch. */
+function user(){idle=performance.now()+8000;v=0;row.classList.remove('glide')}   /* her touch wins at once: the glide stops dead (no easing out that could push against her) */
+['wheel','touchstart','pointerdown','keydown'].forEach(function(n){row.addEventListener(n,user,{passive:true})});
+row.addEventListener('scroll',function(){pos=row.scrollLeft},{passive:true});
+function frame(now){if(!run)return;var dt=Math.min(.05,(now-last)/1000);last=now;var want=hold||s.dataset.giant||now<idle?0:1;v+=(want-v)*Math.min(1,dt*2.5);var max=row.scrollWidth-row.clientWidth;
+ if(v>.02&&max>1){row.classList.add('glide');pos+=dir*v*10*dt;if(pos>=max){pos=max;dir=-1}if(pos<=0){pos=0;dir=1}row.scrollLeft=pos}else row.classList.remove('glide');requestAnimationFrame(frame)}
+function go(){row.classList.toggle('off',!vis);if(run||!vis||s.dataset.lay!=='shelf')return;pos=row.scrollLeft;run=1;last=performance.now();requestAnimationFrame(frame)}
+new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(!vis)run=0;go()}).observe(row);
+new MutationObserver(lay).observe(de,{attributes:true,attributeFilter:['data-orb']});
+mq.addEventListener&&mq.addEventListener('change',lay);
+row.addEventListener('pointerover',function(e){hold=e.target.closest('.tb-tool')?1:0});
+row.addEventListener('focusin',function(){hold=1});
+row.addEventListener('focusout',function(){hold=0});
+row.addEventListener('pointerleave',function(){hold=0});
+s.classList.add('arr');new IntersectionObserver(function(e){e.forEach(function(x){if(x.intersectionRatio>=.12)s.classList.add('in');else if(!x.isIntersecting)s.classList.remove('in')})},{threshold:[0,.12]}).observe(s);
+lay()})();</script>\n</body>`);
+  /* local review switches on the home page (her component, tools/sync-review-switch.py → review-home.html); never on Vercel (toggles never go live) */
+  if (!process.env.VERCEL && fs.existsSync(path.join(ROOT, 'review-home.html'))) h = h.replace('</body>', fs.readFileSync(path.join(ROOT, 'review-home.html'), 'utf8') + '\n</body>');
   const TB_CSS = `<style>
-.tb{--f:#e9e8e3;--ink:#161a24;--mut:#4f5866;width:min(1180px,calc(100vw - 48px));margin:0 auto;padding:96px 0 24px}
+.tb{--f:#fff;--ink:#161a24;--mut:#4f5866;width:min(1180px,calc(100vw - 48px));margin:0 auto;padding:96px 0 24px}
 html[data-theme=night] .tb{--f:#1b1e24;--ink:#f3f4f6;--mut:#a9adb7}
 .tb .section-title{margin:0 0 40px}
-.tb-row{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}   /* three tools since 2026-11-24 (Mobile website editor joined): one row, no card alone on a second line */   /* two tools (her 2026-11-24: "the demo is literally the same between the editor and the taste slider thing ... We can just have one"; the tweaker tile came back 2026-11-23 and went again) */   /* two tools since 2026-11-23: her "the editor and the taste sliders are like the same tool" (the Editor demo now holds the taste-slider controls) */
+.tb-row{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}   /* five tools since 2026-12-02 (To-do list) */   /* four tools since 2026-12-01 (How I train AI) */   /* three tools since 2026-11-24 (Mobile website editor joined): one row, no card alone on a second line */   /* two tools (her 2026-11-24: "the demo is literally the same between the editor and the taste slider thing ... We can just have one"; the tweaker tile came back 2026-11-23 and went again) */   /* two tools since 2026-11-23: her "the editor and the taste sliders are like the same tool" (the Editor demo now holds the taste-slider controls) */
 .tb-tool{margin:0;display:flex;flex-direction:column;gap:18px}
-.tb-vis{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--f)}
+.tb-vis{position:relative;container-type:inline-size;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--f)}
+.tb-vis{box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 36px -24px rgba(20,40,60,.35)}html[data-theme=night] .tb-vis{box-shadow:0 0 0 1px rgba(255,255,255,.07)}   /* white cards lifted with her widget shadow, not grey on grey */
 .tb-open{position:absolute;inset:0;z-index:1;margin:0;padding:0;border:0;background:none;border-radius:inherit;cursor:pointer}
 .tb-open:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 .tb-vis .ts-demo{z-index:2;pointer-events:none}.tb-vis .ts-rows{pointer-events:auto}   /* the band's own sliders stay draggable in place; the rest of the tile opens the demo */
@@ -4753,41 +4833,317 @@ html[data-theme=night] .tb{--f:#1b1e24;--ink:#f3f4f6;--mut:#a9adb7}
    preview window on top, under it the timeline (a filmstrip of the same clip, the camera's keyframes from its zoom-demo plan, a playhead that follows the clip) */
 .ve-pre{position:absolute;left:17%;right:17%;top:5%;height:66%;border-radius:8px;overflow:hidden;background:#F0EBED;box-shadow:0 0 0 1px rgba(22,26,36,.12)}
 html[data-theme=night] .ve-pre{box-shadow:0 0 0 1px rgba(243,244,246,.14)}
-.ve-pre>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ve-pre>video,.ve-pre>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ve-tl{position:absolute;left:5%;right:5%;bottom:5%}
-.ve-keys{position:relative;height:14px}
+.ve-keys{position:relative;height:3.2cqw}
 .ve-keys::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--mut);opacity:.3}
-.ve-keys i{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--mut);transform:rotate(45deg);border-radius:1px}
+.ve-keys i{position:absolute;top:50%;width:1.6cqw;height:1.6cqw;margin:-.8cqw 0 0 -.8cqw;background:var(--mut);transform:rotate(45deg);border-radius:.2cqw}
 .ve-strip{display:flex;gap:2px;aspect-ratio:28/3}
 .ve-strip b{flex:1;border-radius:3px;background:url(${T}zoom-demo-strip.jpg) 0 0/700% 100%}
 ${[0, 1, 2, 3, 4, 5, 6].map(i => `.ve-strip b:nth-child(${i + 1}){background-position:${(i / 6 * 100).toFixed(3)}% 0}`).join('')}
-.ve-ph{position:absolute;left:0;right:0;top:0;bottom:-3px;pointer-events:none;will-change:transform}
-.ve-ph::before{content:'';position:absolute;left:-1px;top:3px;bottom:0;width:2px;border-radius:1px;background:var(--ink)}
-.ve-ph::after{content:'';position:absolute;left:-4px;top:0;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ve-ph{position:absolute;left:0;right:0;top:0;bottom:-.7cqw;pointer-events:none;will-change:transform}
+.ve-ph::before{content:'';position:absolute;left:-.25cqw;top:.7cqw;bottom:0;width:.5cqw;border-radius:.25cqw;background:var(--ink)}
+.ve-ph::after{content:'';position:absolute;left:-.9cqw;top:0;width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--ink)}
 .vf{position:absolute;inset:12%;pointer-events:none;--c:rgba(255,255,255,.92);
-  background:linear-gradient(var(--c),var(--c)) top left/16px 2px,linear-gradient(var(--c),var(--c)) top left/2px 16px,
-  linear-gradient(var(--c),var(--c)) top right/16px 2px,linear-gradient(var(--c),var(--c)) top right/2px 16px,
-  linear-gradient(var(--c),var(--c)) bottom left/16px 2px,linear-gradient(var(--c),var(--c)) bottom left/2px 16px,
-  linear-gradient(var(--c),var(--c)) bottom right/16px 2px,linear-gradient(var(--c),var(--c)) bottom right/2px 16px;background-repeat:no-repeat;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+  background:linear-gradient(var(--c),var(--c)) top left/3.6cqw .5cqw,linear-gradient(var(--c),var(--c)) top left/.5cqw 3.6cqw,
+  linear-gradient(var(--c),var(--c)) top right/3.6cqw .5cqw,linear-gradient(var(--c),var(--c)) top right/.5cqw 3.6cqw,
+  linear-gradient(var(--c),var(--c)) bottom left/3.6cqw .5cqw,linear-gradient(var(--c),var(--c)) bottom left/.5cqw 3.6cqw,
+  linear-gradient(var(--c),var(--c)) bottom right/3.6cqw .5cqw,linear-gradient(var(--c),var(--c)) bottom right/.5cqw 3.6cqw;background-repeat:no-repeat;
+  filter:drop-shadow(0 .2cqw .5cqw rgba(0,0,0,.35))}
 .tb-tool figcaption{display:flex;flex-direction:column;gap:6px;min-height:4.4em}
 .tb-tool figcaption a{font:600 1.15rem/1.25 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);text-decoration:none;width:max-content}
 .tb-tool figcaption a:hover,.tb-tool figcaption a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .tb-tool figcaption span{font:300 1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--mut)}
+.tb-train{display:grid;place-items:center}.tb-train svg{width:86%;height:auto}.tt-o{fill:#fff;stroke:#c9d3dc;stroke-width:1.5}.tt-i{fill:#e1e8f4}.tt-a{fill:none;stroke:#3a62ab;stroke-width:3;stroke-linecap:round}.tt-t{font:600 22px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#3a62ab}
+html[data-theme=night] .tt-o{fill:#262a33;stroke:#3a404c}
+.tb-todo{display:grid;place-items:center}.tb-todo svg{width:86%;height:auto}.td-c{fill:#fff;stroke:#c9d3dc;stroke-width:1.5}.td-h{fill:#161a24}.td-l{fill:#dbe1e8}.td-b{fill:none;stroke:#9aa3ae;stroke-width:1.5}.td-k{fill:#3a62ab}.td-m{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=night] .td-c{fill:#262a33;stroke:#3a404c}html[data-theme=night] .td-h{fill:#e3e7ee}html[data-theme=night] .td-l{fill:#3a414d}html[data-theme=night] .td-b{stroke:#7d8592}html[data-theme=night] .td-k{fill:#8fb2f2}html[data-theme=night] .td-m{stroke:#1b1e24}html[data-theme=night] .tt-i{fill:#2b3550}html[data-theme=night] .tt-t{fill:#8fb2f2}html[data-theme=night] .tt-a{stroke:#8fb2f2}
+.tr{padding-top:48px}
+.tr .section-title{margin-bottom:12px}
+.tr-sub{font:300 1.1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--mut);margin:0 0 40px}
+.tr-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.tr-r{display:flex;flex-direction:column;gap:14px;margin:0}
+.tr-ba{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tr-ba figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.tr-ba .tr-v{position:relative;aspect-ratio:1;overflow:hidden;border-radius:12px;background:var(--f)}
+.tr-ba video{position:absolute;left:0;top:-32%;width:200%;max-width:none;height:auto}   /* zoomed on TAP (115,197 of 480x340) so the glow reads */
+.tr-ba figcaption{font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.tr-q{margin:0;font:500 1.1rem/1.4 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+.tr-s{margin:0;font:300 1rem/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--mut)}
+.tr-s b{font-weight:600;color:var(--ink)}
+@media (max-width:860px){.tr-sub{margin-bottom:28px}   /* sideways on phones, like the tools above (her 2026-11-25: "taking up a lot of space") */
+.tr-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 4px;scroll-padding:0 24px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tr-row::-webkit-scrollbar{display:none}.tr-r{flex:0 0 min(84%,360px);scroll-snap-align:start;scroll-snap-stop:always}}
 /* the NAME is always there; only her one line waits for a hover (her 2026-11-23: "the names should be underneath each one regardless ... when I hover, then the subline pops up"), easing up, never popping */
 @media (hover:hover){.tb-tool figcaption span{opacity:0;transform:translateY(-4px);transition:opacity .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}.tb-tool:hover figcaption span,.tb-tool:focus-within figcaption span{opacity:1;transform:none}}
-@media (max-width:860px){.tb{padding-top:72px}.tb-row{grid-template-columns:1fr;gap:40px}.tb .section-title{margin-bottom:28px}}
+/* SIDEWAYS ON PHONES (her 2026-11-25: "can we make my AI tool section like a horizontal scroll situation rather than like the vertical? Because
+   I feel like it's just like taking up a lot of space"): one row that swipes, edge to edge, the next tool peeking in; native snap, one tool per swipe */
+
+/* LAYOUT options, laptops 1024px+ (her LAYOUT switch; data-lay set by the LAYOUT script). Her 2026-12-02, in order: AI tools is its own
+   section that fills the screen ("I don't want to see the other sections peeking out"), "the sublines get covered", "the grey thubmnails on
+   the grey background ... looks so sad", "looks so off centered", "constant slow moving ... like in the DVD loading screen", the title left
+   like her other sections, "I wanted all of them to have motion", then "start over ... fresh new layouts ... The slightly getting big is more
+   than enough ... It's overstimulating". So in EVERY layout: title top left where her other titles sit, every name and line always showing,
+   white cards with her soft shadow, slow motion that never stops the eye, hover = a small lift (never past 1.04), nothing ever overlaps. */
+@media (min-width:1024px){
+.tb{--head:calc(clamp(1.8rem,3.4vw,2.7rem) * 1.2 + var(--space) * 7);--stage:calc(100svh - var(--space) * 22 - var(--head));--lift:cubic-bezier(.2,.8,.2,1);
+ --gs:calc((min(1240px,100vw) - var(--space) * 12) * .183);min-height:100svh;box-sizing:border-box;padding-top:calc(var(--space)*14);padding-bottom:calc(var(--space)*8)}
+.tb>.section-title{margin:0 0 calc(var(--space)*7)}   /* 112 above, 56 below: the same as her other section titles */
+.tb{--cw:calc(min(1240px,100vw) - var(--space) * 12);--gut:calc((100vw - min(1240px,100vw)) / 2 + var(--space) * 6)}
+/* every layout's row is a native sideways scroller, edge to edge: it starts on her title's left edge and runs off the right of the screen;
+   40px of air above and below inside it so a lifted card's shadow is never clipped; no visible scrollbar, snap to each tool */
+.tb[data-lay] .tb-row{position:relative;width:100vw;margin:-40px 0 -40px calc(50% - 50vw);box-sizing:border-box;padding:40px var(--gut);min-height:calc(var(--stage) + 80px);
+ overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:var(--gut);overscroll-behavior-x:contain;scrollbar-width:none}
+.tb[data-lay] .tb-row::-webkit-scrollbar{display:none}
+.tb[data-lay] .tb-tool{scroll-snap-align:start}
+.tb[data-lay] .tb-tool figcaption span{opacity:1;transform:none}   /* her "the sublines get covered": every line always shows */
+.tb[data-lay] .tb-tool figcaption{min-height:0}
+.tb[data-lay] .tb-vis{transition:box-shadow .5s var(--lift)}
+.tb[data-lay] .tb-tool:hover .tb-vis{box-shadow:0 0 0 1px rgba(22,26,36,.06),0 26px 44px -26px rgba(20,40,60,.45)}
+html[data-theme=night] .tb[data-lay] .tb-tool:hover .tb-vis{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 26px 44px -26px rgba(0,0,0,.7)}
+.tb-row.off *,.tb-row.off *::before{animation-play-state:paused!important}   /* off screen: everything rests */
+
+/* NOW · SHELF: the five tools in one row that runs off the right edge; it glides slowly sideways by itself (10px a second, back and
+   forth) until she touches it, then it is hers (native scroll); a tool under the pointer lifts a little (1.04) and the glide eases to a stop */
+.tb[data-lay=shelf] .tb-row{display:flex;align-items:center;gap:3.6vw}
+.tb[data-lay=shelf] .tb-tool{flex:0 0 21vw;width:21vw;transition:scale .6s var(--lift)}
+.tb[data-lay=shelf] .tb-tool:hover{scale:1.04}
+/* D · the shelf under the big words SCROLLS SIDEWAYS by hand (her 2026-12-02 "Still can't horizontally scroll through option D"): native
+   scrolling only (trackpad swipe, shift + wheel, finger), snapping card to card, first card on her title's left edge, no scrollbar */
+.tb[data-lay=shelf][data-giant] .tb-row{display:flex!important;align-items:center;gap:calc(var(--space)*5);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+ padding-inline:max(calc(var(--space)*6),calc((100vw - 1240px)/2 + var(--space)*6));scroll-padding-inline:max(calc(var(--space)*6),calc((100vw - 1240px)/2 + var(--space)*6));scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.tb[data-lay=shelf][data-giant] .tb-row::-webkit-scrollbar{display:none}
+.tb[data-lay=shelf][data-giant] .tb-tool{position:relative!important;top:auto!important;left:auto!important;translate:none!important;flex:0 0 21vw;scroll-snap-align:start}
+.tb[data-lay=shelf] .tb-row.glide{scroll-snap-type:none}   /* snapping would undo each small glide step; it comes back the moment she scrolls */
+
+/* C · DRIFT (and the big words, her 2026-12-02: "make it like super big, and then we make it like a background thing where it's like receded
+   into the background and it's like a dull color in the back", "it needs to be massive. Like it takes up the entire height", "It needs to
+   follow the font and it needs to just be one line of text ... just make it AI tools"). The five tools float in a gentle zigzag, each bobbing
+   on its own slow path (14 to 20 seconds a loop, a few px, so they never touch); pointing at one stops it and lifts it a little. Behind them
+   "AI tools" fills the band top to bottom, ink at 6%, panning slowly. D · the SHELF with the same big words behind it. */
+.tb[data-lay=drift] .tb-row{display:grid;grid-template-columns:repeat(5,calc(var(--cw) * .235));column-gap:calc(var(--space)*5);align-content:center;align-items:start;z-index:1}
+.tb[data-lay=drift] .tb-tool{gap:14px;animation:tb-bob var(--d) ease-in-out infinite;transition:scale .6s var(--lift)}
+.tb[data-lay=drift] .tb-tool:nth-child(even){margin-top:calc(var(--space)*10)}
+.tb[data-lay=drift] .tb-tool:hover{scale:1.04;animation-play-state:paused}
+${[[16, -2], [19, -9], [14, -5], [20, -13], [17, -7]].map(([d, o], i) => `.tb[data-lay=drift] .tb-tool:nth-child(${i + 1}){--d:${d}s;animation-delay:${o}s}`).join('')}
+@keyframes tb-bob{0%,100%{translate:0 0}25%{translate:3px -8px}50%{translate:0 -3px}75%{translate:-3px 7px}}   /* her 2026-12-02 "reduce the motion just a little bit": about two-thirds of the travel */
+}
+/* the big faint words, every width (C one line sliding slowly across, D three lines, still): her thinnest weight, ink at 6% */
+.tb{isolation:isolate}
+.tb-bg{display:none}
+.tb[data-giant] .tb-bg{display:block;position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;overflow:hidden;pointer-events:none;z-index:-1}
+.tb-giant{position:absolute;white-space:nowrap;font-family:var(--font-display);font-weight:400;letter-spacing:-.01em;color:rgba(22,26,36,.06);user-select:none}
+html[data-theme=night] .tb-giant{color:rgba(243,244,246,.07)}
+.tb[data-giant=line] .tb-giant{animation:tb-pan 60s ease-in-out infinite alternate}
+@keyframes tb-pan{to{translate:var(--gx,0) 0}}
+/* ONE THING MOVES (her 2026-12-02: "why are both the AI tools in the background and the widgets in the front moving? ... only one should really be moving, unless you are actually dragging around the widgets"): with the big background words, the words drift and the tools hold still (hover lift only) */
+.tb[data-giant] .tb-tool,.tb[data-giant] .tb-vis>:not(.tb-open){animation:none!important}
+/* (the grain band was tried and taken off 2026-12-02: "The grain feels a little weird ... You can take off the grain") */
+/* the big words melt in at top and bottom (her 2026-12-02: "the tops and the bottoms of the letters should be like gradient faded out ... it's really harsh that randomly they just start") */
+.tb[data-giant] .tb-bg{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%)}
+.tb:has(.tb-row.off) .tb-giant{animation-play-state:paused}
+@media (min-width:1024px){
+}
+/* PIECES (next, once she picks a look; not on the switch yet) (her 2026-12-02: "If you made all my AI tools like puzzle pieces, like literally puzzle pieces" ... then "I don't know why the
+   puzzle pieces are super zoomed in ... simple and fun little puzzle pieces" with "the word title on there"): five separate puzzle-piece
+   PICTURES (assets/case-studies/ai-tools/puzzle/<tool>.webp, each carrying its own title), a comfortable size, set in a loose row as if
+   about to click together, each tipped a little and floating gently on its own slow loop (the one thing that moves); pointing at one stops it
+   and lifts it 1.06. The words stay in the page for screen readers (and the button says "Try <name>"). Phones: the same pieces in her swipe row. */
+.tb-pz{display:none}
+.tb[data-lay=pieces] .tb-pz{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(20,40,60,.20));transition:filter .6s var(--lift,ease)}
+html[data-theme=night] .tb[data-lay=pieces] .tb-pz{filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+.tb[data-lay=pieces] .tb-tool:hover .tb-pz{filter:drop-shadow(0 22px 22px rgba(20,40,60,.24))}
+.tb[data-lay=pieces] .tb-vis{aspect-ratio:1;overflow:visible;background:none;box-shadow:none!important;border-radius:0;container-type:normal}
+.tb[data-lay=pieces] .tb-vis>:not(.tb-pz):not(.tb-open){display:none}
+.tb[data-lay=pieces] figcaption{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* the title is on the piece itself; the words stay for screen readers */
+.tb[data-lay=pieces] .tb-tool{gap:0;transition:scale .6s var(--lift,ease);animation:tb-bob var(--d) ease-in-out infinite}
+.tb[data-lay=pieces] .tb-tool:is(:hover,:focus-within){scale:1.06;animation-play-state:paused;z-index:2}
+${[[-5, -14, 16, -2], [4, 12, 19, -9], [-3, -6, 14, -5], [6, 16, 20, -13], [-4, -10, 17, -7]].map(([r, y, d, o], i) => `.tb[data-lay=pieces] .tb-tool:nth-child(${i + 1}){rotate:${r}deg;margin-top:${y}px;--d:${d}s;animation-delay:${o}s}`).join('')}
+@media (min-width:1024px){
+.tb[data-lay=pieces] .tb-row{display:flex;align-items:center;gap:calc(var(--space)*3);--pzs:min(240px,(var(--cw) - var(--space) * 12) / 5)}
+.tb[data-lay=pieces] .tb-tool{flex:0 0 var(--pzs);width:var(--pzs)}
+}
+@media (max-width:1023px){.tb[data-lay=pieces] .tb-tool{flex:0 0 min(62%,240px);padding:28px 0}}
+
+/* E · PUZZLE, the group picture (her 2026-12-02: "use Flora and make this puzzle thing look cool. Give me different options, make it fun"):
+   one generated picture of all five pieces with their titles, from her STYLE switch, shown whole (never cropped or zoomed), centred under
+   her title, at most 900px wide and never taller than the band's free space; by day its off-white ground melts into the page (multiply),
+   by night it sits on a soft rounded panel. Five invisible buttons over the pieces open each tool's demo, each named for screen readers. */
+.tb-pzg{display:none}
+.tb[data-lay=puzzle]{isolation:auto}
+.tb[data-lay=puzzle] .tb-row{display:none!important}
+.tb[data-lay=puzzle] .tb-pzg{display:grid;place-items:center}
+.tb-pzg-in{position:relative;width:100%}
+.tb-pzg-in>img{display:block;width:100%;height:auto;mix-blend-mode:multiply;filter:brightness(var(--pzb,1));
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
+ mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}   /* multiply alone left the picture's cream ground as a visible box (it is darker than the page); its edges now fade into the page, so no box is ever seen */
+html[data-theme=night] .tb-pzg-in>img{-webkit-mask-image:none;mask-image:none;filter:none}
+html[data-theme=night] .tb-pzg-in{border-radius:24px;overflow:hidden}html[data-theme=night] .tb-pzg-in>img{mix-blend-mode:normal}
+.tb-hot{position:absolute;margin:0;padding:0;border:0;background:none;border-radius:28%;cursor:pointer}
+.tb-hot:focus-visible{outline:2px solid #3a62ab;outline-offset:2px}html[data-theme=night] .tb-hot:focus-visible{outline-color:#8fb2f2}
+@media (min-width:1024px){.tb[data-lay=puzzle] .tb-pzg{min-height:var(--stage)}.tb[data-lay=puzzle] .tb-pzg-in{width:min(100%,900px,calc(var(--stage) * 2752 / 1536))}}
+.tb.arr>.tb-pzg{transition:opacity var(--motion-slow) var(--ease-enter) .14s,translate var(--motion-slow) var(--ease-enter) .14s}
+.tb.arr:not(.in)>.tb-pzg{opacity:0;translate:0 24px}
+
+/* ARRIVAL (her 2026-12-02: "The transition into the AI tools section just feels super, like, abrupt ... there needs to be some sort of, like,
+   feeling of a different section" + "but it still needs to feel super cohesive"): the band arrives the way her other section titles do (her
+   .fade: opacity + 24px rise, --motion-slow, --ease-enter), title first, then the tools, then the big background words fading up to their 6%;
+   it re-arrives each time the band comes back on screen. No new colours, lines or effects. Only when the script runs (.arr). */
+.tb.arr>.section-title,.tb.arr>.tb-row{transition:opacity var(--motion-slow) var(--ease-enter),translate var(--motion-slow) var(--ease-enter)}
+.tb.arr>.tb-row{transition-delay:.14s}
+.tb.arr:not(.in)>.section-title,.tb.arr:not(.in)>.tb-row{opacity:0;translate:0 24px}
+.tb.arr .tb-giant{transition:opacity 1.6s var(--ease-enter) .2s}
+.tb.arr:not(.in) .tb-giant{opacity:0}
+/* TITLE WHERE THE OTHERS ARE (her 2026-12-02: "Why are you not moving the AI tools title anywhere? What are you doing?" + "even in all the options, it's still like in the middle, like, bro"): the band uses the same frame as her other sections (.work-head: max 1240, 48px in from each side), and its title sits top left in EVERY option; measured before: x 24 vs the others' 48 */
+@media (min-width:861px){
+html body .tb{width:auto!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;padding-left:calc(var(--space)*6)!important;padding-right:calc(var(--space)*6)!important;box-sizing:border-box}
+html body .tb>.section-title{position:static!important;transform:none!important;left:auto!important;top:auto!important;text-align:left!important;justify-self:start!important;align-self:start!important;white-space:normal!important}
+html body .tb{display:block!important;place-items:normal!important}
+}
+@media (max-width:860px){.tb{padding-top:72px}.tb .section-title{margin-bottom:28px}
+.tb-row{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 4px;scroll-padding:0 24px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.tb-row::-webkit-scrollbar{display:none}
+.tb-tool{flex:0 0 min(80%,360px);scroll-snap-align:start;scroll-snap-stop:always}}
 </style>`;
   /* ?v= (2026-11-23): without it her browser kept the OLD demos (max-age 3600 + stale-while-revalidate) while every fix was on disk */
   const TB_JS = `<script src="${T}taste-sliders.js?v=${BUILD_V}" defer></script>
 <script src="${T}tool-demos.js?v=${BUILD_V}" defer></script>
-<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ai-tools-band .tb-open');if(!b||!window.toolDemo)return;var f=b.closest('.tb-tool');
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ai-tools-band .tb-open'),n=!b&&e.target.closest&&e.target.closest('#ai-tools-band .tb-tool figcaption a');if(n){b=n.closest('.tb-tool').querySelector('.tb-open');if(!b)return;e.preventDefault();if(b.tagName==='A'){location.href=b.href;return}}if(!b||!window.toolDemo||b.tagName==='A')return;var f=b.closest('.tb-tool');
 window.toolDemo.open(f.dataset.tool,{name:f.querySelector('figcaption a').textContent,line:f.querySelector('figcaption span').textContent,from:b})});</script>
+<script>/* her 2026-12-02: "when I press open on my to-do list, you need to be taking me exactly to what I'm seeing": #demo-<tool> opens that tool's demo straight away (her to-do's OPEN links use it) */
+addEventListener('load',function(){var m=/^#demo-([a-z-]+)$/.exec(location.hash);if(!m)return;var f=document.querySelector('#ai-tools-band .tb-tool[data-tool="'+m[1]+'"]');if(!f||!window.toolDemo)return;
+ f.scrollIntoView({block:'center'});setTimeout(function(){window.toolDemo.open(m[1],{name:f.querySelector('figcaption a').textContent,line:f.querySelector('figcaption span').textContent,from:f.querySelector('.tb-open')})},400)});</script>
 <script>(function(){
 var v=document.querySelector('[data-tool=video-editor] video'),ph=document.querySelector('.ve-ph'),on=0;
 if(v&&ph){var r=function(){ph.style.transform='translateX('+(v.duration?v.currentTime/v.duration*100:0)+'%)';if(!v.paused)requestAnimationFrame(r);else on=0},go=function(){if(!on){on=1;r()}};
 v.addEventListener('play',go);v.addEventListener('seeked',r);if(!v.paused)go()}})();</script>`;
-  if (aiLive) h = h.replace('</head>', TB_CSS + '\n</head>').replace('</body>', TB_JS + '\n</body>');
+  if (aiLive) h = h.replace('</head>', TB_CSS.replace('</style>', PZ2.css + PZ3.css + '</style>') + '\n</head>').replace('</body>', TB_JS + PZ2.js + PZ3.js + '\n</body>');
   fs.writeFileSync(ip, h);
 }
 
+
+/* ONE PAGE PER AI TOOL DEMO, to send to someone (her 2026-11-25: "what if I want to like send someone one of my demos? ... check out
+   this demo, see this thing that I built ... and then I want them to also be able to like download it"). Public links, NOT listed on
+   the home page (the band stays behind AI_TOOLS_LIVE): /demo/editor, /demo/video-editor, /demo/phone. Each page = her nav, the tool's
+   name + her one line (TOOL_COPY, never new words), DOWNLOAD (a .zip of the tool itself, made by tools/make-tool-zips.mjs) and SHARE
+   (the phone's share sheet; a copied link where there is none), then the demo, open, in her bezels: the editor and the video editor
+   run in a real page (demo/app.html, the same tool-demos.js the home band opens) inside her MacBook on laptops and her iPhone on phones,
+   scaled from a full-size page so every click lands where it looks; the mobile website editor already draws her iPhone itself.
+   Each page has its own link picture: assets/og/demo-<tool>-share.jpg is not a file, vercel.json rewrites it per app (wide / square),
+   the same pattern as the home page's share.jpg. Folders + <base>, so /demo/editor and /demo/editor/ both find the site's files. */
+{
+  const T = 'assets/case-studies/ai-tools/';
+  const ZIP = { editor: 'editor.zip', phone: 'mobile-website-editor.zip' };
+  const OG_V = 1;   // bump when a demo's link picture changes (apps cache it by its address)
+  fs.mkdirSync(path.join(DIST, 'demo'), { recursive: true });
+  /* the demo itself, alone: opened bare (it fills the page and never closes), in the site's day/night look; mouse moves are passed up
+     so her dot cursor keeps following over the frame */
+  fs.writeFileSync(path.join(DIST, 'demo', 'app.html'), `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>${esc(site.title)}</title>
+<link href="${theme.fonts['google-css']}" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=${BUILD_V}">
+<style>html,body{margin:0;background:transparent}
+.td.td-bare{padding:0;background:var(--tile)}
+.td.td-bare::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.td-bare .td-x,.td-bare .td-cap,.td-bare::before{display:none}
+.td-bare .td-in,.td-bare .td-in.wide{width:100%;margin:0 auto;padding:0;transform:none;align-self:flex-start}   /* top-aligned, like a real page */
+.td-bare .td-stage{border-radius:0;box-shadow:none;background:transparent}   /* one surface with the page under it */
+.td-bare.td-ph .td-in{padding-top:50px}   /* in her iPhone: the page starts under the island, like a real phone's safe area */
+html.nocur,html.nocur *{cursor:none!important}</style>
+<script>(function(){var P=null,d=document.documentElement;try{if(parent!==window)P=parent.document}catch(e){}
+function sync(){var t=P?P.documentElement.getAttribute('data-theme'):null;if(t)d.setAttribute('data-theme',t);else d.removeAttribute('data-theme')}
+if(P){sync();new P.defaultView.MutationObserver(sync).observe(P.documentElement,{attributes:true,attributeFilter:['data-theme']})}})()</script>
+</head>
+<body>
+<script src="${T}taste-sliders.js?v=${BUILD_V}"></script>
+<script src="${T}tool-demos.js?v=${BUILD_V}"></script>
+<script>(function(){var id=(/[?&]t=([\\w-]+)/.exec(location.search)||[])[1],C=${JSON.stringify(TOOL_COPY)};if(!C[id]||!window.toolDemo)return;
+window.toolDemo.open(id,{name:C[id][0],line:C[id][1],bare:true});if(/[?&]ph=1/.test(location.search))document.querySelector('dialog.td').classList.add('td-ph');
+var P=null,f=frameElement;try{if(parent!==window)P=parent}catch(e){}if(!P||!f)return;
+var cur=function(){document.documentElement.classList.toggle('nocur',P.document.body.classList.contains('dc-on'))};cur();
+addEventListener('pointerenter',cur,true);
+addEventListener('pointermove',function(e){if(e.pointerType&&e.pointerType!=='mouse')return;var r=f.getBoundingClientRect(),s=r.width/(innerWidth||1),
+ o={clientX:r.left+e.clientX*s,clientY:r.top+e.clientY*s,bubbles:true,pointerType:'mouse'};
+ P.document.dispatchEvent(new P.PointerEvent('pointermove',o));P.document.dispatchEvent(new P.MouseEvent('mousemove',o))},{passive:true,capture:true})})()</script>
+</body>
+</html>
+`);
+  for (const id of Object.keys(TOOL_COPY)) {
+    const [name, line] = TOOL_COPY[id], own = id === 'phone';
+    const m = { src: '__dm__.png', alt: '', url: `m--k.me/demo/${id}`, tab: name };
+    const SLOT = '<span class="dm-slot"></span>';
+    const bezels = own ? `<div class="dm-own">${SLOT}</div>`
+      : `<div class="dm-mac">${macFrame(m).replace(mediaBody(m, false).body, SLOT)}</div><div class="dm-phone">${phoneFrame(SLOT)}</div>`;
+    const og = `https://www.m--k.me/assets/og/demo-${id}-share.jpg?v=${OG_V}`;
+    let page = head(`${name} — ${site.title}`, line, false, { title: name, line })
+      .replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<base href="../../">')
+      .split('https://www.m--k.me/' + OG.f).join(og).replace(`content="${OG.h}"`, 'content="630"') + `
+${navBar('case')}
+<style>
+.dm{--dm-gap:24px;width:min(1180px,calc(100vw - 32px));margin:0 auto;padding:112px 0 64px;display:flex;flex-direction:column;align-items:center;gap:32px}
+.dm-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:620px}
+.dm-title{margin:0;font:600 clamp(28px,3vw,34px)/1.2 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.01em;color:#f3f4f6}
+.dm-line{margin:0;font:300 17px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#a9adb7;text-wrap:balance}
+html:not([data-theme="night"]) .dm-title{color:#161a24}html:not([data-theme="night"]) .dm-line{color:#47505e}
+.dm-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}
+.dm-acts .btn{min-width:140px;min-height:44px;justify-content:center;text-transform:uppercase}
+.dm-stage{width:100%;display:flex;justify-content:center}
+.dm-mac{width:var(--dm-w,100%);max-width:100%}
+.dm-phone .phone-media{width:var(--dm-w,300px);max-width:none;margin:0 auto}
+.dm-phone{display:none}
+@media (max-width:859px){.dm-mac{display:none}.dm-phone{display:block}.dm{padding-top:96px;gap:24px}}
+.dm .mac-page,.dm .phone-screen{overflow:hidden}   /* both are already positioned (relative / absolute) */
+.dm-frame{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0;background:transparent}
+.dm-own{position:relative;width:100%;max-width:560px;height:var(--dm-h,640px);border-radius:14px;overflow:hidden}
+.dm-own .dm-frame{width:100%;height:100%}
+</style>
+<main id="main" tabindex="-1" class="dm" data-demo="${id}" data-lw="1440">
+  <header class="dm-head">
+    <h1 class="dm-title">${esc(name)}</h1>
+    <p class="dm-line">${esc(line)}</p>
+    <p class="dm-acts">
+      <a class="btn solid" href="assets/downloads/${ZIP[id]}" download="${ZIP[id]}" data-hand="DOWNLOAD">DOWNLOAD</a>
+      <button class="btn outline" type="button" data-share data-hand="SHARE" aria-live="polite">SHARE</button>
+    </p>
+  </header>
+  <div class="dm-stage">${bezels}</div>
+</main>
+<script>(function(){var m=document.querySelector('.dm'),id=m.dataset.demo,own=!!m.querySelector('.dm-own'),f=document.createElement('iframe'),
+ wide=matchMedia('(min-width:860px)'),mac=m.querySelector('.dm-mac'),ph=m.querySelector('.dm-phone .phone-media');
+f.className='dm-frame';f.title=${JSON.stringify(name)};f.setAttribute('allow','clipboard-write');
+document.querySelector('.skip').addEventListener('click',function(e){e.preventDefault();m.focus()});   /* <base> would send #main to the home page */
+/* the demo takes the height the screen has left under the words, never more than its bezel's own width allows */
+function fit(){var st=m.querySelector('.dm-stage'),top=st.getBoundingClientRect().top+scrollY,lt=document.querySelector('.lt-toggle'),r=lt&&lt.getBoundingClientRect(),
+  end=r&&r.height&&r.top>innerHeight/2?r.top-16:innerHeight-24,av=Math.max(own?420:300,end-top),slot;   /* on phones the day/night pill sits at the bottom: the demo ends above it */
+ if(own){st.style.setProperty('--dm-h',Math.min(av,760)+'px');slot=m.querySelector('.dm-own')}
+ else if(wide.matches){mac.style.setProperty('--dm-w',Math.min(1100,av/.6094)+'px');slot=mac.querySelector('.mac-page')}
+ else{ph.style.setProperty('--dm-w',Math.max(220,Math.min(340,innerWidth-48,av/2.0574))+'px');slot=ph.querySelector('.phone-screen')}
+ if(f.parentNode!==slot){f.src='demo/app.html?t='+id+(own||wide.matches?'':'&ph=1');slot.appendChild(f)}
+ if(own)return;
+ /* a full-size page, scaled down to the screen: a laptop page in the Mac (1100px; the video editor 1440px, the width it needs to show
+    whole, chat included), a phone page (360px or more) in the iPhone */
+ /* her 2026-12-02 (miniatures render real, then shrink as one): EVERY laptop page is 1440 wide and every phone page 375, the real sizes; the
+    editor's old 1100 drew its text 1.31x too big for the Mac around it */
+ var W=slot.clientWidth,H=slot.clientHeight,LW=Math.max(W,wide.matches?+m.dataset.lw:375),k=W/LW;
+ f.style.width=LW+'px';f.style.height=(H/k).toFixed(1)+'px';f.style.transform=k<1?'scale('+k.toFixed(4)+')':''}
+fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+/* SHARE: the phone's own share sheet; where there is none, the link is copied and the button says so */
+var b=m.querySelector('[data-share]'),t=0,say=function(w){b.textContent=w;b.setAttribute('data-hand',w)};
+function copy(u){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(u).catch(function(){return old(u)});return Promise.resolve(old(u))}
+function old(u){var a=document.createElement('textarea');a.value=u;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(!ok)throw new Error('copy')}
+b.addEventListener('click',function(){var u=location.origin+location.pathname,d={title:${JSON.stringify(name)},url:u};
+ if(navigator.share&&(!navigator.canShare||navigator.canShare(d)))return navigator.share(d).catch(function(e){if(e&&e.name!=='AbortError')done(u)});
+ done(u)});
+function done(u){Promise.resolve().then(function(){return copy(u)}).then(function(){say('COPIED')},function(){say('COPY FAILED')}).then(function(){clearTimeout(t);t=setTimeout(function(){say('SHARE')},2200)})}
+})();</script>
+${footerHTML()}`;
+    fs.mkdirSync(path.join(DIST, 'demo', id), { recursive: true });
+    fs.writeFileSync(path.join(DIST, 'demo', id, 'index.html'), page);
+  }
+}

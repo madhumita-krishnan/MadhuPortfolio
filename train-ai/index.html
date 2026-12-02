@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-look2="c">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>How I train AI · Madhu</title>
+<meta name="description" content="The rules I teach AI, drawn as before and after, with the math.">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<!-- HOW I TRAIN AI (her 2026-12-01): "if I click into that, we can scroll through like a sort of vertical scroll of different ways that I've
+     trained AI … a corner radius with like math, like before, without it … show the math in the before with the annotations. Then you can show
+     after … how the annotations change". Every lesson is a rule she gave (design-partner rules + her logs); quotes are hers word for word.
+     No draft marks on the page (her 2026-12-01: "Why is that pencil icon everywhere? Remove"); lines in my words are listed in requests.md. Day/night follows the site's saved choice (mk-theme), else the clock. -->
+<script>(function(){var t=null;try{t=localStorage.getItem('mk-theme')}catch(e){}var h=new Date().getHours();
+document.documentElement.dataset.theme=t==='day'||t==='night'?t:(h>=7&&h<19?'day':'night')})()</script>
+<style>
+/* LOOK C shipped (her 2026-12-02: "Ship look c. I like it. It's fine."): <html data-look2="c"> is fixed; the LOOK switch is retired */
+/* her 2026-12-02: "I think we should just remove all of the like little rule things at the bottom. I don't think we need that." The rule lines are gone from every lesson (copy in scratchpad train-before-rules-cut.html) */
+:root{--bg:#f5f4f0;--ink:#161a24;--mut:#5b6370;--card:#fff;--line:#d9dde3;--soft:#e7ecf1;--fill:#e6e8ec;--bad:#c0392b;--good:#3a62ab;--good-t:#3a62ab;--gap:24px}
+html[data-theme=night]{--bg:#111317;--ink:#e3e7ee;--mut:#a9adb7;--card:#1b1e24;--line:#353b46;--soft:#262b33;--fill:#2c3038;--bad:#ef6b5b;--good:#6c9fcc;--good-t:#8fb6d9}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg)}
+.wrap{width:min(1080px,calc(100vw - 32px));margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}
+/* back = her design system's back arrow (case-study design system icon set "back", in its .arrow-btn: 48px round, hairline edge, 20px icon at 1.6)
+   (her 2026-12-01: "Arrow actually. I think that's in my ui guide") */
+.back{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);color:var(--ink);background:transparent;transition:border-color .2s,transform .3s cubic-bezier(.2,.7,.2,1)}
+.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.back:hover{border-color:var(--mut);transform:scale(1.06)}
+.back:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+h1,h2{text-wrap:balance}.lead,.said{text-wrap:pretty}
+h1{font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.1;letter-spacing:-.02em;margin:56px 0 24px}
+.lead{color:var(--mut);font-size:clamp(17px,1.6vw,20px);margin:0 0 24px;max-width:40ch}
+.dr{font-size:.8em;color:var(--mut);opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 64px;padding:0;list-style:none;font-size:14px;color:var(--mut)}
+.key li{display:flex;align-items:center;gap:8px}.key i{width:22px;height:3px;border-radius:2px}
+.key .b i{background:var(--bad)}.key .g i{background:var(--good)}
+.lesson{padding:56px 0;border-top:1px solid var(--line)}
+.n{font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;color:var(--mut);margin:0 0 14px}
+h2{font-weight:500;font-size:clamp(26px,3vw,34px);line-height:1.2;letter-spacing:-.01em;margin:0 0 10px}
+.said{margin:0 0 28px;color:var(--mut);max-width:60ch}.said q{color:var(--ink);font-weight:500;quotes:"\201C" "\201D"}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.ba figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.ba figcaption{text-align:center;padding-left:.14em;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;order:-1}
+.pic{background:var(--card);border-radius:20px;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 10px 30px -18px rgba(20,40,60,.35);overflow:hidden}
+html[data-theme=night] .pic{box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.pic svg{display:block;width:100%;height:auto}
+.rule{margin:24px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.rule b{font-weight:600}
+.ph-i{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:2px;fill:none;stroke:currentColor;stroke-width:1.6}.ph-i rect+rect{fill:currentColor;stroke:none}
+.math{text-wrap:pretty;font:500 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--good-t);background:var(--soft);padding:8px 12px;border-radius:10px}
+/* the drawings */
+.o{fill:var(--card);stroke:var(--line);stroke-width:1.5}.i{fill:var(--fill)}.t{fill:var(--ink);font:500 15px "Plus Jakarta Sans",system-ui,sans-serif}
+.ml{fill:var(--mut);font:400 14.5px "Plus Jakarta Sans",system-ui,sans-serif}.bar{fill:var(--soft)}.bar2{fill:var(--line)}
+.bad{stroke:var(--bad);fill:none;stroke-width:2.5;stroke-linecap:round}.badf{fill:var(--bad)}.bt{fill:var(--bad);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif}
+.good{stroke:var(--good);fill:none;stroke-width:2.5;stroke-linecap:round}.goodf{fill:var(--good)}.gt{fill:var(--good-t);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif}
+.dash{stroke-dasharray:4 4}.thin{stroke-width:1.5}
+.tri{fill:var(--ink)}.ring{fill:var(--soft)}
+.h{fill:var(--ink);font:600 30px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.4px}
+.pl rect{fill:var(--c)}.pl text{fill:var(--card);font:600 14.5px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.02em}
+.k-bad,.k-good{--c:var(--good)}.bd{fill:var(--good);opacity:.42}.hl{fill:var(--good);opacity:.42}
+.dm{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round}
+.rd{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round}.cd{fill:var(--card);stroke:var(--c);stroke-width:2.5}
+.bx{fill:none;stroke:var(--c);stroke-width:1.5;stroke-dasharray:4 4}.bx2{fill:none;stroke:var(--c);stroke-width:2}
+.ref{stroke:var(--line);stroke-width:1.5}.cl{stroke:var(--good);stroke-width:2}.lite .cl{stroke-width:1}.lite .dm{stroke-width:1.2}.lite .bx{stroke-width:1;opacity:.75}.faint{opacity:.35}.ax{fill:none;stroke:var(--line);stroke-width:1.5}.ln{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round}.rg{fill:var(--good)}.md{fill:none;stroke:var(--card);stroke-width:1.6;stroke-dasharray:4 3}
+.vpill{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:10px;background:var(--good);color:var(--card);font:600 11.5px/1.2 "Plus Jakarta Sans",system-ui,sans-serif}.vbar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--good)}
+.pg{fill:#eef0f3}
+html[data-theme=night] .pg{fill:#262b33}html[data-theme=night] .cardw{fill:#3a404b}html[data-theme=night] .cardi{fill:#2e333c}
+html[data-theme=night] feDropShadow{flood-color:#000;flood-opacity:.75}html[data-theme=night] text.t[style*="5b6370"]{fill:var(--mut)!important}
+html[data-theme=night] .hp{stroke:var(--good)}
+html[data-theme=night] #perceived .pg{fill:#aeb5bf}html[data-theme=night] #perceived .cardw{fill:#dde1e7}html[data-theme=night] #perceived .cardi{fill:#c9ced6}
+html[data-theme=night] #perceived feDropShadow{flood-color:#141a24;flood-opacity:.55}html[data-theme=night] #perceived text.t[style*="5b6370"]{fill:#3f4651!important}
+html[data-theme=night] #perceived .hp{stroke:#3a62ab}html[data-theme=night] #perceived svg{--good:#3a62ab}html[data-theme=night] #perceived .pl text{fill:#fff}.cardw{fill:#fff}.cardi{fill:#e3e7ec}.hp{stroke:#15557e;stroke-width:1.5;stroke-dasharray:5 4}.ball{fill:var(--good)}.ball-lin{animation:bl 2.4s linear infinite alternate}.ball-ease{animation:bl 2.4s cubic-bezier(.65,0,.35,1) infinite alternate}@keyframes bl{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(260px)}}#shadows .t,#perceived .t{fill:#161a24}
+.gl{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;container-type:inline-size;--u:2.2px}@media (max-width:699px){.gl{--u:1.6px}}
+/* ONE SCALE for the whole TAP drawing (her Proportional scaling lesson; her 2026-12-02 "all of the items on the widget are not properly scaled"): --u is one unit of the shipped TAP (its ring = 70 units, its word = 11), tied to the PANEL width (2.2px at the 528px laptop panel), so rings, blur and the word TAP grow and shrink together with the picture; the old px word (18px) and stepped --k (1.6/2.2) kept the word one size while the ring followed the panel. px values above = fallback where container units are missing. */
+@supports (width:1cqw){.gl{--u:.41667cqw}}
+.gl b{position:relative;font:600 18px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.18em;padding-left:.18em;color:var(--good-t)}.gl b{font-size:max(12px,calc(8.182 * var(--u)))}   /* 18px at the laptop panel, then with the panel; 12px floor on phones */
+.glp{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:999px;background:var(--good);color:var(--card);font:600 12.5px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;z-index:1}
+.gl .r{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;margin:0;translate:-50% -50%;border-radius:50%;opacity:0}
+/* Before: one solid ring, the same all the way round, then the next */
+.gl-a .r{border:3px solid var(--good);animation:gA 1.6s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes gA{0%{scale:.45;opacity:0}15%{opacity:.9}100%{scale:1.15;opacity:0}}
+/* After: soft non-linear band (her MIST stops) masked by an uneven conic sweep that turns every 9s; 3 rings, 320ms apart, 1.8s swell */
+@keyframes gT{to{rotate:360deg}}
+.lh,.ls,.lb{fill:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}.lh{font-weight:600;letter-spacing:-.5px}.ls{font-weight:500}.lb{font-weight:400;fill:var(--mut)}
+.sl{fill:none;stroke:var(--ink);stroke-linecap:round;animation:sw 3s ease-in-out infinite alternate}.sd{fill:var(--ink);transform-box:fill-box;transform-origin:center}.sd-on{animation:sdot 3s ease-in-out infinite alternate}@keyframes sw{from{stroke-width:20px}to{stroke-width:3px}}@keyframes sdot{from{transform:scale(1.6)}to{transform:scale(.24)}}
+/* the method as ONE line: one real example travels through all four steps, so the order is shown by the line itself (no numbers, no boxes)
+   (her 2026-12-01: "Subline here should be an example. I don't like the visual here") */
+.how{list-style:none;margin:0 0 56px;padding:0;max-width:560px;display:flex;flex-direction:column;gap:20px}
+.how li{position:relative;padding-left:28px;display:flex;flex-direction:column;gap:4px}
+.how li::before{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:var(--good)}
+.how li.q .oq{display:inline-block;margin-left:-.51em}
+.how li.q::before{top:50%;translate:0 -50%}.how li.q::after{top:calc(50% + 6px)!important}
+.grp{margin:72px 0 0;font:600 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--good-t)}.grp+.lesson{border-top:0}.grp-top{margin:0 0 20px}
+.more{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;min-height:44px;margin:8px 0 0;padding:16px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.more .nm{font:400 16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--mut);text-wrap:pretty}.more .go{font:600 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}   /* her 2026-12-02: "does that text have to be blue? ... that visual hierarchy doesn't need to be as important as some of the other stuff": the open/close lines are muted grey, blue stays for the lessons */.more[aria-expanded=true] .nm{display:none}.dots{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}.dots b{width:5px;height:5px;border-radius:50%;background:currentColor;animation:dt 1.2s ease-in-out infinite}.dots b:nth-child(2){animation-delay:.18s}.dots b:nth-child(3){animation-delay:.36s}@keyframes dt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}.more[aria-expanded=true] .dots{display:none}
+.more:focus-visible{outline:2px solid var(--good);outline-offset:3px}.lesson.fold{display:none}
+#perceived .pic{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}#perceived .ann{transition:opacity .25s ease}
+#perceived .pic{position:relative}
+.press-l{position:absolute;right:6px;bottom:6px;width:60px;height:80px;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.press-l svg{display:block;width:60px;height:80px;overflow:visible;transform-origin:50% 72%}.press-l .fp{fill:none;stroke:#3a62ab;stroke-width:.75;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transform-box:fill-box;transform-origin:center;transition:scale .18s ease,opacity .18s ease}
+.press-l text{font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;fill:#3a62ab;opacity:.85}
+.press-l.on{opacity:1}
+@media (hover:hover){#perceived .pic:hover .ann{opacity:0}}#perceived .pic.peek .ann{opacity:0}.how.shut li:not(.q),.how li.lifold{display:none}.how.shut li.q::after{display:none}.how.shut{margin-bottom:0}.how+.more{margin-top:10px;border-top:0;border-bottom:1px solid var(--line);padding:12px 0 18px}.glim{background:linear-gradient(90deg,var(--mut) 0%,var(--mut) 40%,var(--ink) 50%,var(--mut) 60%,var(--mut) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:glim 2.4s linear infinite}@keyframes glim{from{background-position:100% 0}to{background-position:-150% 0}}   /* her 2026-12-02: "the Claude loading glimmer" (light moving through the words while it thinks; not a hover sweep) */
+.how li:not(:last-child)::after{content:"";position:absolute;left:5px;top:20px;bottom:-24px;width:1px;background:var(--line)}
+/* her 2026-12-02: "Can you add numbers starting at notice?": the steps are numbered 1-5 (the quote above them keeps its plain dot); the number sits in the dot, now 20 wide, centred on the same line through the steps */
+.how{counter-reset:step}.how li:not(.q){counter-increment:step;padding-left:34px}
+.how li:not(.q)::before{content:counter(step);left:0;top:1px;width:20px;height:20px;display:grid;place-items:center;font:600 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+html[data-theme=night] .how li:not(.q)::before{color:#111317}
+.how li.q{padding-left:34px}.how li.q::before{left:4.5px}
+.how li:not(:last-child)::after{left:9.5px}.how li:not(.q):not(:last-child)::after{top:25px}
+.how span{text-wrap:pretty}.how b{font-weight:600;font-size:17px;line-height:1.3}.how span{font-size:15px;line-height:1.45;color:var(--mut)}
+/* AFTER = the shipped TAP (MIST), every number read from case-study-drafts/driftwood-top.html, drawn --k times bigger (same proportions):
+   ring 70px, clear to 34% / .58 at 58% / .28 at 74% / gone at 88% (night #dbe7ff .34 / .2), blur 2.4px (night 3.2), uneven mask 100/5/50/5,
+   turning 9s from 20deg; 3 rings 320ms apart, each gap x1.4; each swell 1.8s x1.06, peak .9 x.8, scale .55 to 1.6 (+6% a ring),
+   easing cubic-bezier(.33,.5,.35,1) over the swell (sampled, so the keyframes run linear); again every 3.9s; TAP 11px 500 .16em,
+   calm opacity .78 (night .42), pressed to .95 and full opacity over 1.8s cubic-bezier(.45,0,.55,1) as the first ring leaves */
+.gl-s{--eo:.78}html[data-theme=night] .gl-s{--eo:.42}
+.gl-s .r{position:absolute;left:50%;top:50%;width:calc(70 * var(--u));aspect-ratio:1;translate:-50% -50%;opacity:0}
+.gl-s .r>i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,transparent 34%,rgba(21,85,126,.58) 58%,rgba(21,85,126,.28) 74%,transparent 88%);-webkit-mask:conic-gradient(#000,rgba(0,0,0,.05) 30%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.05) 80%,#000);mask:conic-gradient(#000,rgba(0,0,0,.05) 30%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.05) 80%,#000);filter:blur(calc(2.4 * var(--u)));rotate:20deg;animation:gT20 9s linear infinite}
+html[data-theme=night] .gl-s .r>i{background:radial-gradient(circle closest-side,transparent 34%,rgba(219,231,255,.34) 58%,rgba(219,231,255,.2) 74%,transparent 88%);filter:blur(calc(3.2 * var(--u)))}
+@keyframes gT20{from{rotate:20deg}to{rotate:380deg}}
+.gl-s em{position:relative;display:block;font:500 calc(11 * var(--u))/1 "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;letter-spacing:.16em;padding-left:.16em;color:#15557e;opacity:var(--eo);animation:gP 3.9s linear infinite}
+html[data-theme=night] .gl-s em{color:#dbe7ff}
+@keyframes gM1{0.00%{opacity:0.000;scale:0.550}1.15%{opacity:0.258;scale:0.591}2.31%{opacity:0.505;scale:0.633}3.46%{opacity:0.659;scale:0.678}4.62%{opacity:0.777;scale:0.725}5.77%{opacity:0.861;scale:0.773}6.92%{opacity:0.887;scale:0.823}8.08%{opacity:0.889;scale:0.875}9.23%{opacity:0.866;scale:0.927}10.38%{opacity:0.810;scale:0.980}11.54%{opacity:0.742;scale:1.032}12.69%{opacity:0.667;scale:1.083}13.85%{opacity:0.585;scale:1.132}15.00%{opacity:0.505;scale:1.179}16.15%{opacity:0.430;scale:1.223}17.31%{opacity:0.362;scale:1.264}18.46%{opacity:0.300;scale:1.302}19.62%{opacity:0.249;scale:1.336}20.77%{opacity:0.203;scale:1.367}21.92%{opacity:0.166;scale:1.396}23.08%{opacity:0.135;scale:1.421}24.23%{opacity:0.107;scale:1.444}25.38%{opacity:0.086;scale:1.465}26.54%{opacity:0.070;scale:1.484}27.69%{opacity:0.055;scale:1.500}28.85%{opacity:0.041;scale:1.515}30.00%{opacity:0.031;scale:1.528}31.15%{opacity:0.026;scale:1.540}32.31%{opacity:0.021;scale:1.550}33.46%{opacity:0.018;scale:1.559}34.62%{opacity:0.014;scale:1.567}35.77%{opacity:0.011;scale:1.574}36.92%{opacity:0.009;scale:1.580}38.08%{opacity:0.006;scale:1.585}39.23%{opacity:0.005;scale:1.589}40.38%{opacity:0.003;scale:1.593}41.54%{opacity:0.002;scale:1.595}42.69%{opacity:0.001;scale:1.598}43.85%{opacity:0.000;scale:1.599}45.00%{opacity:0.000;scale:1.600}46.15%{opacity:0.000;scale:1.600}100%{opacity:0;scale:1.600}}
+.gl-s .r:nth-of-type(1){animation:gM1 3.9s linear 0.000s infinite}
+@keyframes gM2{0.00%{opacity:0.000;scale:0.550}1.22%{opacity:0.207;scale:0.594}2.45%{opacity:0.404;scale:0.641}3.67%{opacity:0.527;scale:0.690}4.89%{opacity:0.622;scale:0.741}6.12%{opacity:0.689;scale:0.793}7.34%{opacity:0.710;scale:0.848}8.56%{opacity:0.712;scale:0.904}9.78%{opacity:0.693;scale:0.961}11.01%{opacity:0.648;scale:1.019}12.23%{opacity:0.594;scale:1.076}13.45%{opacity:0.533;scale:1.132}14.68%{opacity:0.468;scale:1.186}15.90%{opacity:0.404;scale:1.237}17.12%{opacity:0.344;scale:1.285}18.35%{opacity:0.290;scale:1.329}19.57%{opacity:0.240;scale:1.370}20.79%{opacity:0.199;scale:1.408}22.02%{opacity:0.162;scale:1.442}23.24%{opacity:0.133;scale:1.473}24.46%{opacity:0.108;scale:1.501}25.68%{opacity:0.085;scale:1.526}26.91%{opacity:0.069;scale:1.549}28.13%{opacity:0.056;scale:1.569}29.35%{opacity:0.044;scale:1.587}30.58%{opacity:0.033;scale:1.603}31.80%{opacity:0.025;scale:1.618}33.02%{opacity:0.021;scale:1.630}34.25%{opacity:0.017;scale:1.642}35.47%{opacity:0.014;scale:1.652}36.69%{opacity:0.011;scale:1.660}37.92%{opacity:0.009;scale:1.668}39.14%{opacity:0.007;scale:1.674}40.36%{opacity:0.005;scale:1.680}41.58%{opacity:0.004;scale:1.684}42.81%{opacity:0.002;scale:1.688}44.03%{opacity:0.002;scale:1.691}45.25%{opacity:0.001;scale:1.693}46.48%{opacity:0.000;scale:1.695}47.70%{opacity:0.000;scale:1.696}48.92%{opacity:0.000;scale:1.696}100%{opacity:0;scale:1.696}}
+.gl-s .r:nth-of-type(2){animation:gM2 3.9s linear 0.320s infinite}
+@keyframes gM3{0.00%{opacity:0.000;scale:0.550}1.30%{opacity:0.165;scale:0.598}2.59%{opacity:0.323;scale:0.649}3.89%{opacity:0.422;scale:0.701}5.19%{opacity:0.497;scale:0.757}6.48%{opacity:0.551;scale:0.814}7.78%{opacity:0.568;scale:0.873}9.08%{opacity:0.569;scale:0.934}10.37%{opacity:0.554;scale:0.996}11.67%{opacity:0.519;scale:1.058}12.96%{opacity:0.475;scale:1.120}14.26%{opacity:0.427;scale:1.180}15.56%{opacity:0.374;scale:1.239}16.85%{opacity:0.323;scale:1.294}18.15%{opacity:0.275;scale:1.346}19.45%{opacity:0.232;scale:1.395}20.74%{opacity:0.192;scale:1.439}22.04%{opacity:0.160;scale:1.480}23.34%{opacity:0.130;scale:1.517}24.63%{opacity:0.106;scale:1.550}25.93%{opacity:0.086;scale:1.581}27.23%{opacity:0.068;scale:1.608}28.52%{opacity:0.055;scale:1.632}29.82%{opacity:0.045;scale:1.654}31.12%{opacity:0.035;scale:1.674}32.41%{opacity:0.026;scale:1.691}33.71%{opacity:0.020;scale:1.707}35.00%{opacity:0.017;scale:1.721}36.30%{opacity:0.014;scale:1.733}37.60%{opacity:0.011;scale:1.744}38.89%{opacity:0.009;scale:1.753}40.19%{opacity:0.007;scale:1.761}41.49%{opacity:0.005;scale:1.768}42.78%{opacity:0.004;scale:1.774}44.08%{opacity:0.003;scale:1.779}45.38%{opacity:0.002;scale:1.783}46.67%{opacity:0.001;scale:1.787}47.97%{opacity:0.001;scale:1.789}49.27%{opacity:0.000;scale:1.791}50.56%{opacity:0.000;scale:1.792}51.86%{opacity:0.000;scale:1.792}100%{opacity:0;scale:1.792}}
+.gl-s .r:nth-of-type(3){animation:gM3 3.9s linear 0.768s infinite}
+@keyframes gP{0.00%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.000);scale:1.0000}1.92%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.010);scale:0.9995}3.85%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.040);scale:0.9980}5.77%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.093);scale:0.9953}7.69%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.170);scale:0.9915}9.62%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.272);scale:0.9864}11.54%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.401);scale:0.9800}13.46%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.556);scale:0.9722}15.38%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.738);scale:0.9631}17.31%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.945);scale:0.9528}19.23%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.926);scale:0.9537}21.15%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.822);scale:0.9589}23.08%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.714);scale:0.9643}25.00%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.607);scale:0.9697}26.92%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.503);scale:0.9749}28.85%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.405);scale:0.9798}30.77%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.316);scale:0.9842}32.69%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.238);scale:0.9881}34.62%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.172);scale:0.9914}36.54%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.117);scale:0.9942}38.46%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.073);scale:0.9964}40.38%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.040);scale:0.9980}42.31%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.017);scale:0.9991}44.23%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.004);scale:0.9998}46.15%{opacity:calc(var(--eo) + (1 - var(--eo)) * 0.000);scale:1.0000}100%{opacity:var(--eo);scale:1}}
+/* quick start, soft settle: one plain ring, the shipped easing alone, real speed */
+.gp-ease .r{border:3px solid var(--good);width:50%;opacity:0;animation:gE 3.9s infinite}
+@keyframes gE{0%{scale:.55;opacity:1;animation-timing-function:cubic-bezier(.33,.5,.35,1)}46.15%{scale:1.6;opacity:1;animation-timing-function:linear}53%{scale:1.6;opacity:0}100%{scale:1.6;opacity:0}}
+.gstack{display:flex;flex-direction:column;gap:var(--gap)}.gstack>figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.gstack>figure>figcaption{text-align:center;padding-left:.14em;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.parts figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.parts figcaption{font:500 14px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--mut);text-align:center}
+@media (max-width:700px){.parts{grid-template-columns:1fr 1fr}}
+.gp{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;container-type:inline-size}
+.gp .r{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%}
+/* turning alone: an even ring, one bright point riding round it */
+.gp-turn .r{border:3px solid rgba(21,85,126,.35)}html[data-theme=night] .gp-turn .r{border-color:rgba(156,195,230,.35)}
+.gp-turn .o{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;translate:-50% -50%;animation:gT 9s linear infinite}
+.gp-turn .o::before{content:"";position:absolute;left:50%;top:-5px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--good)}
+/* uneven alone: a solid band, its brightness uneven round the ring, still */
+.gp-uneven .r{border:9px solid var(--good);-webkit-mask:conic-gradient(#000,rgba(0,0,0,.05) 30%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.05) 80%,#000);mask:conic-gradient(#000,rgba(0,0,0,.05) 30%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.05) 80%,#000)}
+/* the parts' thick ring and the travelling dot follow their panel (measured at the 258px laptop panel: 9px band, 13px dot) like the 62% ring they sit on; hairlines stay 1px on purpose */
+@supports (width:1cqw){.gp-uneven .r{border-width:3.5cqw}.gp-turn .o::before{width:5.039cqw;height:5.039cqw;margin-left:-2.52cqw;top:calc(1.5px - 2.52cqw)}}
+/* soft alone: her non-linear falloff, even all round, still */
+.gp-soft .r{width:86%;background:radial-gradient(circle closest-side,transparent 34%,rgba(21,85,126,.58) 58%,rgba(21,85,126,.28) 74%,transparent 88%)}
+html[data-theme=night] .gp-soft .r{background:radial-gradient(circle closest-side,transparent 34%,rgba(219,231,255,.34) 58%,rgba(219,231,255,.2) 74%,transparent 88%)}
+.how .pic{margin-top:10px}.how .pic svg{display:block;width:100%;height:auto}.how .pl text{font-size:18px}
+.rule-card{fill:var(--soft);stroke:var(--line);stroke-width:1}.rc-k{fill:var(--good-t);font:600 15.5px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.14em}
+.rc-t{fill:var(--ink);font:500 21px "Plus Jakarta Sans",system-ui,sans-serif}.rc-s{fill:var(--mut);font:400 17px "Plus Jakarta Sans",system-ui,sans-serif}
+.ck{fill:var(--good)}.ckm{fill:none;stroke:var(--card);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lt{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 10px}.lt h2{margin:0}
+/* her site's play button: the one solid icon button (btn icon solid), 44px round; pause drawn to match */
+.pp{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--ink);color:var(--bg);cursor:pointer}
+.pp svg{width:20px;height:20px;fill:currentColor}.pp .i-play{display:none}.pp[aria-pressed=true] .i-play{display:block}.pp[aria-pressed=true] .i-pause{display:none}
+.pp:focus-visible{outline:2px solid var(--good);outline-offset:3px}
+/* her 2026-12-02: "the play button in that section just feels weird ... can it kind of pop up like from the bottom, like on my home screen? ... the bottom right hand corner, when you're scrolling through the horizontal scroll stuff": each moving lesson's play/pause waits off screen at the bottom right and plops up (the home view switch's spring) while that lesson fills the screen, then fades away (was: stuck to the top right of the lesson) */
+.lesson>.pp{position:fixed;right:clamp(20px,4vw,56px);bottom:calc(22px + env(safe-area-inset-bottom));z-index:40;display:grid;margin:0;opacity:0;pointer-events:none;box-shadow:0 10px 24px -10px rgba(20,40,60,.5)}
+.lesson>.pp.up{opacity:1;pointer-events:auto}
+.lesson.paused *,.lesson.paused *::before,.lesson.paused *::after{animation-play-state:paused!important}
+.mv-card{fill:var(--good)}.mv-line{fill:var(--card);opacity:.85}
+.vid{position:relative;aspect-ratio:1;overflow:hidden}.vid video{position:absolute;left:0;top:-32%;width:200%;max-width:none;height:auto}
+@media (max-width:700px){.ba{grid-template-columns:1fr;--gap:28px}.lesson{padding:44px 0}h1{margin-top:40px}.key{margin-bottom:44px}}
+/* LAPTOP: less scrolling (her 2026-12-02: "on the laptop ... The before and then can be next to each other, and then the after can be underneath it
+   so that I don't have to scroll so much for all these 3 screens" + "for the tap thing ... a lot of scrolling ... I don't know if it needs that much
+   space"). Perceived: Before | Then, After centred under them. TAP: Before | the four parts (2 x 2), then Timing | After. Phones stay one column. */
+@media (min-width:900px){
+ #perceived .gstack,#glow .gstack{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:start}
+ #perceived .gstack>figure:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - var(--gap) / 2)}
+ #glow .parts{grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+ #glow .gp{aspect-ratio:4/3}#glow .gp-soft .r{width:64%}#glow .gp-ease .r{width:40%}   /* at full swell (x1.6) the ring is 64% of the panel's width, inside its 75% height: no clipping */
+}
+/* her 2026-12-02: "for the tab section, rather than putting it on pure white, could you do it on something a little bit softer looking?": the
+   drawn lessons' soft grey (.pg), not white */
+html:not([data-theme=night]):not([data-look2]) #glow .pic{background:#eef0f3}
+/* CALLOUTS SCALE WITH THEIR DRAWING, at one ratio, floor 12px on phones (corrected 2026-12-02, see the script at the end). History (her 2026-12-02: "it used to look so like nice and delicate before. But now that you've made the pictures smaller, all of the font stayed the same and it just looks super harsh" + "Some of the callout font is just like too large on the perceived spacing widget"): a pill is drawn in the picture's own units, so it grew and shrank with the picture. Now every pill is scaled round its own centre so its words read at 12.5px whatever size the picture is shown at (never bigger than drawn): phones unchanged (the 12px floor), laptops lighter */
+.pic svg .pl{transform-box:fill-box;transform-origin:center;scale:var(--pf,1)}.pic svg .pl.a-start{transform-origin:left center}.pic svg .pl.a-end{transform-origin:right center}   /* a pill tied to a line shrinks toward the end that touches it */
+/* LINES options (local review, her 2026-12-02 "clip art and pixelated"): the corner drawing in three quieter languages. Shared: hairlines that stay
+   1px on screen (non-scaling), smaller centre dot, the 45-degree measure in hairline, lighter pill words. One annotation blue throughout. */
+html[data-lines] #corners .o,html[data-lines] #corners .i,html[data-lines] #corners .dm,html[data-lines] #corners .rd,html[data-lines] #corners .cd{vector-effect:non-scaling-stroke}
+html[data-lines] #corners .dm{stroke-width:1}html[data-lines] #corners .cd{r:3;stroke-width:1.25}
+html[data-lines] #corners .pl text{font-weight:500;letter-spacing:.01em}
+/* A · HAIRLINE DRAFTING: no flat band; the card and the picture are 1px outlines; the gap is a faint tint between them; pills are outlined */
+html[data-lines=a] #corners .o{fill:var(--card);stroke:var(--ink);stroke-opacity:.55;stroke-width:1}
+html[data-lines=a] #corners .i{fill:transparent;stroke:var(--ink);stroke-opacity:.55;stroke-width:1}
+html[data-lines=a] #corners .bd{opacity:.1}
+html[data-lines=a] #corners .pl rect{fill:var(--card);stroke:var(--c);stroke-width:1;vector-effect:non-scaling-stroke}html[data-lines=a] #corners .pl text{fill:var(--c)}
+/* B · HATCHED GAP: the gap drawn as fine 45-degree hatching (an architect's poché) between two hairline edges; filled pills, lighter words */
+html[data-lines=b] #corners .o{fill:var(--card);stroke:var(--ink);stroke-opacity:.5;stroke-width:1}
+html[data-lines=b] #corners .i{fill:var(--card);stroke:var(--ink);stroke-opacity:.5;stroke-width:1}
+html[data-lines=b] #corners .bd{fill:url(#tr-hatch);opacity:1}
+/* C · SOFT WASH: no outlines at all; the picture a soft grey, the gap a very light blue wash, measures and pills carry the precision */
+html[data-lines=c] #corners .o{fill:var(--card);stroke:none}
+html[data-lines=c] #corners .i{fill:var(--fill);opacity:.7}
+html[data-lines=c] #corners .bd{opacity:.16}
+html[data-lines=c] #corners .pl rect{rx:6px}
+/* POLISH 2026-12-02 (her: "feels very clip art and pixelated ... play around with line weights, line types"): one weight ladder for every
+   drawing. Measures are hairlines (1.25), content lines sit above them, the answer (a curve, the thing being judged) is heaviest. The corners
+   drawing keeps its own weights while she picks a LINES option there (NOW = as it was). Construction lines: one .9 hairline, blue on the
+   page, pale blue where they cross dark ink (night: the reverse). */
+.dm{stroke-width:1.25}html:not([data-look2]) #corners .dm{stroke-width:2}
+.cn{fill:none;stroke:var(--good);stroke-width:.9;stroke-linecap:round}.cn.on-ink{stroke:#8fb2f2}html[data-theme=night] .cn.on-ink{stroke:#3a62ab}
+/* chart words (axis ticks, durations) scale with their chart like the pills do, floor 12px on phones (they stayed 19px at laptop size) */
+#glow .ml,#easing .ml{font-size:calc(14.5px * var(--pf,1))}
+/* the spacing bands are the subject, but at .42 they read as solid slabs over the form; lighter, still clearly shaded */
+html:not([data-look2]) #spacing .bd{opacity:.3}
+/* LOOK (local review, her 2026-12-02: "the whole thing looks super dull and sad ... brighter and more spacious and just cleaner looking overall"
+   + "this, like, dull background ... grayish color behind all of the widgets ... All the demos, they still need to go along with my design
+   system"): three whole looks, each applied to EVERY drawing, all from her design system. Shared by all three: no grey anywhere (panel, page
+   inside a drawing, glow panels), hairline outlines and measures that stay 1px on screen, the problem shading lighter, pill words 500.
+   A WHITE: white panels lifted on the cream page with her widget shadow; fills a very light mist (her #e3e8ec, lifted toward white).
+   B CREAM: flat panels in her plain ground (#fafaf8) with a hairline edge; the drawn things are white with hairline edges.
+   C WASH: her panel gradient (cream to mist, 165deg) pulled most of the way to white, barely there; the drawn things white on it.
+   Night: the same roles in her night card colours (C: her deep-tide glow, faint). Perceived spacing keeps a light page at night (her rule). */
+html[data-look2=a]{--pnl:#fff;--pnl-sh:0 0 0 1px rgba(22,26,36,.05),0 18px 40px -24px rgba(20,40,60,.28);--cw:#fff;--cf:#eef3f7;--cf2:#dfe7ee;--co:rgba(22,26,36,.2);--bdo:.17;--hlo:.2}
+html[data-look2=b]{--pnl:#fafaf8;--pnl-sh:inset 0 0 0 1px rgba(22,26,36,.08);--cw:#fff;--cf:#fff;--cf2:#e8e5de;--co:rgba(22,26,36,.24);--bdo:.15;--hlo:.18}
+html[data-look2=c]{--pnl:linear-gradient(165deg,#fbfaf7 0%,#f2f5f8 52%,#e7eef4 100%);--pnl-sh:0 0 0 1px rgba(22,26,36,.05),0 14px 34px -24px rgba(20,40,60,.22);--cw:#fff;--cf:#fff;--cf2:#dce5ed;--co:rgba(22,26,36,.18);--bdo:.16;--hlo:.2}
+html[data-theme=night][data-look2=a]{--pnl:#1b1e24;--pnl-sh:0 0 0 1px rgba(255,255,255,.07);--cw:#1b1e24;--cf:#262c35;--cf2:#323a46;--co:rgba(227,231,238,.22);--bdo:.3;--hlo:.34}
+html[data-theme=night][data-look2=b]{--pnl:#171a21;--pnl-sh:inset 0 0 0 1px rgba(255,255,255,.08);--cw:#20242c;--cf:#20242c;--cf2:#2f3540;--co:rgba(227,231,238,.24);--bdo:.28;--hlo:.32}
+html[data-theme=night][data-look2=c]{--pnl:radial-gradient(70% 80% at 18% 12%,rgba(43,74,100,.32) 0,rgba(43,74,100,0) 70%),radial-gradient(60% 70% at 85% 90%,rgba(29,53,80,.3) 0,rgba(29,53,80,0) 72%),#171a21;--pnl-sh:inset 0 0 0 1px rgba(255,255,255,.07);--cw:#1f232b;--cf:#1f232b;--cf2:#2f3742;--co:rgba(227,231,238,.22);--bdo:.28;--hlo:.32}
+html[data-look2] .pic{background:var(--pnl);box-shadow:var(--pnl-sh)}
+html[data-look2] .pic .pg{fill:transparent}
+html[data-look2] .pic .o{fill:var(--cw);stroke:var(--co);stroke-width:1;vector-effect:non-scaling-stroke}
+html[data-look2] .pic .i{fill:var(--cf);stroke:var(--co);stroke-width:1;vector-effect:non-scaling-stroke}
+html[data-look2] .pic .ring{fill:var(--cf)}html[data-look2] #spacing .ring,html[data-look2] #icons .ring{stroke:var(--co);stroke-width:1;vector-effect:non-scaling-stroke}
+html[data-look2] .pic .bar2{fill:var(--cf2)}
+html[data-look2] .pic .cardi{fill:var(--cf2)}
+html[data-look2] .pic .bd{opacity:var(--bdo)}html[data-look2] .pic .hl{opacity:var(--hlo)}
+html[data-look2] .pic .dm,html[data-look2] .pic .rd,html[data-look2] .pic .ax,html[data-look2] .pic .cl,html[data-look2] .pic .bx{stroke-width:1;vector-effect:non-scaling-stroke}
+html[data-look2] .pic .cd{r:3.5;stroke-width:1.25;vector-effect:non-scaling-stroke}
+html[data-look2] .pic .ln{stroke-width:2}html:not([data-theme=night])[data-look2] .pic .rg{fill:#4a86ad}   /* timing bars: a lighter tide, same steps of brightness (they read as heavy slabs) */
+html[data-look2] .pic .pl text{font-weight:500;letter-spacing:.01em}
+html[data-look2] .gl-a .r{border-width:1.5px}html[data-look2] .gp-turn .r{border-width:1.5px}html[data-look2] .gp-ease .r{border-width:1.5px}
+/* her 2026-12-02: "The way you highlighted the spacing and the inconsistent spacing system, I feel like that blue is just not very like visible": the shaded gaps in Inconsistent spacing are stronger than the page-wide wash (the gaps ARE the lesson) */
+/* HER COLOURS (her 2026-12-02: "I actually really like that very bright blue ... it really needs to fit in my design system ... this dull driftwood blue ... should not be used on literally any pages other than like the driftwood page. My design system is like my home page colors."): every callout = her home accent #3a62ab (night #8fb2f2), the problem shading a clear tint of it */
+html .pic svg .bd{fill:#3a62ab;opacity:.24}
+html #spacing .bd{fill:#3a62ab;opacity:.28}
+html[data-theme=night] .pic svg{--good:#8fb2f2}html[data-theme=night] .pic svg .pl text{fill:#111317}html[data-theme=night] #perceived .pl text{fill:#fff}   /* night pills are light blue: dark words read, white didn't */html[data-theme=night] .pic svg .bd,html[data-theme=night] #spacing .bd{fill:#8fb2f2;opacity:.3}
+/* BREAKING DOWN MOTION, two colour jobs (her 2026-12-02: "in the tap thing, all the callouts need to be my brand colors, but the stuff that's on it is like related to a specific brand ... it doesn't feel cohesive because we're seeing some driftwood blue and we're seeing my own call out stuff ... things are inconsistently colored"):
+   the TAP itself (rings, the word TAP, the four part drawings, the timing bars = the three rings) is Driftwood's, so Driftwood's blue as shipped;
+   everything that EXPLAINS it (pills, labels, the dashed "again" line, axes) is hers. */
+#glow{--dw:#15557e}html[data-theme=night] #glow{--dw:#9cc3e6}
+#glow .gl-a .r{border-color:var(--dw)}
+#glow .gl b{color:var(--dw)}
+#glow .gp-uneven .r,#glow .gp-ease .r{border-color:var(--dw)}
+#glow .gp-turn .o::before{background:var(--dw)}
+#glow .rg{fill:var(--dw)}
+#glow .hp{stroke:var(--good)}
+
+/* BACK, PINNED (her 2026-12-02: "the back button needs to be ... in a consistent spot. It's not supposed to just be over the letters that it's above.
+   It needs to always be pinned to the most, left, top corner"): fixed to the screen's top-left corner on every page, above the content, on a soft
+   page-coloured disc so it reads over anything scrolling under it; the page keeps a 72px head start so nothing ever sits under it */
+.back{position:fixed!important;top:max(16px,calc(env(safe-area-inset-top) + 10px));left:max(16px,calc(env(safe-area-inset-left) + 16px));z-index:50;
+  background:color-mix(in srgb,var(--bg,#fafaf8) 94%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px -6px rgba(22,26,36,.18)}
+@media (min-width:861px){.back{top:24px;left:24px}}
+body{padding-top:72px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="tr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#15557e" stroke-width="1" stroke-opacity=".55"/></pattern></defs></svg>
+
+<div class="wrap">
+  <div class="top"><a class="back" href="../#ai-tools-band" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 L5 12 M11 6 L5 12 L11 18"/></svg></a></div>
+  <h1>How I train AI</h1>
+
+  <!-- how she teaches (her 2026-12-01: "very very succinct") -->
+  <p class="grp grp-top">Self-reflection</p>
+  <ol class="how" aria-label="How I teach it">
+    <li class="q"><b><span class="oq">"</span>Do the numbers need to be there? This&nbsp;is a case of visual&nbsp;redundancy"</b></li>
+    <li><b>Notices the mistake</b><span>The same fact was shown more than&nbsp;once</span></li>
+    <li><b>Categorizes it</b><span>It matches a rule it already had, visual&nbsp;redundancy</span></li>
+    <li><b>Finds why it happened</b><span>It checked new drawings for it, but not things it added&nbsp;later</span></li>
+    <li><b>Fixes the cause</b><span>The rule now covers additions too, written into the rulebook every session reads&nbsp;first</span></li>
+    <li><b>Checks everything else</b><span>It looks for the same mistake across the whole page and fixes two other&nbsp;places</span></li>
+  </ol>
+
+  <!-- 1 · nested corners: her velocity 2026-10-30 rule -->
+  <p class="grp">Design systems</p>
+  <section class="lesson" id="corners">
+    <h2>Nested corner&nbsp;radii</h2>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:corners-before--><svg viewBox="0 0 400 300" role="img" aria-label="Before, zoomed into one corner: the card corner is 28 and the picture corner is also 28. The gap is 16 along the edges and 23 across the corner."><path d="M40 330V192A140 140 0 0 1 180 52H430V330Z" class="o"/><path d="M120 330V272A140 140 0 0 1 260 132H430V330Z" class="i"/><path class="bd" fill-rule="evenodd" d="M40 330V192A140 140 0 0 1 180 52H430V330ZM120 330V272A140 140 0 0 1 260 132H430V330Z"/><g class="pl k-bad a-middle"><rect x="104.0" y="16.0" width="192" height="20" rx="10"/><text x="200.0" y="30.0" text-anchor="middle">the gap grows at the corner</text></g><path class="dm k-bad" d="M330.0 52.0L330.0 132.0M336.0 52.0L324.0 52.0M336.0 132.0L324.0 132.0"/><g class="pl k-bad a-middle"><rect x="316.5" y="82.0" width="27" height="20" rx="10"/><text x="330.0" y="96.0" text-anchor="middle">16</text></g><path class="dm k-bad" d="M81.0 93.0L161.0 173.0M85.2 88.8L76.8 97.2M165.2 168.8L156.8 177.2"/><g class="pl k-bad a-middle"><rect x="107.5" y="123.0" width="27" height="20" rx="10"/><text x="121.0" y="137.0" text-anchor="middle">23</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:corners-after--><svg viewBox="0 0 400 300" role="img" aria-label="After, zoomed into one corner: the card corner is 28 and the gap is 16, so the picture corner is 28 minus 16, 12. From the shared centre: 12 to the picture, 16 more to the card. The gap is 16 across the corner too."><path d="M40 330V192A140 140 0 0 1 180 52H430V330Z" class="o"/><path d="M120 330V192A60 60 0 0 1 180 132H430V330Z" class="i"/><path class="bd" fill-rule="evenodd" d="M40 330V192A140 140 0 0 1 180 52H430V330ZM120 330V192A60 60 0 0 1 180 132H430V330Z"/><g class="pl k-good a-middle"><rect x="81.0" y="16.0" width="238" height="20" rx="10"/><text x="200.0" y="30.0" text-anchor="middle">the gap stays 16 all the way round</text></g><path class="dm k-good" d="M330.0 52.0L330.0 132.0M336.0 52.0L324.0 52.0M336.0 132.0L324.0 132.0"/><g class="pl k-good a-middle"><rect x="316.5" y="82.0" width="27" height="20" rx="10"/><text x="330.0" y="96.0" text-anchor="middle">16</text></g><circle class="cd k-good" cx="180" cy="192" r="4.5"/><path class="dm k-good" d="M180.0 192.0L137.6 149.6M133.3 153.8L141.8 145.3"/><g class="pl k-good a-middle"><rect x="145.3" y="160.8" width="27" height="20" rx="10"/><text x="158.8" y="174.8" text-anchor="middle">12</text></g><path class="dm k-good" d="M137.6 149.6L81.0 93.0M133.3 153.8L141.8 145.3M76.8 97.2L85.2 88.8"/><g class="pl k-good a-middle"><rect x="95.8" y="111.3" width="27" height="20" rx="10"/><text x="109.3" y="125.3" text-anchor="middle">16</text></g><g class="pl k-good a-middle"><rect x="253.5" y="246.0" width="93" height="20" rx="10"/><text x="300.0" y="260.0" text-anchor="middle">28 − 16 = 12</text></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="spacing">
+    <h2>Inconsistent spacing&nbsp;system</h2>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:spacing-before--><svg viewBox="0 0 400 300" role="img" aria-label="Before: a form spaced by feel: 14 under the title, 11 to the form, 6 from a label to its field, 15 between fields."><text x="85.0" y="56.2" class="t" style="font-size:27.50px;font-weight:600">Your details</text><rect x="85.0" y="73.7" width="187.5" height="11.2" rx="5.0" class="bar2"/><text x="85.0" y="112.2" class="ml" style="font-size:18.12px">Name</text><rect x="85.0" y="119.7" width="230.0" height="42.5" rx="12.5" class="ring"/><text x="85.0" y="194.7" class="ml" style="font-size:18.12px">Email</text><rect x="85.0" y="202.2" width="230.0" height="42.5" rx="12.5" class="ring"/><rect class="bd" x="85.0" y="56.2" width="230.0" height="17.5"/><path class="dm k-bad" d="M325.0 56.2L325.0 73.7M329.0 56.2L321.0 56.2M329.0 73.7L321.0 73.7"/><g class="pl k-bad a-start"><rect x="332.0" y="54.9" width="27" height="20" rx="10"/><text x="345.5" y="68.9" text-anchor="middle">14</text></g><rect class="bd" x="85.0" y="84.9" width="230.0" height="13.8"/><path class="dm k-bad" d="M75.0 84.9L75.0 98.7M79.0 84.9L71.0 84.9M79.0 98.7L71.0 98.7"/><g class="pl k-bad a-end"><rect x="41.0" y="81.8" width="27" height="20" rx="10"/><text x="54.5" y="95.8" text-anchor="middle">11</text></g><rect class="bd" x="85.0" y="112.2" width="230.0" height="7.5"/><path class="dm k-bad" d="M325.0 112.2L325.0 119.7M329.0 112.2L321.0 112.2M329.0 119.7L321.0 119.7"/><g class="pl k-bad a-start"><rect x="332.0" y="105.9" width="21" height="20" rx="10"/><text x="342.5" y="119.9" text-anchor="middle">6</text></g><rect class="bd" x="85.0" y="162.2" width="230.0" height="18.8"/><path class="dm k-bad" d="M75.0 162.2L75.0 180.9M79.0 162.2L71.0 162.2M79.0 180.9L71.0 180.9"/><g class="pl k-bad a-end"><rect x="41.0" y="161.6" width="27" height="20" rx="10"/><text x="54.5" y="175.6" text-anchor="middle">15</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:spacing-after--><svg viewBox="0 0 400 300" role="img" aria-label="After: my numbers: 8 from title to caption, 24 from caption to the form, 8 from label to field, 20 between fields."><text x="85.0" y="56.2" class="t" style="font-size:27.50px;font-weight:600">Your details</text><rect x="85.0" y="66.2" width="187.5" height="11.2" rx="5.0" class="bar2"/><text x="85.0" y="120.9" class="ml" style="font-size:18.12px">Name</text><rect x="85.0" y="130.9" width="230.0" height="42.5" rx="12.5" class="ring"/><text x="85.0" y="212.2" class="ml" style="font-size:18.12px">Email</text><rect x="85.0" y="222.2" width="230.0" height="42.5" rx="12.5" class="ring"/><rect class="bd" x="85.0" y="56.2" width="230.0" height="10.0"/><path class="dm k-good" d="M325.0 56.2L325.0 66.2M329.0 56.2L321.0 56.2M329.0 66.2L321.0 66.2"/><g class="pl k-good a-start"><rect x="332.0" y="51.2" width="21" height="20" rx="10"/><text x="342.5" y="65.2" text-anchor="middle">8</text></g><rect class="bd" x="85.0" y="77.4" width="230.0" height="30.0"/><path class="dm k-good" d="M75.0 77.4L75.0 107.4M79.0 77.4L71.0 77.4M79.0 107.4L71.0 107.4"/><g class="pl k-good a-end"><rect x="41.0" y="82.4" width="27" height="20" rx="10"/><text x="54.5" y="96.4" text-anchor="middle">24</text></g><rect class="bd" x="85.0" y="120.9" width="230.0" height="10.0"/><path class="dm k-good" d="M325.0 120.9L325.0 130.9M329.0 120.9L321.0 120.9M329.0 130.9L321.0 130.9"/><g class="pl k-good a-start"><rect x="332.0" y="115.9" width="21" height="20" rx="10"/><text x="342.5" y="129.9" text-anchor="middle">8</text></g><rect class="bd" x="85.0" y="173.4" width="230.0" height="25.0"/><path class="dm k-good" d="M75.0 173.4L75.0 198.4M79.0 173.4L71.0 173.4M79.0 198.4L71.0 198.4"/><g class="pl k-good a-end"><rect x="41.0" y="175.9" width="27" height="20" rx="10"/><text x="54.5" y="189.9" text-anchor="middle">20</text></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="leading">
+    <h2>Leading by&nbsp;size</h2>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:leading-before--><svg viewBox="0 0 400 394" role="img" aria-label="Before: title, heading, subheading and body all use 1.5 line spacing; the big lines float apart."><g class="ctr"><rect class="bd" x="40" y="77" width="168" height="27"/><text x="40" y="63.8" class="lh" style="font-size:51px">Design</text><text x="40" y="140.3" class="lh" style="font-size:51px">trust</text><rect class="bd" x="40" y="196" width="146" height="11"/><text x="40" y="190.0" class="lh" style="font-size:21.76px">Design people</text><text x="40" y="222.6" class="lh" style="font-size:21.76px">can trust</text><text x="40" y="257.6" class="ls" style="font-size:12.24px">Why it matters</text><text x="40" y="276.0" class="ls" style="font-size:12.24px">to the business</text><text x="40" y="305.4" class="lb" style="font-size:8.16px">Comfortable reading needs</text><text x="40" y="317.7" class="lb" style="font-size:8.16px">room between small lines</text><g class="pl k-bad a-start"><rect x="40.0" y="343.7" width="139" height="20" rx="10"/><text x="109.5" y="357.7" text-anchor="middle">×1.5 for every size</text></g></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:leading-after--><svg viewBox="0 0 400 394" role="img" aria-label="After: title at 0.9, heading at 1, subheading at 1.25, body at 1.5: every size reads as one block."><g class="ctr"><text x="40" y="63.8" class="lh" style="font-size:51px">Design</text><text x="40" y="109.7" class="lh" style="font-size:51px">trust</text><text x="40" y="159.4" class="lh" style="font-size:21.76px">Design people</text><text x="40" y="181.2" class="lh" style="font-size:21.76px">can trust</text><text x="40" y="216.2" class="ls" style="font-size:12.24px">Why it matters</text><text x="40" y="231.5" class="ls" style="font-size:12.24px">to the business</text><text x="40" y="260.9" class="lb" style="font-size:8.16px">Comfortable reading needs</text><text x="40" y="273.1" class="lb" style="font-size:8.16px">room between small lines</text><g class="pl k-good a-start"><rect x="40.0" y="299.2" width="172" height="20" rx="10"/><text x="126.0" y="313.2" text-anchor="middle">×0.9 · ×1 · ×1.25 · ×1.5</text></g></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="words">
+    <h2>No&nbsp;orphans</h2>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:words-before--><svg viewBox="0 0 400 300" role="img" aria-label="Before: the heading Race to a faster first demo breaks with demo alone on the second line."><g class="ctr"><text x="56" y="128" class="h">Race to a faster first</text><text x="56" y="174" class="h">demo</text><rect class="hl" x="50" y="140" width="76" height="34" rx="6"/><g class="pl k-bad a-start"><rect x="56.0" y="190.0" width="54" height="20" rx="10"/><text x="83.0" y="204.0" text-anchor="middle">orphan</text></g></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:words-after--><svg viewBox="0 0 400 300" role="img" aria-label="After: the heading breaks as Race to a faster, first demo: two words on the last line."><g class="ctr"><text x="56" y="128" class="h">Race to a faster</text><text x="56" y="174" class="h">first demo</text><rect class="hl" x="50" y="140" width="138" height="34" rx="6"/><g class="pl k-good a-start"><rect x="56.0" y="190.0" width="73" height="20" rx="10"/><text x="92.5" y="204.0" text-anchor="middle">no orphan</text></g></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <p class="grp">Visual balance</p>
+  <section class="lesson" id="perceived">
+    <h2>Perceived&nbsp;spacing</h2>
+    <div class="gstack">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:perceived-before--><svg viewBox="0 0 400 264" role="img" aria-label="First try: the caption sits 16 below the box edge, still inside the card's drop shadow."><rect width="400" height="300" class="pg"/><defs><filter color-interpolation-filters="sRGB" id="ps-box" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="12.00" stdDeviation="10.00" flood-color="#141a24" flood-opacity=".42"/></filter></defs><rect x="112" y="-116" width="343.0" height="228.0" rx="16.0" class="cardw" filter="url(#ps-box)"/><rect x="128.0" y="-100.0" width="311.0" height="196.0" rx="8.0" class="cardi"/><text x="112" y="139.5" class="t" style="font-size:16.00px;font-weight:600;fill:#161a24">Lorem ipsum</text><text x="112" y="159.5" class="t" style="font-size:14.00px;font-weight:400;fill:#5b6370">Dolor sit amet, consectetur</text><g class="ann"><path class="dm k-bad" d="M68.0 112.0L68.0 128.0M72.0 112.0L64.0 112.0M72.0 128.0L64.0 128.0"/><g class="pl k-bad a-start"><rect x="75.0" y="110.0" width="27" height="20" rx="10"/><text x="88.5" y="124.0" text-anchor="middle">16</text></g><g class="pl k-bad a-middle"><rect x="84.0" y="224.0" width="232" height="20" rx="10"/><text x="200.0" y="238.0" text-anchor="middle">from the box: still in the shadow</text></g></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>Then</figcaption><div class="pic"><!--draw:perceived-then--><svg viewBox="0 0 400 264" role="img" aria-label="Second try: 16 from where the shadow fully ends, 42 below the box: the caption drifts too far away."><rect width="400" height="300" class="pg"/><defs><filter color-interpolation-filters="sRGB" id="ps-full" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="12.00" stdDeviation="10.00" flood-color="#141a24" flood-opacity=".42"/></filter></defs><rect x="112" y="-116" width="343.0" height="228.0" rx="16.0" class="cardw" filter="url(#ps-full)"/><rect x="128.0" y="-100.0" width="311.0" height="196.0" rx="8.0" class="cardi"/><text x="112" y="181.5" class="t" style="font-size:16.00px;font-weight:600;fill:#161a24">Lorem ipsum</text><text x="112" y="201.5" class="t" style="font-size:14.00px;font-weight:400;fill:#5b6370">Dolor sit amet, consectetur</text><g class="ann"><path d="M112 154.0H400" class="hp"/><path class="dm k-bad" d="M68.0 112.0L68.0 154.0M72.0 112.0L64.0 112.0M72.0 154.0L64.0 154.0"/><g class="pl k-bad a-end"><rect x="34.0" y="123.0" width="27" height="20" rx="10"/><text x="47.5" y="137.0" text-anchor="middle">42</text></g><path class="dm k-bad" d="M68.0 154.0L68.0 170.0M72.0 154.0L64.0 154.0M72.0 170.0L64.0 170.0"/><g class="pl k-bad a-start"><rect x="75.0" y="152.0" width="27" height="20" rx="10"/><text x="88.5" y="166.0" text-anchor="middle">16</text></g><g class="pl k-bad a-middle"><rect x="84.0" y="224.0" width="232" height="20" rx="10"/><text x="200.0" y="238.0" text-anchor="middle">from where it fully ends: too far</text></g></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:perceived-after--><svg viewBox="0 0 400 264" role="img" aria-label="After: 16 from where the shadow you can see fades to half, 13 below the box, worked out from its offset and blur."><rect width="400" height="300" class="pg"/><defs><filter color-interpolation-filters="sRGB" id="ps-half" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="12.00" stdDeviation="10.00" flood-color="#141a24" flood-opacity=".42"/></filter></defs><rect x="112" y="-116" width="343.0" height="228.0" rx="16.0" class="cardw" filter="url(#ps-half)"/><rect x="128.0" y="-100.0" width="311.0" height="196.0" rx="8.0" class="cardi"/><text x="112" y="152.5" class="t" style="font-size:16.00px;font-weight:600;fill:#161a24">Lorem ipsum</text><text x="112" y="172.5" class="t" style="font-size:14.00px;font-weight:400;fill:#5b6370">Dolor sit amet, consectetur</text><g class="ann"><path d="M112 125.0H400" class="hp"/><path class="dm k-good" d="M68.0 112.0L68.0 125.0M72.0 112.0L64.0 112.0M72.0 125.0L64.0 125.0"/><g class="pl k-good a-end"><rect x="34.0" y="108.5" width="27" height="20" rx="10"/><text x="47.5" y="122.5" text-anchor="middle">13</text></g><path class="dm k-good" d="M68.0 125.0L68.0 141.0M72.0 125.0L64.0 125.0M72.0 141.0L64.0 141.0"/><g class="pl k-good a-start"><rect x="75.0" y="123.0" width="27" height="20" rx="10"/><text x="88.5" y="137.0" text-anchor="middle">16</text></g><g class="pl k-good a-middle"><rect x="104.0" y="224.0" width="192" height="20" rx="10"/><text x="200.0" y="238.0" text-anchor="middle">from where it fades to half</text></g></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="icons">
+    <h2>Optical&nbsp;centring</h2>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:icons-before--><svg viewBox="0 0 400 312" role="img" aria-label="Before: the box's diagonals cross at its centre, 30 of its 60 from the left; that centre sits on the circle's centre line and the triangle looks off to the left."><defs><clipPath id="ic-bad"><path d="M158.0 86.0V198.0L242.0 142Z"/></clipPath></defs><g class="lite"><circle cx="200" cy="142" r="109.4" class="ring"/><path d="M158.0 86.0V198.0L242.0 142Z" class="tri"/><rect x="158.0" y="86.0" width="84.0" height="112.0" class="bx" style="stroke:var(--mut)"/><path d="M200 25V259" class="cl"/><path d="M158.0 86.0L242.0 198.0M242.0 86.0L158.0 198.0" class="cn"/><path d="M158.0 86.0L242.0 198.0M242.0 86.0L158.0 198.0" class="cn on-ink" clip-path="url(#ic-bad)"/><circle cx="200.0" cy="142" r="5" class="cd k-bad" style="stroke:var(--card);stroke-width:2"/></g><g class="pl k-bad a-middle"><rect x="120.5" y="274.0" width="159" height="20" rx="10"/><text x="200.0" y="288.0" text-anchor="middle">box centre: looks left</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:icons-after--><svg viewBox="0 0 400 312" role="img" aria-label="After: the triangle's medians cross at its optical centre, 20 of 60 from the left; that sits on the centre line, so the triangle moved 10 right and looks centred."><defs><clipPath id="ic-good"><path d="M172.0 86.0V198.0L256.0 142Z"/></clipPath></defs><g class="lite"><circle cx="200" cy="142" r="109.4" class="ring"/><path d="M172.0 86.0V198.0L256.0 142Z" class="tri"/><rect x="172.0" y="86.0" width="84.0" height="112.0" class="bx" style="stroke:var(--mut)"/><path d="M200 25V259" class="cl"/><path d="M172.0 86.0L214.0 170.0M172.0 198.0L214.0 114.0M256.0 142L172.0 142" class="cn"/><path d="M172.0 86.0L214.0 170.0M172.0 198.0L214.0 114.0M256.0 142L172.0 142" class="cn on-ink" clip-path="url(#ic-good)"/><circle cx="200.0" cy="142" r="5" class="cd k-good" style="stroke:var(--card);stroke-width:2"/><path d="M214.0 70.0V86.0" class="bx" style="stroke:var(--mut)"/><path class="dm k-good" d="M200.0 66.0L214.0 66.0M214.0 62.0L214.0 70.0"/><g class="pl k-good a-start"><rect x="221.0" y="56.0" width="27" height="20" rx="10"/><text x="234.5" y="70.0" text-anchor="middle">10</text></g></g><g class="pl k-good a-middle"><rect x="97.5" y="274.0" width="205" height="20" rx="10"/><text x="200.0" y="288.0" text-anchor="middle">optical centre: looks centred</text></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="scale">
+    <button class="pp" type="button" aria-label="Pause the animation" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 6h3v12H8zM13 6h3v12h-3z"/><path class="i-play" d="M8.67 6 L8.67 18 L18.67 12 Z"/></svg></button>
+    <div class="lt"><h2>Proportional&nbsp;scaling</h2></div>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:scale-before--><svg viewBox="0 0 400 300" role="img" aria-label="Before: the line thins but the dot at its end stays the same size."><path d="M85 181H305" class="sl"/><circle cx="305" cy="181" r="10" class="sd "/><g class="pl k-bad a-middle"><rect x="110.5" y="106.0" width="179" height="20" rx="10"/><text x="200.0" y="120.0" text-anchor="middle">line thins, dot stays big</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:scale-after--><svg viewBox="0 0 400 300" role="img" aria-label="After: as the line thins, the dot at its end shrinks with it."><path d="M85 181H305" class="sl"/><circle cx="305" cy="181" r="10" class="sd sd-on"/><g class="pl k-good a-middle"><rect x="97.5" y="106.0" width="205" height="20" rx="10"/><text x="200.0" y="120.0" text-anchor="middle">the dot shrinks with the line</text></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+  <p class="grp">Motion design</p>
+  <section class="lesson" id="glow">
+    <button class="pp" type="button" aria-label="Pause the animation" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 6h3v12H8zM13 6h3v12h-3z"/><path class="i-play" d="M8.67 6 L8.67 18 L18.67 12 Z"/></svg></button>
+    <div class="lt"><h2>Breaking down&nbsp;motion</h2></div>
+    <div class="gstack">
+      <figure><figcaption>Before</figcaption><div class="pic gl gl-a" role="img" aria-label="Before: one ring at a time, a solid line, the same brightness all the way round."><span class="glp">solid line, even all round</span><i class="r"></i><b>TAP</b></div></figure>
+      <!-- her 2026-12-01: "diagram this so as like seperate things and then under it you can see the full thing": each change alone, then all together -->
+      <div class="parts">
+        <figure><div class="pic gp gp-turn" role="img" aria-label="Turning: a bright point travels round the ring once every 9 seconds."><i class="r"></i><i class="o"></i></div><figcaption>Turns every 9s</figcaption></figure>
+        <figure><div class="pic gp gp-uneven" role="img" aria-label="Uneven: the ring is 100% bright on one side, 5%, then 50%, then 5% going round."><i class="r"></i></div><figcaption>Uneven: 100 / 5 / 50 / 5</figcaption></figure>
+        <figure><div class="pic gp gp-soft" role="img" aria-label="Soft edge: clear to 34% of the way out, 58% at 58%, 28% at 74%, gone at 88%."><i class="r"></i></div><figcaption>Soft, non-linear fade</figcaption></figure>
+        <figure><div class="pic gp gp-ease" role="img" aria-label="Easing: one ring opens fast, then slows into a long soft settle, over 1.8 seconds."><i class="r"></i></div><figcaption>Quick start, soft settle</figcaption></figure>
+      </div>
+      <figure><figcaption>Timing</figcaption><div class="pic"><!--draw:timing--><svg viewBox="0 0 400 300" role="img" aria-label="Timing, as shipped: ring 1 at 0s for 1.8s; ring 2 320ms later for 1.91s, fainter; ring 3 448ms after that for 2.02s, fainter still; the next tap at 3.9s."><path d="M70 250H360" class="ax"/><text x="70.0" y="268" text-anchor="middle" class="ml">0s</text><text x="140.0" y="268" text-anchor="middle" class="ml">1s</text><text x="210.0" y="268" text-anchor="middle" class="ml">2s</text><text x="280.0" y="268" text-anchor="middle" class="ml">3s</text><path d="M343.0 70V250" class="hp"/><text x="343.0" y="268" text-anchor="middle" class="ml">3.9s</text><text x="337.0" y="84" text-anchor="end" class="ml">again</text><rect x="70.0" y="104" width="126.0" height="22" rx="11" class="rg" style="opacity:0.90"/><text x="204.0" y="120" class="ml">1.80s</text><rect x="92.4" y="144" width="133.6" height="22" rx="11" class="rg" style="opacity:0.72"/><text x="234.0" y="160" class="ml">1.91s</text><text x="86.4" y="160" text-anchor="end" class="ml">+320ms</text><rect x="123.8" y="184" width="141.6" height="22" rx="11" class="rg" style="opacity:0.58"/><text x="273.3" y="200" class="ml">2.02s</text><text x="117.8" y="200" text-anchor="end" class="ml">+448ms</text><g class="pl k-good a-middle"><rect x="104.0" y="28.0" width="192" height="20" rx="10"/><text x="200.0" y="42.0" text-anchor="middle">each later, longer, fainter</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After, all together</figcaption><div class="pic gl gl-s" role="img" aria-label="After, exactly as shipped: three soft rings that turn, brighter on one side, each starting later, lasting longer and fading more than the last, while TAP dips as it sends the first ring; again every 3.9 seconds."><span class="glp">turning, uneven, soft, staggered</span><i class="r"><i></i></i><i class="r"><i></i></i><i class="r"><i></i></i><em>TAP</em></div></figure>
+    </div>
+  </section>
+
+  <section class="lesson" id="easing">
+    <button class="pp" type="button" aria-label="Pause the animation" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 6h3v12H8zM13 6h3v12h-3z"/><path class="i-play" d="M8.67 6 L8.67 18 L18.67 12 Z"/></svg></button>
+    <div class="lt"><h2>Easing</h2></div>
+    <div class="ba">
+      <figure><figcaption>Before</figcaption><div class="pic"><!--draw:easing-before--><svg viewBox="0 0 400 300" role="img" aria-label="Before: the ball crosses at one constant speed and stops dead; its position over time is a straight line."><g class="ball ball-lin"><circle cx="70" cy="80" r="18"/></g><path d="M70 250H330M70 250V120" class="ax"/><path d="M70 250L330 130" class="ln k-bad"/><text x="200.0" y="272" text-anchor="middle" class="ml">time</text><text x="60" y="185.0" text-anchor="middle" class="ml" transform="rotate(-90 60 185.0)">position</text><g class="pl k-bad a-middle"><rect x="107.0" y="24.0" width="186" height="20" rx="10"/><text x="200.0" y="38.0" text-anchor="middle">constant speed, stops dead</text></g></svg><!--/draw--></div></figure>
+      <figure><figcaption>After</figcaption><div class="pic"><!--draw:easing-after--><svg viewBox="0 0 400 300" role="img" aria-label="After: the ball starts slowly, speeds up in the middle and slows into place; its position over time is an S-curve."><g class="ball ball-ease"><circle cx="70" cy="80" r="18"/></g><path d="M70 250H330M70 250V120" class="ax"/><path d="M70 250C239 250 161 130 330 130" class="ln k-good"/><text x="200.0" y="272" text-anchor="middle" class="ml">time</text><text x="60" y="185.0" text-anchor="middle" class="ml" transform="rotate(-90 60 185.0)">position</text><g class="pl k-good a-middle"><rect x="140.0" y="24.0" width="120" height="20" rx="10"/><text x="200.0" y="38.0" text-anchor="middle">slow, fast, slow</text></g></svg><!--/draw--></div></figure>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+</div>
+<script>/* MEASURED, NEVER GUESSED (her 2026-12-01: the box round "demo" let the o hit its edge on her iPhone; widths had been typed in, and Safari
+   draws the font wider). After the font loads, every pill and every outline box is sized from the rendered text: equal padding on all sides. */
+(function(){function fit(){
+ document.querySelectorAll(".pl").forEach(function(g){var r=g.querySelector("rect"),t=g.querySelector("text");if(!r||!t)return;var b=t.getBBox(),px=8,py=4;
+  var cx=b.x+b.width/2;r.setAttribute("x",cx-b.width/2-px);r.setAttribute("width",b.width+2*px);r.setAttribute("y",b.y-py);r.setAttribute("height",b.height+2*py);r.setAttribute("rx",(b.height+2*py)/2)});
+ document.querySelectorAll(".hl").forEach(function(r){var t=r.__t||r.previousElementSibling;if(!t||t.tagName.toLowerCase()!=="text")return;r.__t=t;var e=t.getBBox(),cs=getComputedStyle(t),cv=(window.__inkc=window.__inkc||document.createElement("canvas")).getContext("2d");cv.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;cv.letterSpacing=cs.letterSpacing;var m=cv.measureText(t.textContent),base=+t.getAttribute("y"),b={x:e.x,width:e.width,y:base-m.actualBoundingBoxAscent,height:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent},px=7,py=7;
+  r.setAttribute("x",b.x-px);r.setAttribute("y",b.y-py);r.setAttribute("width",b.width+2*px);r.setAttribute("height",b.height+2*py);t.parentNode.insertBefore(r,t);
+  var pl=r.parentNode.querySelector(".pl");if(pl){var q=pl.querySelector("rect"),qt=pl.querySelector("text"),qb=q.getBBox(),dx=b.x-qb.x,dy=(b.y+b.height+py+8)-qb.y;
+   q.setAttribute("x",+q.getAttribute("x")+dx);q.setAttribute("y",+q.getAttribute("y")+dy);qt.setAttribute("x",+qt.getAttribute("x")+dx);qt.setAttribute("y",+qt.getAttribute("y")+dy)}});
+ document.querySelectorAll(".ba").forEach(function(ba){var gs=[].slice.call(ba.querySelectorAll(".ctr"));if(!gs.length)return;   /* a Before/After pair shares ONE left edge (so the eye compares like for like), the pair centred as a whole; each block centred top to bottom */
+  gs.forEach(function(g){g.removeAttribute("transform")});var bs=gs.map(function(g){return g.getBBox()}),x0=Math.min.apply(0,bs.map(function(b){return b.x})),w=Math.max.apply(0,bs.map(function(b){return b.x+b.width}))-x0;
+  gs.forEach(function(g,i){var vb=g.ownerSVGElement.viewBox.baseVal,b=bs[i];g.setAttribute("transform","translate("+((vb.width-w)/2-x0).toFixed(1)+" "+((vb.height-b.height)/2-b.y).toFixed(1)+")")})});
+ document.querySelectorAll(".ctr").forEach(function(g){if(g.closest(".ba"))return;g.removeAttribute("transform");var bb=g.getBBox(),vb=g.ownerSVGElement.viewBox.baseVal;   /* single pictures: centred top to bottom, text keeps its inset */
+  g.setAttribute("transform","translate(0 "+((vb.height-bb.height)/2-bb.y).toFixed(1)+")")});
+ document.querySelectorAll(".bx2").forEach(function(r){var t=r.previousElementSibling;if(!t||t.tagName.toLowerCase()!=="text")return;var b=t.getBBox(),p=6;
+  r.setAttribute("x",b.x-p);r.setAttribute("y",b.y-p);r.setAttribute("width",b.width+2*p);r.setAttribute("height",b.height+2*p);
+  var pl=r.nextElementSibling;if(pl&&pl.classList.contains("pl")){var q=pl.querySelector("rect"),qt=pl.querySelector("text"),qw=+q.getAttribute("width"),dx=(b.x-p)-(+q.getAttribute("x"));
+   q.setAttribute("x",+q.getAttribute("x")+dx);qt.setAttribute("x",+qt.getAttribute("x")+dx)}});
+}
+function check(){var bad=[];document.querySelectorAll('.pl,.bx2').forEach(function(el){if(el.closest&&el.closest(".fold"))return;var r=el.tagName.toLowerCase()==='rect'?el:el.querySelector('rect'),t=el.tagName.toLowerCase()==='rect'?el.previousElementSibling:el.querySelector('text');if(!r||!t)return;var a=r.getBBox(),b=t.getBBox(),L=b.x-a.x,R=a.x+a.width-(b.x+b.width),T=b.y-a.y,B=a.y+a.height-(b.y+b.height);if(Math.abs(L-R)>1||Math.abs(T-B)>1||L<2||R<2)bad.push((t.textContent||'').trim()+' L'+L.toFixed(1)+' R'+R.toFixed(1)+' T'+T.toFixed(1)+' B'+B.toFixed(1))});document.querySelectorAll('.pl text,.ml').forEach(function(x){if(x.closest&&x.closest(".fold"))return;var f=x.getBoundingClientRect().height;if(f&&f<12*1.1)bad.push('text too small: '+x.textContent.trim()+' '+f.toFixed(1)+'px')});document.querySelectorAll('.ctr').forEach(function(g){if(g.closest&&g.closest(".fold"))return;var a=g.getBoundingClientRect(),c=g.ownerSVGElement.getBoundingClientRect(),L=0,Rt=0,Tp=a.top-c.top,Bt=c.bottom-a.bottom;if(Math.abs(Tp-Bt)>2)bad.push('block not centred L'+L.toFixed(0)+' R'+Rt.toFixed(0)+' T'+Tp.toFixed(0)+' B'+Bt.toFixed(0))});document.querySelectorAll('.pic svg').forEach(function(sv){if(sv.closest&&sv.closest(".fold"))return;var c=sv.getBoundingClientRect();sv.querySelectorAll('.pl,text').forEach(function(x){if(x.closest&&x.closest(".fold"))return;var q=x.getBoundingClientRect();if(q.width&&(q.left<c.left-1||q.right>c.right+1||q.top<c.top-1||q.bottom>c.bottom+1))bad.push('spills past its panel: '+(x.textContent||'').trim())})});document.querySelectorAll('h1,h2,.math,.how span,.parts figcaption').forEach(function(el){if(el.closest&&el.closest(".fold"))return;var w=[],tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;while(n=tw.nextNode())if(n.nodeValue.trim())w.push(n);if(!w.length)return;var last=w[w.length-1],v=last.nodeValue,e=v.trimEnd().length,st=v.trimEnd().search(/\S+$/);if(st<1)return;var r1=document.createRange();r1.setStart(last,st);r1.setEnd(last,e);var r0=document.createRange();r0.setStart(last,Math.max(0,st-2));r0.setEnd(last,st-1);var a=r1.getClientRects(),b=r0.getClientRects();if(a.length&&b.length&&Math.abs(a[a.length-1].top-b[b.length-1].top)>4)bad.push('orphan: '+v.trim().split(/\s+/).pop())});window.__padCheck=bad;if(bad.length)console.error('Uneven padding (text not centred in its box):',bad)}
+function run(){fit();check()}window.__fitRun=run;   /* re-fit labels when a folded group opens: hidden pictures had no size to measure */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);else addEventListener("load",run);addEventListener("load",run)})();</script>
+<script>/* play / pause: one button per animated lesson pauses or plays both of its pictures */
+document.fonts.ready.then(function(){var q=document.querySelector(".how .oq");if(q)q.style.marginLeft=-q.getBoundingClientRect().width+"px"});   /* hang the opening quote by its own measured width */
+(function(){var g=null,groups=[];[].forEach.call(document.querySelectorAll(".grp:not(.grp-top), .lesson"),function(el){if(el.classList.contains("grp")){g={label:el,items:[]};groups.push(g)}else if(g)g.items.push(el)});
+ groups.forEach(function(G){if(G.items.length<2)return;var rest=G.items.slice(1),n=rest.length,b=document.createElement("button");b.type="button";b.className="more";
+  b.innerHTML='<span class="go"></span>';
+  function set(open,anim){b.querySelector(".go").textContent=open?"View less":"View more";b.setAttribute("aria-expanded",String(open));if(!anim){rest.forEach(function(l){l.classList.toggle("fold",!open)});if(open&&window.__fitRun)window.__fitRun();return}if(open){rest.forEach(function(l){l.classList.remove("fold")});if(window.__fitRun)window.__fitRun()}window.__unfold(rest,open,"fold")}
+  b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")!=="true";set(open,true);if(!open)G.label.scrollIntoView({block:"start",behavior:"smooth"})});
+  G.items[G.items.length-1].after(b);set(false);G.open=function(){set(true)};G.rest=rest});
+ function hash(){var t=location.hash&&document.getElementById(location.hash.slice(1));if(!t)return;groups.forEach(function(G){if(G.rest&&G.rest.indexOf(t.closest(".lesson")||t)>-1){G.open();t.scrollIntoView()}})}
+ hash();addEventListener("hashchange",hash)})();
+(function(){var ol=document.querySelector(".how");if(!ol)return;var b=document.createElement("button");b.type="button";b.className="more";
+ var items=[].slice.call(ol.querySelectorAll("li:not(.q)"));
+ b.innerHTML='<span class="go"></span>';
+ function set(open,anim){b.querySelector(".go").innerHTML=open?"View less":'<span class="glim">How I structure AI thinking</span>';b.setAttribute("aria-expanded",String(open));
+  if(!anim){ol.classList.toggle("shut",!open);items.forEach(function(l){l.classList.toggle("lifold",!open)});return}
+  if(open){ol.classList.remove("shut")}window.__unfold(items,open,"lifold",function(){if(!open)ol.classList.add("shut")})}
+ b.addEventListener("click",function(){set(b.getAttribute("aria-expanded")!=="true",true)});ol.after(b);set(false)})();
+window.__unfold=function(els,open,hideCls,done){var E="cubic-bezier(.22,.8,.24,1)",list=open?els:els.slice().reverse(),left=list.length;
+ if(!left){done&&done();return}
+ list.forEach(function(el,i){if(open)el.classList.remove(hideCls);var cs=getComputedStyle(el),h=el.offsetHeight,pt=cs.paddingTop,pb=cs.paddingBottom;
+  var shut={height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0,transform:"translateY(12px)"},full={height:h+"px",paddingTop:pt,paddingBottom:pb,opacity:1,transform:"none"};
+  el.style.overflow="hidden";var dur=open?(el.tagName==="LI"?420:520):300,dl=open?i*dur:i*40,a=el.animate(open?[shut,full]:[full,shut],{duration:dur,delay:dl,easing:open?E:"cubic-bezier(.4,0,.8,.4)",fill:"both"}),end=false;
+  function fin(){if(end)return;end=true;if(!open)el.classList.add(hideCls);a.cancel();el.style.overflow="";if(--left===0&&done)done()}
+  a.onfinish=fin;setTimeout(fin,dur+dl+80)})};   /* the timer backs up onfinish, which never fires while the tab draws no frames */
+/* PRESS HINT, PHONE ONLY (her 2026-12-02: "press would only be there for mobile. We wouldn't need this discovery thing on the web": a mouse
+   gets hover). A real fingerprint ("I kind of wish it looked like a real fingerprint", "bigger and longer", "even Apple has what real
+   fingerprints look like", "still doesn't look like a real fingerprint"): an ULNAR LOOP, the commonest print: ridges hairpin round the core,
+   run down and sweep out the left side, flatter ridges under them. Traced as level lines of the distance to a curved core line, a little
+   warped and broken like real ridges, clipped to a tall pad. PRESS arches
+   over its top ("the words press kind of like rainbowed above the top of the fingerprint"). Tilted like a laid-down finger, with pale crease lines cutting across the ridges ("typically it's like tilted and there are
+   like lines"). When the picture comes into view it presses
+   ONCE (her 2026-12-02: "I don't need this finger to like do this pulsing thing ... press down and it holds and then it releases back up ... when you press down, it should like warp and like concave"): PRESS and the print shrink together, hold, then spring back up.
+   Her own first press makes it go for good. Drawing: tools/train-ai-fingerprint.py. */
+(function(){var p=document.querySelector("#perceived .pic");if(!p||!p.animate||!matchMedia("(hover: none) and (pointer: coarse)").matches)return;
+ var l=document.createElement("i");l.className="press-l";l.setAttribute("aria-hidden","true");
+ l.innerHTML='<svg viewBox="0 0 60 80"><defs><path id="pg-arc" d="M3 52 A27 27 0 0 1 57 52"/></defs><text text-anchor="middle"><textPath href="#pg-arc" startOffset="50%">PRESS</textPath></text>'
+  +'<g transform="translate(14 35)"><path class="fp" d="M6.1 33.6 6.7 33.1 7.2 32.6 M9.3 30.5 9.9 30.0 10.4 29.5 11.0 29.0 11.5 28.5 12.1 28.0 12.6 27.5 13.1 27.0 M13.5 26.6 13.9 26.1 14.4 25.4 14.9 24.6 15.2 24.0 15.6 23.2 15.9 22.5 16.0 22.4 M16.5 21.2 16.7 20.5 17.0 19.6 17.1 18.9 17.2 18.2 17.2 17.5 17.1 16.5 16.9 15.5 16.7 14.8 M16.5 14.2 16.1 13.3 15.8 12.3 15.3 11.8 14.4 11.6 13.6 12.3 13.6 13.0 13.8 14.0 14.0 14.8 14.1 15.6 14.2 16.6 14.3 17.7 14.3 18.3 M14.0 20.5 13.8 21.3 13.5 22.1 13.2 22.7 12.8 23.6 12.3 24.3 11.8 25.0 11.3 25.5 11.3 25.6 M10.8 26.1 10.2 26.6 9.7 27.0 9.1 27.5 8.6 28.0 8.0 28.5 7.5 29.0 6.9 29.5 6.4 30.0 M6.1 30.3 5.6 30.8 5.1 31.3 4.8 31.5 M6.8 34.6 7.3 34.1 7.9 33.6 8.4 33.1 8.9 32.6 9.4 32.1 9.9 31.6 10.0 31.5 M12.7 29.0 13.3 28.5 13.8 27.9 14.3 27.4 14.8 26.7 15.3 26.1 15.8 25.3 16.2 24.4 16.6 23.6 17.0 22.8 M17.4 21.7 17.8 20.8 18.1 20.0 18.3 19.2 18.4 18.5 18.5 17.8 18.6 17.1 18.4 16.0 18.4 15.7 M18.2 15.1 17.8 14.1 17.4 13.2 17.1 12.3 16.6 11.4 16.1 10.8 15.4 10.5 14.7 10.4 13.7 10.6 13.4 10.7 M13.0 11.1 12.5 12.0 12.4 12.7 12.5 13.5 12.7 14.3 12.8 15.3 12.9 16.3 13.0 17.3 13.0 18.1 13.0 18.4 M12.8 19.9 12.6 20.6 12.4 21.3 12.1 22.2 11.7 23.0 11.1 23.8 10.6 24.5 10.1 25.0 9.6 25.5 9.2 25.8 M8.7 26.3 8.2 26.7 7.6 27.2 7.1 27.7 6.5 28.2 6.0 28.7 5.5 29.2 4.9 29.7 4.4 30.2 4.1 30.5 M7.7 35.4 8.3 34.9 8.8 34.4 9.3 33.9 9.9 33.3 10.4 32.8 10.9 32.2 11.5 31.7 12.0 31.2 12.5 30.7 13.1 30.2 13.6 29.7 13.9 29.5 M15.5 27.8 16.0 27.1 16.4 26.4 16.8 25.6 17.2 24.8 17.5 24.2 M18.3 22.4 18.6 21.6 18.9 20.8 19.2 20.0 19.4 19.2 19.6 18.5 19.7 17.7 19.8 17.0 19.7 16.0 19.6 15.0 19.2 14.1 18.8 13.1 18.4 12.3 18.1 11.6 17.6 10.7 17.1 10.2 16.6 9.7 M16.2 9.4 15.4 9.2 14.7 9.1 13.7 9.3 12.7 9.7 11.9 10.3 11.4 11.0 11.2 11.6 M11.1 12.4 11.3 13.4 11.5 14.3 11.7 15.3 11.7 16.4 11.7 17.4 M11.6 18.8 11.5 19.6 11.3 20.3 11.1 21.1 10.8 21.7 10.6 22.2 M10.4 22.6 9.9 23.3 9.4 23.9 8.9 24.5 8.3 25.0 7.8 25.4 7.2 25.9 6.7 26.4 6.1 26.8 5.6 27.3 M5.1 27.8 4.6 28.3 4.0 28.8 3.5 29.3 3.4 29.4 M8.4 36.5 8.9 36.0 9.5 35.6 10.0 35.1 10.6 34.5 11.1 34.0 11.6 33.4 12.2 32.9 12.7 32.4 13.2 31.9 13.5 31.6 M13.8 31.4 14.4 30.9 15.0 30.4 15.5 29.8 16.2 29.0 16.7 28.4 16.7 28.4 M17.7 26.7 18.1 25.9 18.3 25.5 M19.2 23.1 19.5 22.3 19.8 21.6 20.1 20.8 20.4 20.0 20.6 19.3 20.7 18.5 20.9 17.7 21.0 17.0 M21.0 16.3 20.9 15.3 20.7 14.3 20.4 13.4 20.0 12.4 19.5 11.5 19.0 10.7 18.4 9.8 18.0 9.2 17.4 8.7 16.8 8.3 M16.4 8.1 15.7 7.9 15.0 7.8 13.9 7.9 13.0 8.1 12.0 8.5 11.2 9.1 10.6 9.6 10.1 10.2 9.8 11.0 9.7 11.7 9.9 12.7 10.1 13.5 10.2 14.0 M10.4 14.5 10.5 15.3 10.6 16.3 10.6 16.7 M10.5 18.1 10.4 18.9 10.2 19.6 10.0 20.4 9.6 21.2 9.2 22.0 8.7 22.7 8.2 23.3 7.9 23.6 M7.6 23.9 7.0 24.4 6.4 25.0 5.7 25.5 5.2 26.0 4.6 26.5 4.1 27.0 3.6 27.5 3.0 28.1 3.0 28.1 M9.4 37.5 10.0 37.1 10.5 36.6 11.1 36.1 11.6 35.6 12.1 35.1 12.7 34.5 13.2 34.0 13.7 33.5 M14.2 33.0 14.8 32.5 15.4 32.0 15.9 31.5 16.5 31.0 17.0 30.5 17.5 29.9 18.0 29.2 18.5 28.4 18.8 27.8 19.1 27.1 M19.6 25.8 19.9 25.1 19.9 25.0 M20.3 24.0 20.6 23.1 20.9 22.3 M21.0 21.9 21.3 21.1 21.5 20.3 21.7 19.6 21.9 18.8 22.0 18.1 22.1 17.4 22.2 16.6 22.2 15.9 22.2 14.9 22.0 13.9 21.8 13.1 21.5 12.3 21.0 11.4 20.5 10.5 20.1 10.0 M19.7 9.4 19.3 8.8 18.9 8.3 18.3 7.7 17.7 7.2 16.8 6.8 16.0 6.6 15.2 6.5 14.4 6.5 13.5 6.6 12.6 6.8 11.6 7.2 10.8 7.6 10.1 8.0 9.6 8.4 9.0 9.0 8.5 9.6 8.2 10.5 8.1 11.2 M8.1 11.7 8.3 12.5 8.6 13.5 9.0 14.4 9.3 15.4 9.3 15.7 M9.4 17.1 9.3 17.8 9.2 18.5 9.0 19.3 8.7 20.1 8.3 20.9 7.8 21.8 7.7 21.8 M7.4 22.2 6.7 23.0 6.1 23.5 5.6 24.0 5.0 24.4 4.5 24.9 3.9 25.4 3.4 25.9 2.9 26.4 2.6 26.7 M10.7 38.4 11.3 38.0 11.8 37.5 M13.7 35.7 14.3 35.2 14.8 34.7 15.3 34.2 15.9 33.7 16.4 33.2 17.0 32.7 17.5 32.2 18.1 31.7 18.6 31.1 18.7 31.0 M19.1 30.5 19.6 29.8 20.0 28.9 20.4 28.1 20.8 27.2 21.1 26.4 M21.6 25.0 21.9 24.1 22.1 23.3 22.4 22.5 22.6 21.8 22.8 21.0 22.9 20.3 23.1 19.5 23.2 18.8 23.3 18.1 23.3 17.7 M23.4 17.2 23.5 16.3 23.5 15.5 23.5 14.5 23.4 13.5 23.2 12.5 22.8 11.6 22.3 10.7 21.9 9.9 21.4 9.2 21.0 8.7 20.5 8.1 20.1 7.5 19.8 7.3 M19.6 7.0 19.0 6.5 18.4 6.0 17.5 5.5 16.6 5.2 15.9 5.1 15.1 5.0 14.4 5.0 13.4 5.1 12.4 5.3 11.8 5.5 M11.2 5.7 10.3 6.1 9.5 6.6 8.8 7.1 8.2 7.5 7.7 8.1 7.2 8.7 6.8 9.5 6.5 10.3 6.4 11.0 6.4 11.9 6.6 12.7 6.9 13.4 7.3 14.2 M8.1 16.8 8.0 17.5 7.9 18.2 7.7 19.0 7.4 19.7 7.0 20.5 6.5 21.2 6.0 21.8 5.4 22.3 4.9 22.8 4.4 23.3 3.8 23.8 3.2 24.3 2.7 24.7 M12.1 39.4 12.6 39.0 13.2 38.5 13.7 38.0 14.3 37.5 14.8 36.9 15.3 36.4 15.9 35.9 M18.0 33.9 18.6 33.4 19.1 32.9 19.7 32.3 20.2 31.7 M20.4 31.3 20.9 30.6 21.3 29.8 21.8 29.0 22.1 28.2 22.5 27.4 22.8 26.6 23.0 26.1 M23.7 24.0 24.0 23.1 24.2 22.3 24.4 21.6 24.5 20.8 24.6 20.1 24.6 19.4 24.7 18.7 24.7 18.0 24.8 17.2 24.8 16.5 24.8 15.8 24.9 15.1 24.9 14.1 24.8 13.1 24.7 12.4 M24.6 11.7 24.2 10.8 23.8 9.9 23.2 9.0 22.8 8.5 22.3 7.9 21.8 7.3 21.4 6.8 20.9 6.2 20.4 5.7 19.8 5.2 19.1 4.7 18.4 4.3 17.7 4.1 16.9 3.8 16.1 3.7 15.4 3.6 14.9 3.5 M14.3 3.5 13.3 3.5 12.3 3.6 11.6 3.8 10.7 4.1 9.8 4.6 9.1 5.0 8.3 5.5 7.8 6.0 7.2 6.4 6.7 7.0 6.4 7.2 M6.1 7.6 5.7 8.3 5.3 8.9 5.0 9.6 4.8 10.5 4.7 11.2 4.8 12.1 4.8 12.2 M5.9 15.0 6.3 15.9 6.6 16.9 6.6 17.9 6.3 18.7 6.0 19.5 5.5 20.2 5.0 20.8 4.7 21.1 M4.4 21.4 3.8 21.9 3.2 22.4 2.6 23.0 2.0 23.5 1.7 23.7 M13.6 40.2 14.2 39.6 14.8 39.1 15.3 38.6 15.8 38.1 16.3 37.6 16.8 37.1 17.4 36.6 17.9 36.1 18.5 35.5 19.1 35.0 19.6 34.5 20.2 34.0 20.2 34.0 M21.7 32.1 22.2 31.4 22.6 30.6 M22.8 30.1 23.2 29.2 23.6 28.4 24.0 27.6 24.3 26.9 24.7 26.0 25.0 25.2 25.3 24.5 25.3 24.4 M25.8 22.9 26.0 22.1 26.1 21.4 M26.2 20.7 26.2 19.7 26.3 18.9 26.3 17.8 26.3 16.8 26.3 15.7 26.3 14.7 26.3 13.7 26.2 12.8 26.1 11.9 26.0 11.0 25.7 10.0 25.2 9.1 24.6 8.2 24.2 7.7 M23.9 7.4 23.4 6.8 22.8 6.2 22.3 5.6 21.8 5.0 21.2 4.5 20.9 4.1 M19.0 3.0 18.3 2.7 17.5 2.5 16.8 2.4 16.0 2.2 15.3 2.1 14.6 2.0 13.9 1.9 13.5 1.9 M13.2 1.9 12.1 2.0 11.1 2.2 10.3 2.5 9.6 2.8 8.8 3.3 8.1 3.8 7.6 4.2 7.0 4.6 6.5 5.1 5.9 5.6 5.4 6.2 4.9 6.8 4.5 7.4 4.0 8.3 3.7 9.1 3.5 9.8 3.4 10.2 M3.3 10.7 3.2 11.6 3.2 12.3 3.4 13.3 3.6 14.3 4.1 15.2 4.6 16.0 4.9 16.7 5.0 17.5 4.9 18.3 4.5 19.1 4.0 19.8 3.5 20.3 2.9 20.8 2.3 21.3 1.8 21.7 1.2 22.2 M15.1 40.8 15.8 40.2 16.3 39.7 16.8 39.2 17.3 38.7 17.8 38.2 18.4 37.7 18.9 37.2 19.5 36.6 19.8 36.3 M20.1 36.1 20.7 35.6 21.2 35.1 21.7 34.5 22.2 33.9 22.7 33.2 23.0 32.8 M23.8 31.2 24.2 30.3 24.6 29.5 24.9 28.8 25.3 27.9 25.5 27.4 M25.7 27.0 26.0 26.3 26.3 25.6 26.6 24.7 26.9 23.9 27.1 23.5 M27.4 22.3 27.6 21.3 27.7 20.5 27.8 19.8 27.8 19.1 27.8 18.1 27.7 17.0 27.7 16.0 27.6 15.0 27.6 14.3 27.6 13.3 27.5 12.4 27.4 11.6 M1.9 11.7 1.9 12.4 1.9 13.4 2.1 14.4 2.5 15.4 2.9 16.1 3.3 16.9 3.4 17.9 3.2 18.3 M2.9 18.7 2.4 19.3 1.9 19.8 1.3 20.3 1.1 20.5 M1.0 15.1 1.3 16.1 1.8 17.0 1.7 18.0 1.2 18.6 0.9 18.9 M28.8 14.3 28.9 15.3 29.0 16.1 29.1 17.0 29.1 18.0 29.1 19.1 29.0 19.8 28.9 20.5 28.9 20.5 M28.4 23.1 28.1 23.9 27.9 24.7 27.6 25.5 27.2 26.3 26.9 27.1 26.6 27.7 26.2 28.7 25.9 29.5 25.6 30.2 25.4 30.7 M24.8 32.1 24.4 33.0 24.4 33.1 M24.2 33.5 23.7 34.3 23.2 34.9 22.7 35.5 22.2 36.1 21.7 36.6 21.1 37.1 20.6 37.6 20.0 38.0 19.5 38.5 18.9 39.1 18.4 39.6 17.9 40.1 17.3 40.6 16.8 41.1 M30.2 18.4 30.2 19.1 30.1 19.8 30.0 20.5 29.8 21.2 M29.6 22.4 29.4 23.1 29.1 23.9 28.9 24.7 28.6 25.5 28.3 26.3 28.0 27.1 27.7 27.8 27.7 27.9 M27.5 28.4 27.3 29.0 27.0 29.8 26.9 29.9 M26.4 31.4 26.2 32.1 25.9 32.9 25.5 33.8 25.2 34.4 24.7 35.2 24.2 35.9 23.8 36.4 23.2 37.0 22.6 37.5 22.1 38.0 21.5 38.4 21.0 38.9 20.4 39.4 20.3 39.5 M19.9 39.9 19.3 40.4 18.8 41.0 18.5 41.2 M30.5 22.1 30.4 22.9 30.2 23.6 30.0 24.4 29.7 25.1 29.5 25.8 29.3 26.7 29.0 27.5 28.7 28.2 28.4 29.0 28.3 29.4 M27.9 30.7 27.5 31.7 27.3 32.5 27.0 33.3 26.8 33.9 M26.6 34.4 26.1 35.2 25.6 35.9 25.1 36.6 24.7 37.2 24.2 37.7 23.6 38.2 23.0 38.7 22.5 39.2 21.9 39.7 21.4 40.1 20.8 40.7 20.3 41.2 M31.0 23.7 30.9 24.4 30.7 25.2 30.5 26.0 30.3 26.7 30.1 27.5 29.9 28.2 29.7 28.7 M29.1 30.6 28.9 31.3 28.6 32.0 28.3 32.9 28.1 33.6 27.7 34.5 27.3 35.3 27.0 35.8 M26.8 36.2 26.3 36.9 25.8 37.5 25.3 38.0 24.8 38.5 24.2 39.0 23.6 39.6 23.1 40.0 22.5 40.5 22.2 40.8 M30.8 29.0 30.6 29.8 30.3 30.5 30.0 31.3 29.7 32.1 29.4 32.9 M29.3 33.3 29.0 34.1 28.6 34.9 28.2 35.7 27.7 36.6 27.1 37.4 26.7 37.9 26.1 38.6 25.6 39.1"/></g></svg>';p.appendChild(l);
+ var sv=l.querySelector("svg"),fp=l.querySelector(".fp"),done=false,gone=false;
+ /* one press when it comes into view: PRESS and the print shrink together (her 2026-12-02: "the even press should get smaller, just like the
+    fingerprint gets smaller when I press"), the ink darkens, it holds, then springs back. No grey dent ("I don't like that gray thing"). */
+ function show(){if(done||gone)return;done=true;l.classList.add("on");var o={duration:1600,delay:500,easing:"linear"};
+  sv.animate([{scale:1},{scale:.86,offset:.18,easing:"cubic-bezier(.3,0,.2,1)"},{scale:.86,offset:.6},{scale:1,offset:1,easing:"cubic-bezier(.2,1.3,.4,1)"}],o);
+  fp.animate([{opacity:.7},{opacity:1,offset:.18},{opacity:1,offset:.6},{opacity:.7}],o)}
+ /* her own press: the hint has done its job, so it goes for good ("after you press once, it can disappear") */
+ function bye(){if(gone)return;gone=true;l.style.transition="opacity .2s ease";l.style.opacity="0";setTimeout(function(){l.remove()},260)}
+ ["touchstart","pointerdown","mousedown"].forEach(function(ev){window.addEventListener(ev,function(e){var r=p.getBoundingClientRect(),t=e.touches&&e.touches[0]||e;if(p.contains(e.target)||t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom)bye()},{passive:true,capture:true})});   /* the touch itself, first: nothing runs before it can fail */
+ window.__pressOpt=function(){done=false;show()};   /* QA hook */
+ if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.6)show()})},{threshold:[.6]}).observe(p);else show()})();
+/* press and hold a Perceived spacing picture: the annotations clear while the finger is down (hover does it for a mouse) */
+document.querySelectorAll("#perceived .pic").forEach(function(p){var t=0;function on(e){if(e.pointerType==="mouse")return;t=setTimeout(function(){p.classList.add("peek")},120);p.classList.add("down")}
+ function off(){clearTimeout(t);p.classList.remove("peek","down")}p.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave"].forEach(function(ev){p.addEventListener(ev,off)});p.addEventListener("contextmenu",function(e){e.preventDefault()})});
+document.querySelectorAll(".pp").forEach(function(b){b.addEventListener("click",function(){var sec=b.closest(".lesson"),on=b.getAttribute("aria-pressed")!=="true";
+ b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Play the animation":"Pause the animation");sec.classList.toggle("paused",on)})});</script>
+<script>/* the play/pause plops up while its lesson is on screen (her 2026-12-02; the home view switch's springy entrance, 800ms) */
+(function(){var L=[].slice.call(document.querySelectorAll('.lesson')).filter(function(l){return l.querySelector(':scope>.pp')});if(!L.length)return;var cur=null;
+ function show(b,on){if(b.classList.contains('up')===on)return;b.classList.toggle('up',on);if(!b.animate)return;
+  if(on)b.animate([{transform:'translateY(70px) scale(.25)',opacity:0,easing:'cubic-bezier(.05,.9,.2,1)'},{transform:'translateY(-8px) scale(1.15)',opacity:1,offset:.35},{transform:'translateY(2px) scale(.94)',offset:.6},{transform:'none'}],{duration:800});
+  else b.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in-out'})}
+ function pick(){var mid=innerHeight/2,best=null;L.forEach(function(l){var r=l.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)best=l});
+  if(best===cur)return;if(cur)show(cur.querySelector(':scope>.pp'),false);cur=best;if(cur)show(cur.querySelector(':scope>.pp'),true)}
+ addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);pick()})();</script>
+<script>/* --pf per picture. PROPORTIONAL SCALING, her own lesson (her 2026-12-02: "we literally created a rule about how sizing should work when you resize things ... I think you messed up"): a pill is part of its drawing, so it scales WITH the drawing at one fixed ratio (.8 of the old size, 11.6 units: lighter, the look she called delicate), and only a phone's 12px floor ever overrides that ratio. My first fix pinned every pill to 12.5px at every size, the exact Before of her lesson (the dot that stays the same while the line thins). */
+(function(){function fit(){document.querySelectorAll('.pic svg').forEach(function(v){var vb=v.viewBox&&v.viewBox.baseVal;if(!vb||!vb.width)return;var k=v.getBoundingClientRect().width/vb.width;if(!k)return;
+ var t=v.querySelector('.pl text');var fs=t?parseFloat(getComputedStyle(t).fontSize)||14.5:14.5;v.style.setProperty('--pf',Math.min(1,Math.max(.8,12/(fs*k))).toFixed(3))})}
+ fit();addEventListener('resize',fit);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit);
+ if(window.ResizeObserver){var ro=new ResizeObserver(fit);document.querySelectorAll('.pic svg').forEach(function(v){ro.observe(v)})}   /* pictures inside VIEW MORE have no width until opened: re-fit when they get one */
+})();</script>
+<!--review:start-->
+<style>/* her review switch, copied from case-study-drafts/parts.py by tools/sync-review-switch.py */
+.rv-sw2{display:flex;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:999px;background:rgba(22,26,36,.9);color:#fff;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em}
+.rv-sw2:not(.open){padding:5px 14px}.rv-sw2:not(.open)>button,.rv-sw2:not(.open)>.rv-knob{display:none!important}
+.rv-sw2:not(.open){min-height:44px;box-sizing:border-box}.rv-sw2:not(.open)>span{margin-right:-.08em!important;opacity:1!important;display:block;line-height:1;text-box:trim-both cap alphabetic}   /* her 2026-11-25: a closed pill's word sits dead centre: the tracking after the last letter is given back, and the box is the capitals' own height (the underline never pulls it off centre) */
+.rv-sw2.open>button{animation:rv-open .42s cubic-bezier(.3,1.35,.5,1) both}.rv-sw2.open>button:nth-of-type(2){animation-delay:.04s}.rv-sw2.open>button:nth-of-type(3){animation-delay:.08s}.rv-sw2.open>button:nth-of-type(4){animation-delay:.12s}.rv-sw2.open>button:nth-of-type(5){animation-delay:.16s}
+@keyframes rv-open{from{opacity:0;transform:translateX(-8px) scale(.9)}}
+.rv-sw2 span{margin-right:6px;opacity:.8}.rv-sw2 button{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:999px}.rv-sw2 button[aria-pressed=true]{background:#fff;color:#161a24}
+.rv-sw2 button{width:auto;min-width:32px;padding:0 9px;box-sizing:border-box}   /* the option box: padding INSIDE its 32, both sides, so the letter sits on the knob's centre; was only in make-driftwood-top.py (her 2026-12-02: toggles 'weirdly centered over A, B, C, D') */
+.rv-stack{position:fixed;left:16px;bottom:62px;z-index:2147483100;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.rv-stack>*{animation:rv-in .6s cubic-bezier(.2,.9,.3,1.25) both}.rv-stack>:nth-child(1){animation-delay:0.60s}.rv-stack>:nth-child(2){animation-delay:0.77s}.rv-stack>:nth-child(3){animation-delay:0.94s}.rv-stack>:nth-child(4){animation-delay:1.11s}.rv-stack>:nth-child(5){animation-delay:1.28s}.rv-stack>:nth-child(6){animation-delay:1.45s}.rv-stack>:nth-child(7){animation-delay:1.62s}.rv-stack>:nth-child(8){animation-delay:1.79s}
+@keyframes rv-in{from{opacity:0;transform:translateX(-72px)}}
+.rv-sw2.has-knob{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* GOO knob (REVIEW_SW): the white pill is one blob on a spring */
+.rv-sw2.has-knob button{position:relative;z-index:1;transition:color .18s ease}.rv-sw2.has-knob button[aria-pressed=true]{background:transparent}
+html body .rv-sw2 button{line-height:1;text-box:trim-both cap alphabetic;padding-left:calc(9px + .08em);padding-bottom:1px}
+.rv-knob{position:absolute;left:0;top:5px;width:32px;height:32px;border-radius:999px;background:#fff;z-index:0;pointer-events:none;transform-origin:0 50%;will-change:transform,width}
+.rv-sw2[data-target] > span{cursor:pointer;outline:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
+.rv-sw2[data-target] > span:focus-visible{text-decoration-color:#fff}
+.rv-glow{position:absolute;z-index:5;pointer-events:none;box-sizing:border-box;border:1px solid rgba(var(--acc-rgb,21,85,126),.55);box-shadow:0 0 22px rgba(var(--acc-rgb,21,85,126),.22);
+  animation:rv-glow 1.8s cubic-bezier(.2,.7,.3,1) both}
+html[data-look=dark] .rv-glow{border-color:rgba(219,231,255,.5);box-shadow:0 0 22px rgba(219,231,255,.16)}
+@keyframes rv-glow{0%{opacity:0;transform:scale(1.015)}25%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0}}
+.rv-glow.rv-go{border:1.5px solid #15557e;box-shadow:0 0 16px rgba(21,85,126,.28);animation:rv-go .9s cubic-bezier(.4,0,.2,1) both}
+html[data-look=dark] .rv-glow.rv-go{border-color:#9cc3e6;box-shadow:0 0 16px rgba(156,195,230,.24)}
+@keyframes rv-go{0%,100%{opacity:0}40%,60%{opacity:1}}
+@media (max-width:640px){.rv-stack{bottom:21px}}   /* her 2026-11-24 "not in the bottom left corner. It's randomly floating": the bottom pill sits on the day/night toggle's row (toggle 54 tall at 16 from the bottom, pill 44 tall) */
+</style>
+<div class="rv-stack"></div>
+<script>(function(){var h=document.documentElement;document.querySelectorAll('.rv-sw2').forEach(function(g){var K='mk-rv-'+g.dataset.key,a=g.dataset.attr;
+ function paint(v){if(v)h.dataset[a]=v;else delete h.dataset[a];g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});if(g.onpaint)g.onpaint(v)}
+ var v='';try{v=localStorage.getItem(K)||''}catch(e){}g.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.v)}catch(e){}paint(b.dataset.v)})});g._paint=paint;setTimeout(function(){paint(v)},0)})})();
+/* REVIEW SWITCH FEEL (her 2026-11-24). Lives inside the painter's script, so tools/ship-drafts.mjs cuts it with the switches.
+   GOO ("a GUI toggle ... like all my other GUI toggles. Not GUI, GUI. GOO. EY."): the white pill is one blob on her site's gooey spring
+   (build.js .vt-knob: 520/17, stretched along its travel, squashed flat at the walls, never outside the ring); drag it and the option under
+   it is picked as you cross, taps still pick. NAME ("when I tap the word hint, it should take me to where ... options A, B, C, and D"): the
+   name scrolls the page to the part the switch changes (data-target), centred. ANCHOR ("kept moving where I was in the screen"): whatever
+   sat under the middle of the screen stays there through the switch. GLOW ("know that this is what I'm supposed to critique"): the part
+   that changed gets a hairline ring that fades in and out. POINT (her 2026-12-02: "when I click ... it doesn't direct me to the thing", the part was
+   already on screen so nothing moved): a tapped name always rings its part once, after the scroll lands, in her annotation blue */
+;(function(){var de=document.documentElement,RM={matches:false};
+function docTop(e){var y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}
+function pinned(e){for(;e&&e!==document.body;e=e.parentElement)if(getComputedStyle(e).position==='fixed')return true;return false}
+var stopKeep=false,hold=0,pend=null;
+['touchstart','wheel'].forEach(function(n){addEventListener(n,function(e){if(!(e.target.closest&&e.target.closest('.rv-stack')))stopKeep=true},{passive:true})});
+function anchor(){if(!document.elementsFromPoint)return null;var D=[0,-60,60,-120,120,-200,200,-300,300];   /* the middle of the screen, or the nearest thing to it */
+ for(var j=0;j<D.length*2;j++){var es=document.elementsFromPoint(j%2?innerWidth/2:28,innerHeight/2+D[j>>1]);
+  for(var i=0;i<es.length;i++){var e=es[i];if(e===de||e===document.body||pinned(e))continue;if(e.offsetParent&&e.offsetHeight&&e.offsetHeight<innerHeight*.8)return {e:e,y:docTop(e)-scrollY};break}}return null}
+function keep(a){cancelAnimationFrame(hold);if(!a)return;stopKeep=false;var t0=performance.now();   /* first fix before the switched frame paints, then every frame for 0.9s (late relayouts) */
+ function fix(){if(stopKeep||!a.e.offsetParent)return false;var d=docTop(a.e)-scrollY-a.y;if(Math.abs(d)>.5)scrollTo({top:scrollY+d,behavior:'instant'});return true}
+ if(fix())hold=requestAnimationFrame(function f(){if(fix()&&performance.now()-t0<900)hold=requestAnimationFrame(f)})}
+function glow(t,go){if(!t)return;var r=t.getBoundingClientRect();if(!r.height||!go&&(r.bottom<0||r.top>innerHeight||r.height>innerHeight*1.2))return;   /* go = a tapped name: always ring, even a tall part */
+ var g=document.createElement('div'),R=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;g.className=go?'rv-glow rv-go':'rv-glow';g.setAttribute('aria-hidden','true');
+ g.style.cssText='left:'+(r.left+scrollX-6)+'px;top:'+(r.top+scrollY-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px;border-radius:'+(R+6)+'px';
+ document.body.appendChild(g);setTimeout(function(){g.remove()},go?1000:1900)}
+/* the ring waits for the scroll to land (a long smooth scroll outlasts any fixed delay; a part already on screen does not scroll at all) */
+function settled(f){var y=-1,n=0,t0=performance.now();requestAnimationFrame(function s(){if(scrollY===y)n++;else{n=0;y=scrollY}if(n<6&&performance.now()-t0<2500)requestAnimationFrame(s);else f()})}
+function target(g){var s=g.dataset.target;return s?document.querySelector(s):null}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.rv-sw2 button');if(!b||e.defaultPrevented||!e.isTrusted)return;   /* drag-picks are untrusted clicks: no scroll fix per step (the 'glitchy' jumps) */
+ var g=b.closest('.rv-sw2');pend=anchor();if(!g.__glowed){g.__glowed=1;setTimeout(function(){glow(target(g))},220)}},true);   /* ring the changed part on a switch's FIRST use only (her 2026-11-24: re-highlighting on every A→B→C move reads as part of the design) */
+document.addEventListener('click',function(){if(pend){keep(pend);pend=null}});   /* bubbling: after the switch has changed the page */
+/* centred in the screen ABOVE the switches, so they never sit on the part she is judging; taller than that space = its top near the top */
+function go(sp){var t=target(sp.parentElement);if(!t)return;var y=docTop(t),hh=t.offsetHeight,st=document.querySelector('.rv-stack'),
+  room=st&&st.offsetHeight?Math.min(innerHeight,st.getBoundingClientRect().top-12):innerHeight;
+ scrollTo({top:Math.max(0,hh<room-24?y-(room-hh)/2:y-16),behavior:RM.matches?'auto':'smooth'});setTimeout(function(){settled(function(){glow(t,1)})},60)}
+function toggle(sp){var g=sp.parentElement;if(g.classList.contains('open')){g.classList.remove('open');return false}
+ [].forEach.call(document.querySelectorAll('.rv-sw2.open'),function(o){o.classList.remove('open')});g.classList.add('open');if(g.__re)setTimeout(g.__re,0);return true}
+document.addEventListener('click',function(e){var sp=e.target.closest&&e.target.closest('.rv-sw2 > span');if(sp&&toggle(sp)&&sp.parentElement.dataset.target)go(sp)});   /* after Vantage's own centring (capture): this one lands last */
+document.addEventListener('keydown',function(e){var sp=e.target.closest&&e.target.closest('.rv-sw2 > span');if(sp&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(toggle(sp)&&sp.parentElement.dataset.target)go(sp)}});
+function goo(g){if(g.__goo)return;var bs=[].slice.call(g.querySelectorAll('button'));if(bs.length<2)return;g.__goo=1;
+ var nm=g.querySelector(':scope > span');if(nm){nm.setAttribute('role','button');nm.tabIndex=0;nm.setAttribute('aria-expanded','false')}
+ var k=document.createElement('i');k.className='rv-knob';k.setAttribute('aria-hidden','true');g.insertBefore(k,g.firstChild);g.classList.add('has-knob');
+ var x=null,w=0,vx=0,vw=0,tx=0,tw=0,raf=0,last=0,drag=null,dragEnd=0;
+ function cur(){return bs.filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0]||bs[0]}
+ function ctr(b){return b.offsetLeft+b.offsetWidth/2}
+ function paint(){var lo=bs[0].offsetLeft,hi=bs[bs.length-1].offsetLeft+bs[bs.length-1].offsetWidth,s=Math.min(.5,Math.abs(vx)/900)*w,L=x,R=x+w;
+  if(vx>0)L-=s;else R+=s;L=Math.max(lo,L);R=Math.min(hi,R);var min=w*.6;if(R-L<min){if(L<=lo)R=lo+min;else L=hi-min}
+  var sq=1-(R-L)/w,sy=sq>0?1+Math.min(.12,sq*.35):1-Math.min(.15,s/w*.3);
+  k.style.width=(R-L).toFixed(2)+'px';k.style.transform='translateX('+L.toFixed(2)+'px) scaleY('+sy.toFixed(3)+')'}
+ function step(now){var dt=Math.min(.032,(now-last)/1000||.016);last=now;
+  if(!drag){vx+=((tx-x)*520-vx*17)*dt;x+=vx*dt;vw+=((tw-w)*520-vw*17)*dt;w+=vw*dt}
+  paint();if(drag||Math.abs(tx-x)>.3||Math.abs(vx)>4||Math.abs(tw-w)>.3)raf=requestAnimationFrame(step);else{x=tx;w=tw;vx=vw=0;paint();raf=0}}
+ function run(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+ function settle(){if(!g.offsetWidth){x=null;return}var b=cur();tx=b.offsetLeft;tw=b.offsetWidth;k.style.top=b.offsetTop+'px';k.style.height=b.offsetHeight+'px';
+  if(x===null||RM.matches){x=tx;w=tw;vx=vw=0;paint()}else run()}
+ new MutationObserver(function(){if(!drag)settle()}).observe(g,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ g.addEventListener('pointerdown',function(e){if(e.button||!e.target.closest('button'))return;if(x===null)settle();if(x===null)return;
+  drag={px:e.clientX,off:e.clientX-g.getBoundingClientRect().left-(x+w/2),t:e.timeStamp,moved:false}});
+ addEventListener('pointermove',function(e){if(!drag)return;if(!drag.moved){if(Math.abs(e.clientX-drag.px)<4)return;drag.moved=true;run()}
+  var c=e.clientX-g.getBoundingClientRect().left-drag.off,c0=ctr(bs[0]),cn=ctr(bs[bs.length-1]);
+  if(c<c0)c=c0-(c0-c)*.3;if(c>cn)c=cn+(c-cn)*.3;   /* a soft rubber band past either end */
+  var i=0;while(i<bs.length-2&&c>ctr(bs[i+1]))i++;var a=bs[i],b=bs[i+1],f=Math.max(0,Math.min(1,(c-ctr(a))/(ctr(b)-ctr(a))));
+  var nw=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*f,nx=c-nw/2,dtm=Math.max(8,e.timeStamp-drag.t);vx=vx*.6+((nx-x)/dtm*1000)*.4;x=nx;w=nw;drag.t=e.timeStamp;
+  var near=f<.5?a:b;if(near.getAttribute('aria-pressed')!=='true')near.click()});
+ function up(){if(!drag)return;var m=drag.moved;drag=null;if(m)dragEnd=performance.now();settle()}   /* always: a long press (Vantage's vote hold) can switch the option under a still finger */
+ addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ g.addEventListener('click',function(e){if(e.isTrusted&&performance.now()-dragEnd<400){e.preventDefault();e.stopPropagation()}},true);   /* the lift after a drag is not a tap */
+ var re=function(){if(!drag){x=null;settle()}};g.__re=re;new MutationObserver(function(){if(nm)nm.setAttribute('aria-expanded',String(g.classList.contains('open')))}).observe(g,{attributes:true,attributeFilter:['class']});addEventListener('resize',re);addEventListener('load',re);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',re);settle()}
+function scan(){[].forEach.call(document.querySelectorAll('.rv-sw2'),goo)}
+scan();var st=document.querySelector('.rv-stack');if(st)new MutationObserver(scan).observe(st,{childList:true});addEventListener('DOMContentLoaded',scan)})();</script>
+<!--review:end-->
+</body>
+</html>

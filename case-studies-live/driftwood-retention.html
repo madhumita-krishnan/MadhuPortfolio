@@ -638,6 +638,12 @@ body[data-phone] .v-side img{max-height:min(100%,600px);width:auto;max-width:100
 .btn-o .ic{width:14px;height:14px}
 .ds-row{margin-top:26px;display:flex;justify-content:center}
 
+@media (prefers-reduced-motion:x-never){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .q-in{transition:none}
+  html{scroll-behavior:auto}
+  .js .fu{opacity:1;transform:none}
+}
 .chrome-tabs{display:flex;align-items:flex-end;height:calc(40*var(--u));background:#DEE1E6;padding-left:calc(14*var(--u));flex:0 0 auto;overflow:hidden}
 .chrome-tabs .lights{display:flex;gap:calc(8*var(--u));align-self:center;margin-right:calc(14*var(--u));flex:0 0 auto}
 .chrome-tabs .lights i{width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;display:block}
@@ -842,6 +848,7 @@ nav.pill{background:#0f1013}
 /* big type gets more room between words (her 2026-11-23: "6 of 8 ... really crammed ... when you use a slightly larger font, you might have to space the words out a little bit more"): the tight tracking also shrinks the word gaps */
 .fw-stats b{word-spacing:.16em}.fw-short{word-spacing:.06em}
 .fw-stats span{color:var(--body);font-size:16px;line-height:1.5;text-wrap:pretty}   /* no widows (readability 2026-11-23: "where they got / stuck" at 375) */
+.fw-stats.fw-stats-sm{margin:0}.fw-stats.fw-stats-sm b{font-size:32px;letter-spacing:-.02em;word-spacing:.12em}   /* the research fold's audit numbers (2026-11-30): quieter than the stat row above */
 /* research collage on her gradient: the Stripe card, client voices, the old menu */
 .fw-collage{display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:24px;align-items:center;padding:40px}
 .fw-shot{margin:0;border-radius:14px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(20,40,60,.35),0 6px 16px -8px rgba(20,40,60,.2);background:#fff}
@@ -1056,6 +1063,14 @@ html[data-look=dark] .fw-needs b{color:#f3f4f6!important}html[data-look=dark] .f
 .fw-callout{margin:36px 0;padding:24px var(--call-pr,28px) 24px 28px;border-left:2px solid var(--acc);background:linear-gradient(90deg,rgba(var(--acc-rgb),.10),rgba(var(--acc-rgb),0))}
 .fw-callout p{margin:0;font-size:20px;line-height:1.5;color:#2b323d}.fw-callout p b{color:#161a24}
 .fw-callout .fw-callout-l{font-size:15px;font-weight:600;color:var(--acc);margin-bottom:6px}
+/* the trade-off as two labelled lines, Chose / Gave up (her pick 2026-12-02: TRADE-OFF option B) */
+.fw-callout .to-rows{margin:0;display:grid;gap:14px}
+.fw-callout .to-rows div{display:grid;grid-template-columns:7.4em 1fr;gap:12px;align-items:baseline}
+.fw-callout .to-rows dt{font:600 12px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.fw-callout .to-rows dd{margin:0;font-size:inherit;line-height:1.45;color:#2b323d}
+.fw-callout .to-rows dd b{color:#161a24}
+html[data-look=dark] .fw-callout .to-rows dt{color:#9fc6e6}html[data-look=dark] .fw-callout .to-rows dd{color:#c9ced6}html[data-look=dark] .fw-callout .to-rows dd b{color:#fff}
+@media (max-width:640px){.fw-callout .to-rows div{grid-template-columns:1fr;gap:2px}.fw-callout .to-rows dd{font-size:var(--ph-call,18px);line-height:var(--ph-call-lh,1.45)}}
 html[data-look=dark] .fw-callout{border-left-color:#7fb0d8;background:linear-gradient(90deg,rgba(127,176,216,.14),rgba(127,176,216,0))}
 html[data-look=dark] .fw-callout p{color:#c9ced6!important}html[data-look=dark] .fw-callout p b{color:#fff!important}html[data-look=dark] .fw-callout .fw-callout-l{color:#9fc6e6!important}
 /* ONE spacing rhythm inside every part (her: "spacing is off here" — section 6 had its picture glued to the subline):
@@ -1080,6 +1095,8 @@ html[data-look=dark] .fw-callout p{color:#c9ced6!important}html[data-look=dark] 
 .fw-stage.fw-whole{display:flex;align-items:center;justify-content:center;padding:28px 24px}
 .fw-stage.fw-ctx{display:flex;align-items:center;justify-content:center;height:auto;padding:28px 24px}
 .fw-crop{position:relative;width:100%;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 40px -22px rgba(20,40,60,.35)}
+/* NESTED CORNERS (her 2026-12-02: "Yes, fix all of them"): inside a 24-corner stage with 24+ of padding, inner = 24 − 24 = 0, so a picture in a stage is square-cornered */
+.fw-stage .fw-crop{border-radius:0}
 .fw-crop img{position:absolute;display:block;max-width:none;max-height:none!important;width:var(--iw);left:var(--il);top:var(--it);height:auto;border-radius:0;box-shadow:none}
 @media (min-width:761px){.fw-tests:has(.fw-ctx){grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.fw-macpair{grid-template-columns:1fr;gap:28px}.fw-stage.fw-whole,.fw-stage.fw-ctx{padding:20px 16px}}
@@ -1099,6 +1116,10 @@ html[data-look=dark] .fw-pl{color:#8fb2f2}
 .lc-t{font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;fill:#2b323d}
 html[data-look=dark] .lc-l,html[data-look=dark] .lc-a{stroke:#c9ced6}html[data-look=dark] .lc-f{stroke:#5b6470}html[data-look=dark] .lc-oval{stroke:#8fb2f2;fill:rgba(143,178,242,.08)}html[data-look=dark] .lc-t{fill:#e8ebef}
 html[data-look=dark] .lc-ok{stroke:#6fcf9f}html[data-look=dark] .lc-no{stroke:#f08a72}
+/* the redrawn light check (2026-11-30): the lo-fi kit's extra pieces, from options_driftwood.py */
+.lc-h{stroke:#47505e;stroke-width:1.1;opacity:.6}.lc-win{fill:#fff}.lc-ray{stroke-width:1.4}.lc-read{fill:rgba(var(--acc-rgb),.16);stroke:none}.lc-nofill{fill:none!important}
+.lc-tg{fill:#2e7d5b;font-weight:600}.lc-tr{fill:#b4442f;font-weight:600}.lc-wall{fill:#fff;stroke:none}.lc-ui{font-size:14px}.lc-uih{font-size:17px;font-weight:600;fill:#161a24}.lc-mute{fill:#6b7380}.lc-s{font-size:11px}.lc-panel{fill:#1d3f5c;stroke:none}.lc-panel~.lc-t,.lc-panel~text{fill:#eef2f6}.lc-panel~.lc-tr{fill:#ff9b85}.lc-bar{stroke:#eef2f6;stroke-width:3;stroke-linecap:round;opacity:.5}.lc-knob{fill:#fff}.lc-l.lc-dim{fill:#5f6773}.lc-g0{stop-color:#fff6d6}.lc-g1{stop-color:#fffbea}.lc-g2{stop-color:#fff}.lc-sun{fill:none;stroke:#e3a63a;stroke-linecap:round}.lc-l.lc-dim.lc-shade{fill:#6f7784}.lc-hatch{fill:none;stroke:#4b525e;stroke-width:2.6;opacity:.35}.lc-d0{stop-color:#e6e5e1}.lc-d1{stop-color:#d0cfcb}.lc-v0{stop-color:#fffdf8}.lc-v1{stop-color:#f6f2e8}.lc-v2{stop-color:#d9d7d2}.lc-v3{stop-color:#b5b4b1}.lc-lamp{fill:#fffdf4}.lc-sundisc{fill:#f4b942}.lc-rim{fill:none;stroke:#fff4cf;stroke-width:5;opacity:.9}
+html[data-look=dark] .lc-h{stroke:#c9ced6;opacity:.5}html[data-look=dark] .lc-win{fill:#f3f4f6}html[data-look=dark] .lc-tg{fill:#6fcf9f}html[data-look=dark] .lc-tr{fill:#f08a72}html[data-look=dark] .lc-read{fill:rgba(143,178,242,.2)}html[data-look=dark] .lc-wall{fill:#f3f4f6}html[data-look=dark] .lc-uih{fill:#fff}html[data-look=dark] .lc-mute{fill:#a9adb7}html[data-look=dark] .lc-l.lc-dim{fill:#3c4350}html[data-look=dark] .lc-g0{stop-color:#fff3c8}html[data-look=dark] .lc-g1{stop-color:#f8f3e2}html[data-look=dark] .lc-g2{stop-color:#f3f4f6}html[data-look=dark] .lc-sun{stroke:#d9982a}html[data-look=dark] .lc-l.lc-dim.lc-shade{fill:#4a525f}html[data-look=dark] .lc-hatch{stroke:#2a2f37;opacity:.45}html[data-look=dark] .lc-d0{stop-color:#b8b6b1}html[data-look=dark] .lc-d1{stop-color:#9a9894}html[data-look=dark] .lc-v0{stop-color:#fffbf0}html[data-look=dark] .lc-v1{stop-color:#e8e3d6}html[data-look=dark] .lc-v2{stop-color:#b3b0aa}html[data-look=dark] .lc-v3{stop-color:#85837f}html[data-look=dark] .lc-sundisc{fill:#f0b23c}
 .lc-d figcaption{margin-top:16px}.lc-d figcaption b{display:block;font-size:16px;font-weight:600;color:#161a24}.lc-d figcaption span{display:block;margin-top:4px;font-size:16px;color:#2b323d;line-height:1.45}
 html[data-look=dark] .lc-d figcaption b{color:#fff}html[data-look=dark] .lc-d figcaption span{color:#c9ced6}
 @media (max-width:640px){.lc-d{grid-template-columns:1fr;gap:28px;padding:24px 20px!important}}
@@ -1343,12 +1364,12 @@ html[data-shipped=whole] .fw-bleed .mac-media{position:static!important;width:mi
 .rv-sw2:not(.open){min-height:44px;box-sizing:border-box}.rv-sw2:not(.open)>span{margin-right:-.08em!important;opacity:1!important;display:block;line-height:1;text-box:trim-both cap alphabetic}   /* her 2026-11-25: a closed pill's word sits dead centre: the tracking after the last letter is given back, and the box is the capitals' own height (the underline never pulls it off centre) */
 .rv-sw2.open>button{animation:rv-open .42s cubic-bezier(.3,1.35,.5,1) both}.rv-sw2.open>button:nth-of-type(2){animation-delay:.04s}.rv-sw2.open>button:nth-of-type(3){animation-delay:.08s}.rv-sw2.open>button:nth-of-type(4){animation-delay:.12s}.rv-sw2.open>button:nth-of-type(5){animation-delay:.16s}
 @keyframes rv-open{from{opacity:0;transform:translateX(-8px) scale(.9)}}
-@media (prefers-reduced-motion:x-never){.rv-sw2.open>button{animation:none}}
 .rv-sw2 span{margin-right:6px;opacity:.8}.rv-sw2 button{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:999px}.rv-sw2 button[aria-pressed=true]{background:#fff;color:#161a24}
+.rv-sw2 button{width:auto;min-width:32px;padding:0 9px;box-sizing:border-box}   /* the option box: padding INSIDE its 32, both sides, so the letter sits on the knob's centre; was only in make-driftwood-top.py (her 2026-12-02: toggles 'weirdly centered over A, B, C, D') */
 .rv-stack{position:fixed;left:16px;bottom:62px;z-index:2147483100;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 /* SLIDE IN (her 2026-11-24: "when you come on a page, the toggles for the, the asks should kind of slide in from the left and onto the screen, like boom, boom, or how many ever there are … so that you can kind of see the motion and know that, ooh, that's what I need to consider"): each review switch slides in from the left once the page is there, one after another */
 .rv-stack>*{animation:rv-in .6s cubic-bezier(.2,.9,.3,1.25) both}.rv-stack>:nth-child(1){animation-delay:0.60s}.rv-stack>:nth-child(2){animation-delay:0.77s}.rv-stack>:nth-child(3){animation-delay:0.94s}.rv-stack>:nth-child(4){animation-delay:1.11s}.rv-stack>:nth-child(5){animation-delay:1.28s}.rv-stack>:nth-child(6){animation-delay:1.45s}.rv-stack>:nth-child(7){animation-delay:1.62s}.rv-stack>:nth-child(8){animation-delay:1.79s}
-@keyframes rv-in{from{opacity:0;transform:translateX(-72px)}}@media (prefers-reduced-motion:x-never){.rv-stack>*{animation-name:rv-in-rm}@keyframes rv-in-rm{from{opacity:0}}}
+@keyframes rv-in{from{opacity:0;transform:translateX(-72px)}}
 
 .rv-sw2.has-knob{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}   /* GOO knob (REVIEW_SW): the white pill is one blob on a spring */
 .rv-sw2.has-knob button{position:relative;z-index:1;transition:color .18s ease}.rv-sw2.has-knob button[aria-pressed=true]{background:transparent}
@@ -1364,7 +1385,10 @@ html body .rv-sw2 button{line-height:1;text-box:trim-both cap alphabetic;padding
   animation:rv-glow 1.8s cubic-bezier(.2,.7,.3,1) both}
 html[data-look=dark] .rv-glow{border-color:rgba(219,231,255,.5);box-shadow:0 0 22px rgba(219,231,255,.16)}
 @keyframes rv-glow{0%{opacity:0;transform:scale(1.015)}25%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:x-never){.rv-glow{animation-name:rv-glow-rm}@keyframes rv-glow-rm{0%,100%{opacity:0}25%,65%{opacity:1}}}
+/* POINT: a tapped name rings its part once (~0.9s) in her annotation blue, even when it is already on screen; an overlay, so nothing shifts */
+.rv-glow.rv-go{border:1.5px solid #15557e;box-shadow:0 0 16px rgba(21,85,126,.28);animation:rv-go .9s cubic-bezier(.4,0,.2,1) both}
+html[data-look=dark] .rv-glow.rv-go{border-color:#9cc3e6;box-shadow:0 0 16px rgba(156,195,230,.24)}
+@keyframes rv-go{0%,100%{opacity:0}40%,60%{opacity:1}}
 @media (max-width:640px){.rv-stack{bottom:21px}}   /* her 2026-11-24 "not in the bottom left corner. It's randomly floating": the bottom pill sits on the day/night toggle's row (toggle 54 tall at 16 from the bottom, pill 44 tall) */
 
 
@@ -1375,8 +1399,9 @@ html :is(h1,h2,h3,.fw-short,.fw-cap b){text-wrap:wrap}
 .ph-sw{display:none}
 @media (max-width:640px){
 html{--ph-gut:16px;--ph-sec:88px;--ph-ts:8px;--ph-s1:24px;--ph-blk:32px;--ph-qa:56px;--ph-qb:24px;--ph-nx:48px;--ph-cap:24px;--ph-shd:18px;--ph-cs:16px;--ph-row:16px;
-  --ph-t1:36px;--ph-t1-lh:.9;--ph-h:30px;--ph-h-lh:30px;--ph-sub:18px;--ph-sub-lh:23px;--ph-q:18px;--ph-q-lh:23px;--ph-lede:17px;--ph-lede-lh:21px;
-  --ph-body:17px;--ph-body-lh:26px;--ph-w:300;--ph-call:20px;--ph-call-lh:25px;--ph-cb:15px;--ph-cb-lh:22px;--ph-ct:17px;--ph-ct-lh:21px;
+  --ph-t1:36px;--ph-t1-lh:.9;--ph-h:26px;--ph-h-lh:28px;--ph-sub:16px;--ph-sub-lh:21px;--ph-q:18px;--ph-q-lh:23px;--ph-lede:16px;--ph-lede-lh:20px;   /* her 2026-12-02 pick on "Smaller type on phones? Titles 30 → 26px, sublines 18 → 16px, body 17 → 16px": "yes" */
+
+  --ph-body:16px;--ph-body-lh:24px;--ph-w:300;--ph-call:20px;--ph-call-lh:25px;--ph-cb:15px;--ph-cb-lh:22px;--ph-ct:17px;--ph-ct-lh:21px;
   --ph-stat:28px;--ph-lab:15px;--ph-lab-lh:22px;--ph-fn:13px;--ph-fn-lh:20px;--ph-ws-stat:.15em;--ph-ws-title:.05em;
   --ph-ink1:#161a24;--ph-ink2:#3d4552;--ph-ink3:#5b6472}
 html[data-look=dark]{--ph-ink1:#f3f4f6;--ph-ink2:#b9bec7;--ph-ink3:#9097a2}
@@ -1649,14 +1674,19 @@ html[data-look=dark] .pill a:not([data-hand]):hover{color:#f3f4f6}
   .fw-stage.ba{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s cubic-bezier(.2,.7,.2,1)}
   .fw-stage.ba.cap{transform:scale(1.012);box-shadow:0 34px 70px -34px rgba(20,40,60,.42),0 14px 28px -14px rgba(20,40,60,.22),inset 0 0 0 1px rgba(255,255,255,.6)}
   html[data-look=dark] .fw-stage.ba.cap{box-shadow:0 34px 70px -30px rgba(0,0,0,.65),0 14px 28px -14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14)}
+/* HOVER = SELECTED (her 2026-11-30: "they should all get bigger when I hover over them. Like all of them. Like if there's an action you can do on them"; "I need to like see it getting bigger so it feels selected, and then I need to see it getting smaller when I move my like mouse off of it"): every widget you can act on lifts while the mouse is over it and settles when it leaves. Mouse only; `scale` so it never fights a reveal's transform */
+@media (hover:hover) and (pointer:fine){
+.fw-stage.ba{transition:transform .3s cubic-bezier(.2,.7,.2,1),scale .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1)}.fw-stage.ba.cap{transform:none}
+.fw-stage.dw-panel,.fw-stage.fw-collage{transition:transform .7s cubic-bezier(.2,.7,.2,1) .12s,scale .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1)}
+.fw-stage.ba:hover,.fw-stage.dw-panel:hover,.fw-stage.fw-collage:hover{scale:1.012}   /* scale, not transform: a revealed panel's transform:none (html.mm .mm-up.mm-in) outranked the lift on the face before/after */
+.fw-stage.ba:hover,.fw-stage.dw-panel:hover,.fw-stage.fw-collage:hover{box-shadow:0 34px 70px -34px rgba(20,40,60,.42),0 14px 28px -14px rgba(20,40,60,.22),inset 0 0 0 1px rgba(255,255,255,.6)}
+html[data-look=dark] .fw-stage.ba:hover,html[data-look=dark] .fw-stage.dw-panel:hover,html[data-look=dark] .fw-stage.fw-collage:hover{box-shadow:0 34px 70px -30px rgba(0,0,0,.65),0 14px 28px -14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14)}}
 }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:x-never){.fw-stage.ba.cap{transform:none}}
 @media (pointer:coarse){
-  .fw-stage.ba{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1)}
+  .fw-stage.ba{transition:transform .3s cubic-bezier(.2,.7,.2,1),scale .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1)}.fw-stage.ba.cap{transform:none}
   .fw-stage.ba.ready{transform:scale(1.01);box-shadow:0 28px 56px -28px rgba(20,40,60,.4),0 10px 22px -12px rgba(20,40,60,.2),inset 0 0 0 1px rgba(255,255,255,.6)}
   html[data-look=dark] .fw-stage.ba.ready{box-shadow:0 28px 56px -26px rgba(0,0,0,.6),0 10px 22px -12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
 }
-@media (pointer:coarse) and (prefers-reduced-motion:x-never){.fw-stage.ba.ready{transform:none}}
 /* ZOOM OUT is an icon (her 2026-11-24: "Rather than zoom out can you use the zoom out icon"; 2026-11-25: "I don't think we ever fixed that
    zoom out button. and like changed it to an icon"): a magnifier with a minus, flat in her ink, a 44px tile with 8px corners, the glyph
    shifted so its ink centre of mass sits on the tile's centre */
@@ -1664,7 +1694,10 @@ html[data-look=dark] .pill a:not([data-hand]):hover{color:#f3f4f6}
 .ba .ba-zout svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .ba .ba-zout:focus-visible{outline:2px solid #161a24;outline-offset:2px}
 html[data-look=dark] .ba .ba-zout{background:#f3f4f6;color:#161a24}
-.ba-zv{position:absolute;z-index:4;pointer-events:none;margin:0}
+.ba-zv{position:absolute;z-index:4;pointer-events:none;margin:0;transform-origin:0 0}
+/* PINCH (her 2026-11-25): the widget takes two-finger gestures for itself (the page never pinch-zooms or scrolls from them; outside the
+   widget the page's own pinch-zoom stays). Zoomed, every finger on the widget is the close-up's: one finger moves around it */
+.ba.zoomed{touch-action:none}
 .ba-zv .mac-media{width:100%!important;opacity:1!important}
 .ba.zoomed .ba-zout{opacity:1;pointer-events:auto}.ba.zoomed .bh-tap,.ba.zoomed .ba-l{opacity:0!important;transition:opacity .2s}
 .ba-scroll{position:absolute;inset:0;z-index:3;overflow:hidden;touch-action:pan-y;cursor:pointer;border-radius:20px;-webkit-tap-highlight-color:transparent;outline:none}
@@ -1738,10 +1771,15 @@ html:not([data-phone-type=off]) #why .fw-stats > div > b{font-size:22px!importan
 html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!important;line-height:20px!important;color:var(--ph-ink3,#5b6472)!important}
 }
 @keyframes st-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:x-never){html:not([data-phone-type=off]) #why .fw-c-stripe.st-open .fw-shot{animation:none}.st-plus{transition:none}}
 /* STATS-B:end */</style>
-<style>.fw-row>.fw-stage.ba{aspect-ratio:auto!important;height:auto!important}.dw-pair{margin:0!important}.dw-panel{padding:22px!important}@media (max-width:640px){.dw-panel{padding:20px!important}}.dw-pair{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:14px;align-items:center}.dw-pair .dw-menu{margin:0}.dw-pair .dw-menu img{width:100%;height:auto;border-radius:10px;display:block;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 36px -24px rgba(20,40,60,.35)}.dw-pair>.fw-stage{margin:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;padding:12px 10px!important}.dw-pair>.fw-stage .mac-media{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:auto!important;transform:none!important;margin:0!important}@media (max-width:640px){.dw-pair{grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:10px}}.dw-pair{align-items:stretch}.dw-zoom{position:relative;margin:0;border-radius:10px;overflow:hidden;background:#e9eef2;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 36px -24px rgba(20,40,60,.35)}.dw-zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}</style><style>/* previous project | view design system, one line */
+<style>.fw-row>.fw-stage.ba{aspect-ratio:auto!important;height:auto!important}.dw-pair{margin:0!important}.dw-panel{padding:22px!important}@media (max-width:640px){.dw-panel{padding:20px!important}}.dw-pair{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:14px;align-items:center}.dw-pair .dw-menu{margin:0}.dw-pair .dw-menu img{width:100%;height:auto;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 36px -24px rgba(20,40,60,.35)}.dw-pair>.fw-stage{margin:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;padding:12px 10px!important}.dw-pair>.fw-stage .mac-media{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:auto!important;transform:none!important;margin:0!important}@media (max-width:640px){.dw-pair{grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:10px}}.dw-pair{align-items:stretch}.dw-zoom{position:relative;margin:0;border-radius:10px;overflow:hidden;background:#e9eef2;box-shadow:0 0 0 1px rgba(22,26,36,.06),0 18px 36px -24px rgba(20,40,60,.35)}.dw-zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}</style><style>/* previous project | view design system, one line */
 .ds-row.ds-two{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+</style>
+<style>/* row A: previous project, quiet, under the Next card */
+.pv-line{display:flex;gap:6px;align-items:baseline;margin:16px 0 0;color:#5b6370;text-decoration:none;font:400 14px/1.4 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.pv-line .pv-n{color:#161a24;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(22,26,36,.3)}
+.pv-line:hover .pv-n{text-decoration-color:currentColor}
+html[data-look=dark] .pv-line{color:#a9adb7}html[data-look=dark] .pv-line .pv-n{color:#eef1f6;text-decoration-color:rgba(243,244,246,.35)}
 </style>
 <style>.fw-bleed{display:flex;align-items:center;justify-content:center;padding:40px!important;aspect-ratio:auto!important}.fw-bleed .mac-media{position:static!important;width:min(760px,100%)!important;left:auto!important;top:auto!important}@media (max-width:640px){.fw-bleed{padding:24px 20px!important}}html:not([data-mm]) #final .fw-row .fw-stage.fw-bleed{aspect-ratio:auto!important}html:not([data-mm]) #final .fw-row .fw-bleed .mac-media{width:min(760px,100%)!important}@media (max-width:760px){.fw-row .fw-stage.fw-lift{aspect-ratio:auto!important;padding:24px 20px!important}html:not([data-phone=now]) #final .fw-email{width:100%!important}}@media (max-width:640px){.fw-stage.fw-ctx{padding:20px!important}}@media (max-width:600px){#why .fw-c-dash{margin-bottom:14px}}.ff-next2 .ff-field{aspect-ratio:1/1!important}.ff-next2 .ff-phone{top:20px!important;width:calc(48.7% - 19.5px)!important}</style>
 </head>
@@ -1752,13 +1790,13 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
 <nav class="pill" aria-label="Main">
   <a class="wm wm-load" href="index.html" aria-label="M--K, home"><svg class="wm-svg" viewBox="2 -84 276 92" role="img" aria-label="M--K" focusable="false" style="--wm-dx:65.8px"><g fill="currentColor"><path class="wm-m" d="M13.3 -74.6L11.3 -74.4L10.1 -73.9L9.4 -73.4L8.6 -72.6L8.3 -71.9L7.9 -70.9L7.6 -69.1L7.6 -6.8L7.8 -3.9L8.3 -2.5L8.7 -1.8L9.9 -0.7L11.3 -0.1L12.5 0.1L15.2 0L16.6 -0.4L17.6 -0.9L18.4 -1.7L19.1 -3.2L19.4 -4.8L19.6 -7.1L19.6 -42.2L19.9 -45.6L20.2 -46.8L20.9 -47.8L21 -49.3L21.9 -48L22.4 -48L23.3 -47.5L25.6 -45.1L38.4 -27.3L40.3 -24.9L41.8 -23.5L42.9 -23L43.4 -22.9L44.4 -23L45.2 -23.3L46.3 -23.9L47.4 -25.1L49.8 -28.2L51.2 -30.3L61.6 -44.4L62.8 -45.7L64.3 -47.1L64.9 -47.4L65.5 -47.4L66.4 -48.7L66.4 -47.4L66.5 -47.1L67.1 -46.5L67.4 -45.7L67.8 -42.5L67.9 -5.9L68.1 -3.8L68.5 -2.6L69.1 -1.6L69.9 -0.9L71.1 -0.3L72.6 0.1L74.9 0.1L76.7 -0.3L77.9 -1L78.9 -2.1L79.4 -3.2L79.7 -4.8L79.8 -7L79.8 -67.2L79.5 -70.9L79.2 -71.8L78.6 -72.9L78 -73.4L76.7 -74.2L75.4 -74.5L74.1 -74.6L72.3 -74.6L70.8 -74.3L69.5 -73.9L67.9 -72.9L66.4 -71.4L64.4 -68.8L48.1 -45.6L46.2 -43.6L45.1 -42.9L44.3 -42.7L43.9 -42.1L43.4 -42.7L42.6 -42.9L41.6 -43.6L39.6 -45.7L23.8 -67.8L20.5 -72L19.2 -73.1L17.6 -74L15.6 -74.5L13.3 -74.6Z"/><path class="wm-d" d="M211.3 -41.2L211.2 -39.7L210.8 -39.7L210.2 -38.2L209.2 -37.1L207.7 -36.3L205.2 -35.7L198.3 -34.8L182.9 -33.1L160.2 -31.6L150.3 -31.3L136.1 -31.4L114.7 -32.6L105 -33.4L88.3 -35.3L83.6 -36.2L82.1 -36.9L80.9 -38.1L80.3 -39.6L79.8 -39.6L79.8 -41.1L78.3 -41.1L78.3 -33.3L78.1 -31.3L78.1 -24.8L78.3 -22.5L78.3 -14.7L79.8 -14.7L79.8 -16.2L80.3 -16.2L80.8 -17.6L82.2 -18.9L83.1 -19.4L84.6 -19.8L90.1 -20.7L108.8 -22.7L117.1 -23.3L138.3 -24.4L150.4 -24.5L157.8 -24.3L180.2 -22.9L196.2 -21.3L204.1 -20.3L207.4 -19.6L208.7 -19L210.1 -17.8L210.5 -17L210.8 -16.1L211.2 -16.1L211.2 -14.6L212.7 -14.6L212.7 -22.4L212.9 -24.1L212.9 -31.7L212.7 -33.4L212.7 -41.2L211.3 -41.2Z"/><path class="wm-k" d="M257.8 -74.6L256.4 -74.5L254.4 -73.9L253.3 -73.4L251.9 -72.4L248.8 -69.1L229.7 -46.8L227.4 -44.8L226.4 -44.2L225.6 -44.1L224.6 -42.9L224.6 -44.5L224.2 -44.8L223.6 -46.2L223.3 -48.4L223.3 -68.4L223.1 -70.4L222.7 -71.7L221.9 -72.9L220.9 -73.8L219.5 -74.4L218.3 -74.6L216.1 -74.6L214 -74.1L213.2 -73.6L212.1 -72.4L211.5 -70.9L211.2 -68.3L211.2 -6.6L211.3 -4.7L211.7 -2.9L212.3 -1.8L213.2 -0.9L213.9 -0.4L215.2 -0.1L215.9 0.1L218.4 0.1L220.2 -0.3L221.3 -0.9L222.1 -1.8L222.8 -3.1L223.1 -4.6L223.3 -6.2L223.3 -17.9L223.6 -19.8L224.1 -21.4L224.6 -22.6L225.7 -24.2L229.4 -28.6L231 -30.1L232.4 -30.9L233.3 -31.1L233.8 -31.6L234.1 -31L234.6 -30.9L235.8 -30.2L237.6 -28.1L252.3 -5L253.8 -3L255 -1.7L255.8 -1.1L257.3 -0.4L259.8 0.1L262.6 0.1L264.3 -0.1L265.7 -0.7L266.5 -1.5L266.9 -2.4L266.9 -3.4L266.6 -4.6L265.9 -6.1L245.6 -38.2L244.3 -40.5L243.8 -42.5L243.9 -44.4L244.5 -45.9L245.3 -47.2L262.3 -67.1L263.7 -68.9L264.5 -70.3L264.9 -71.6L264.9 -72.4L264.6 -73.1L263.8 -73.8L262.6 -74.3L261.7 -74.5L257.8 -74.6Z"/></g></svg></a>
   <span class="pill-links"><a href="index.html#work" data-hand="Work">Work</a><a class="nav-opt" href="index.html#disciplines" data-hand="Disciplines">Disciplines</a><a class="nav-opt" href="index.html#about" data-hand="About">About</a><a href="assets/Madhumita-Krishnan-Resume.pdf" target="_blank" rel="noopener" data-hand="Resume">Resume</a></span>
-  <span class="lt-toggle" role="group" aria-label="Day or night"><button type="button" class="lt-btn" data-look-to="day" aria-label="Day mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.63 1.63M17.02 17.02l1.63 1.63M5.35 18.65l1.63-1.63M17.02 6.98l1.63-1.63"/></svg></button><button type="button" class="lt-btn" data-look-to="night" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.24 13.45A8 8 0 0 1 10.74 2.95a8 8 0 1 0 10.5 10.5z"/></svg></button></span>
+  <span class="lt-toggle" role="group" aria-label="Day or night"><button type="button" class="lt-btn" data-look-to="day" aria-label="Day mode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.63 1.63M17.02 17.02l1.63 1.63M5.35 18.65l1.63-1.63M17.02 6.98l1.63-1.63"/></svg></button><button type="button" class="lt-btn" data-look-to="night" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-optical=""><path d="M21.24 13.45A8 8 0 0 1 10.74 2.95a8 8 0 1 0 10.5 10.5z"/></svg></button></span>
   <a class="cta" href="https://calendly.com/meet-madhu" target="_blank" rel="noopener">say hey!</a>
 </nav>
 
 
 
-<aside class="toc" aria-label="On this page"><a href="driftwood-retention.html#top" data-for="top" style="--i:0"><span>Cover</span></a><a href="driftwood-retention.html#feel" data-for="feel" style="--i:1"><span>Details</span></a><a href="driftwood-retention.html#why" data-for="why" style="--i:2"><span>Why it mattered</span></a><a href="driftwood-retention.html#final" data-for="final" style="--i:3"><span>What shipped</span></a><a href="driftwood-retention.html#moments" data-for="moments" style="--i:4"><span>Key moments</span></a><a href="driftwood-retention.html#call" data-for="call" style="--i:5"><span>The hard call</span></a><a href="driftwood-retention.html#tried" data-for="tried" style="--i:6"><span>What I tried</span></a><a href="driftwood-retention.html#impact" data-for="impact" style="--i:7"><span>Impact</span></a></aside>
+<aside class="toc" aria-label="On this page"><a href="driftwood-retention.html#top" data-for="top" style="--i:0"><span>Cover</span></a><a href="driftwood-retention.html#feel" data-for="feel" style="--i:1"><span>Details</span></a><a href="driftwood-retention.html#why" data-for="why" style="--i:2"><span>Why it mattered</span></a><a href="driftwood-retention.html#final" data-for="final" style="--i:3"><span>What shipped</span></a><a href="driftwood-retention.html#impact" data-for="impact" style="--i:4"><span>Impact</span></a><a href="driftwood-retention.html#moments" data-for="moments" style="--i:5"><span>Key moments</span></a><a href="driftwood-retention.html#call" data-for="call" style="--i:6"><span>The hard call</span></a><a href="driftwood-retention.html#tried" data-for="tried" style="--i:7"><span>What I tried</span></a></aside>
 
 <main id="main" tabindex="-1">
 <header id="top" class="hero sec" data-tone="ink">
@@ -1772,7 +1810,7 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
 
 <section id="feel" class="sec" data-tone="ink" data-toc="Overview">
     
-    <dl class="meta"><div class="rv"><dt data-edit="sections.0.blocks.0.items.0.0">Client</dt><dd data-edit="sections.0.blocks.0.items.0.1">driftwood, a16z speedrun 008</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.1.0">Role</dt><dd data-edit="sections.0.blocks.0.items.1.1">Product design engineer</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.2.0">Timeline</dt><dd data-edit="sections.0.blocks.0.items.2.1">18 days</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.3.0">Team</dt><dd data-edit="sections.0.blocks.0.items.3.1">Co-founders and engineers</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.4.0">Scope</dt><dd data-edit="sections.0.blocks.0.items.4.1">Onboarding, pilot storyboard, dashboard</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.5.0">Process</dt><dd data-edit="sections.0.blocks.0.items.5.1">Client interviews, journey mapping, prototyping</dd></div></dl><p class="lk-row lk-a"><a class="lk-btn" href="https://driftwood.sh" target="_blank" rel="noopener"><svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>driftwood.sh</span></a></p></section><section id="why" class="fw-part" data-toc="Why it mattered">
+    <dl class="meta"><div class="rv"><dt data-edit="sections.0.blocks.0.items.0.0">Client</dt><dd data-edit="sections.0.blocks.0.items.0.1">driftwood, a16z speedrun 008</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.1.0">Role</dt><dd data-edit="sections.0.blocks.0.items.1.1">Product design engineer</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.2.0">Timeline</dt><dd data-edit="sections.0.blocks.0.items.2.1">18 days</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.3.0">Team</dt><dd data-edit="sections.0.blocks.0.items.3.1">Co-founders and engineers</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.4.0">Scope</dt><dd data-edit="sections.0.blocks.0.items.4.1">Onboarding, pilot storyboard, dashboard</dd></div><div class="rv"><dt data-edit="sections.0.blocks.0.items.5.0">Process</dt><dd data-edit="sections.0.blocks.0.items.5.1">Client interviews, journey mapping, prototyping</dd></div></dl><p class="lk-row lk-a"><a class="lk-btn" href="https://driftwood.sh" target="_blank" rel="noopener"><svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span>driftwood.sh</span></a><a class="lk-btn" href="design-systems/driftwood.html" target="_blank" rel="noopener"><svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Design system</span></a></p></section><section id="why" class="fw-part" data-toc="Why it mattered">
 <p class="fw-n">3</p><p class="fw-short rv">Demos took too long</p><h2 class="fw-h rv">Getting a client to their first demo took 2.5–3 weeks</h2><div class="fw-stats rv">
   <div><b>53%</b><span>of $14.5k collected went back</span></div>
   <div><b>60%</b><span>took 1–2 weeks and 3–4 reminders to complete onboarding tasks (ie. face cloning)</span></div>
@@ -1785,12 +1823,9 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
   <div class="q-dots" role="group" aria-label="Quotes"></div><div class="fw-c fw-c-dash"><div class="mac-media"><div class="mac"><div class="mac-lid" aria-hidden="true"><span class="mac-cam"></span></div><div class="mac-screen"><img class="fw-bar" src="assets/case-studies/live/chrome-bar.png" alt="" width="1512" height="104"><div class="mac-page"><img class="poster" src="assets/case-studies/driftwood-retention/shots/old/14a-today.jpg" alt="Before: 12 menu items" loading="lazy"></div></div><div class="mac-base" aria-hidden="true"></div></div></div></div>
 </div>
 <div class="fw-fold"><button type="button" class="fw-fold-btn" aria-expanded="false" aria-controls="fold-why">ALL THE RESEARCH</button><div class="fw-fold-body" id="fold-why"><div><div class="fw-voices" data-quotes><article class="q t0" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.0.text">The dashboard <b>overwhelmed me</b>, and I <b>couldn't find things.</b></p><footer><span class="duck sm" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(o )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(o )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Hard to find things</p></div></div></article><article class="q t1" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.1.text">The timeline to get demos booked was <b>too long.</b> We needed to <b>move faster.</b></p><footer><span class="duck sm" aria-hidden="true"><span>   __  <em class="x">!</em> </span><span> <b>&lt;</b>(O )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __  <em class="x">!</em> </span><span> <b>&lt;</b>(O )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Slow to the first demo</p></div></div></article><article class="q t2" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.2.text">I wish <b>editing the pilot demo</b> was quicker.</p><footer><span class="duck sm" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(o )___</span><span>  ( ._&gt; /</span><span><em class="w">~~</em>`---'<em class="w">~~</em></span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(o )___</span><span>  ( ._&gt; /</span><span><em class="w">~~</em>`---'<em class="w">~~</em></span></span><p>Slow to edit</p></div></div></article><article class="q t0" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.3.text">It felt <b>messy and unusable.</b> Honestly, I don't know <b>how my demos are doing</b> and which ones are going better.</p><footer><span class="duck sm" aria-hidden="true"><span>   __  <em class="x">z</em> </span><span> <b>&lt;</b>(- )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __  <em class="x">z</em> </span><span> <b>&lt;</b>(- )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Hard to find things</p></div></div></article><article class="q t1" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.4.text">I needed time to <b>look okay on camera</b>, and then I <b>forgot about it</b> a few times. I had other stuff going on.</p><footer><span class="duck sm" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(■ )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(■ )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Slow to the first demo</p></div></div></article><article class="q t2" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
-            <p data-edit="sections.4.blocks.1.items.5.text">Revisions went back and forth over Slack, and it just <b>felt inefficient.</b></p><footer><span class="duck sm" aria-hidden="true"><span>    __   </span><span>___( o)<b>&gt;</b> </span><span>\ &lt;_. )  </span><span> `---'   </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>    __   </span><span>___( o)<b>&gt;</b> </span><span>\ &lt;_. )  </span><span> `---'   </span></span><p>Slow to edit</p></div></div></article></div><h3>Initial founder feedback</h3><ul class="fw-list rv"><li><b>Too much back and forth for the pilot demo</b><span>About <b>6 rounds of revisions</b> on average, over Slack, between the founder and clients, across <b>2 weeks.</b></span></li><li><b>Critical setup was missing</b><span><b>60% had cloned their face</b>, after 1–2 weeks and 3–4 reminders.</span></li><li><b>The dashboard overwhelmed people</b><span><b>12 menu items</b>, with tabs inside tabs and no clear visual hierarchy.</span></li><li><b>Onboarding was manual</b><span>The founder set up every client by hand, and <b>he was signing more clients.</b></span></li></ul><h3>Where the first weeks went</h3><ul class="fw-list rv"><li><b>Waiting on face cloning</b><span>~1 week, 3–4 reminders</span></li><li><b>Pilot demo back-and-forth</b><span>~6 rounds over Slack, ~2 weeks</span></li></ul><p class="fw-src rv">Stripe payments dashboard, 4 customers refunded · Founder's records across all 8 clients</p></div></div></div>
+            <p>Honestly, I don’t know <b>how my demos are doing</b> and which ones are going&nbsp;better.</p><footer><span class="duck sm" aria-hidden="true"><span>   __  <em class="x">z</em> </span><span> <b>&lt;</b>(- )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __  <em class="x">z</em> </span><span> <b>&lt;</b>(- )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Hard to find things</p></div></div></article><article class="q t1" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
+            <p>I needed time to <b>look okay on camera</b>, and then I <b>forgot about it</b> a few&nbsp;times.</p><footer><span class="duck sm" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(■ )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>   __    </span><span> <b>&lt;</b>(■ )___</span><span>  ( ._&gt; /</span><span>   `---' </span></span><p>Slow to the first demo</p></div></div></article><article class="q t2" tabindex="0"><div class="q-in"><div class="q-front"><svg class="qm" viewBox="0 0 28 20" aria-hidden="true"><path d="M0 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5H2a2 2 0 0 1-2-2zM16 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8c0 5-3 9-8 10l-1-3c3-1 4-3 4-5h-5a2 2 0 0 1-2-2z"/></svg><p></svg>
+            <p data-edit="sections.4.blocks.1.items.5.text">Revisions went back and forth over Slack, and it just <b>felt inefficient.</b></p><footer><span class="duck sm" aria-hidden="true"><span>    __   </span><span>___( o)<b>&gt;</b> </span><span>\ &lt;_. )  </span><span> `---'   </span></span></footer></div><div class="q-back"><span class="duck lg" aria-hidden="true"><span>    __   </span><span>___( o)<b>&gt;</b> </span><span>\ &lt;_. )  </span><span> `---'   </span></span><p>Slow to edit</p></div></div></article></div><h3>Where the weeks went</h3><div class="fw-stats fw-stats-sm rv"><div><b>~6 rounds</b><span>of pilot demo revisions over Slack, across ~2&nbsp;weeks</span></div><div><b>12 menu items</b><span>with tabs inside tabs and no clear&nbsp;hierarchy</span></div><div><b>1 founder</b><span>set up every client by hand, while signing&nbsp;more</span></div></div><p class="fw-src rv">Stripe payments dashboard, 4 customers refunded · Founder's records across all 8 clients</p></div></div></div>
 <p class="fw-next rv">So what did we build?</p>
 </section>
 <section id="final" class="fw" data-tone="ink" aria-label="What shipped">
@@ -1803,7 +1838,7 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
   </div></div>
   <div class="mac-base" aria-hidden="true"></div>
 </div></div></figure><div class="ba-scroll" tabindex="0" role="button" aria-pressed="false" aria-label="Show Before in front"><div></div><div></div></div></div></div>
-  <div class="fw-cap rv"><b>A calmer dashboard</b><p>Reduced 12 tabs to 6 focused tabs.</p></div>
+  <div class="fw-cap rv"><b>A calmer dashboard</b></div>
 </div>
 <div class="fw-row">
   <div class="fw-stage fw-light fw-bleed rv"><div class="mac-media"><div class="mac">
@@ -1813,25 +1848,30 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
   </div></div>
   <div class="mac-base" aria-hidden="true"></div>
 </div></div></div>
-  <div class="fw-cap rv"><b>Onboarding on the founder's call</b><p>Live on the call, with a flow to guide it.</p></div>
+  <div class="fw-cap rv"><b>Onboarding on the founder's call</b></div>
 </div>
 <div class="fw-row">
   <div class="fw-stage fw-light fw-bleed rv"><div class="mac-media"><div class="mac">
   <div class="mac-lid" aria-hidden="true"><span class="mac-cam"></span></div>
   <div class="mac-screen"><img class="fw-bar" src="assets/case-studies/live/chrome-bar.png" alt="" width="1512" height="104"><div class="mac-page">
-    <video muted loop playsinline preload="metadata" poster="assets/case-studies/driftwood-retention/clips/storyboard-marc.jpg" aria-label="A storyboard editor for the pilot demo"><source src="assets/case-studies/driftwood-retention/clips/storyboard-marc.mp4" type="video/mp4"></video>
+    <video muted loop playsinline preload="metadata" poster="assets/case-studies/driftwood-retention/clips/storyboard-marc.jpg" aria-label="Clients can edit the pilot demo on their own"><source src="assets/case-studies/driftwood-retention/clips/storyboard-marc.mp4" type="video/mp4"></video>
   </div></div>
   <div class="mac-base" aria-hidden="true"></div>
 </div></div></div>
-  <div class="fw-cap rv"><b>A storyboard editor for the pilot demo</b><p>Clients edit the pilot demo on their own.</p></div>
+  <div class="fw-cap rv"><b>Clients can edit the pilot demo on their own</b></div>
 </div>
 <div class="fw-row">
-  <div class="fw-stage fw-light fw-lift rv"><div class="fw-email" role="img" aria-label="The email lands right after the call"><span class="fe-face"><video muted loop playsinline autoplay preload="auto" poster="assets/case-studies/live/film/face/madhu-talking-poster.jpg"><source src="assets/case-studies/live/film/face/madhu-talking-loop.mp4" type="video/mp4"></video></span><span class="fe-hi">Welcome to your dashboard, Marc</span><b class="fe-t">Set up your face and voice</b><span class="fe-b">A real face earns more replies. Record once, and every demo speaks as you.</span><span class="fe-btns"><span class="fe-btn">Set up</span><span class="fe-btn fe-btn-q">Remind me tomorrow</span></span></div></div>
-  <div class="fw-cap rv"><b>The email lands right after the call</b><p>One card, two buttons: Set up, or Remind me tomorrow.</p></div>
+  <div class="fw-stage fw-light fw-lift rv"><div class="fw-email" role="img" aria-label="Making sure onboarding pieces don’t get lost"><span class="fe-face"><video muted loop playsinline autoplay preload="auto" poster="assets/case-studies/live/film/face/madhu-talking-poster.jpg"><source src="assets/case-studies/live/film/face/madhu-talking-loop.mp4" type="video/mp4"></video></span><span class="fe-hi">Welcome to your dashboard, Marc</span><b class="fe-t">Set up your face and voice</b><span class="fe-b">A real face earns more replies. Record once, and every demo speaks as you.</span><span class="fe-btns"><span class="fe-btn">Set up</span><span class="fe-btn fe-btn-q">Remind me tomorrow</span></span></div></div>
+  <div class="fw-cap rv"><b>Making sure onboarding pieces don’t get lost</b></div>
 </div>
-</div><p class="fw-next rv">How did I get there?</p>
+</div><p class="fw-next rv">Did it work?</p>
 </section>
-<section id="moments" class="fw-part" data-toc="Key moments">
+<section id="impact" class="fw-part" data-toc="Impact">
+<p class="fw-n">8</p><p class="fw-short rv">Demos in 7 days</p><h2 class="fw-h rv">We onboarded 6 new clients through the new flow</h2>
+<div class="bars-d rv"><div class="bd-m"><span class="bk">Days to first demo</span><div><div class="bn">7 business days</div><div class="bt"><i style="width:46.7%"></i><u>2.5–3 weeks</u></div></div></div><div class="bd-m"><span class="bk">Days iterating on the pilot demo</span><div><div class="bn">3 days</div><div class="bt"><i style="width:30.0%"></i><u>About 2 weeks</u></div></div></div><div class="bd-m"><span class="bk">Face cloning</span><div><div class="bn">Everyone in 2–3 days</div><div class="bt"><i style="width:30.0%"></i><u>60% in 1–2 weeks</u></div></div></div></div>
+<p class="fw-src rv">Next to measure: demos booked</p>
+<p class="fw-next rv">How did I get there?</p>
+</section><section id="moments" class="fw-part" data-toc="Key moments">
 <p class="fw-n">5</p><p class="fw-short rv">Simplifying the dashboard</p>
 <p class="fw-pl fw-needs-h">They wanted to see</p><ul class="fw-needs rv"><li><span class="fw-bar" style="--n:8"></span><span class="fw-d8" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><b>8 of 8</b><span>See how my demos are doing, and whether they turn into meetings</span><em><i class="fw-ar" style="display:inline-block;translate:0 -.45px">→ </i>Home/Pipeline</em></li><li><span class="fw-bar" style="--n:5"></span><span class="fw-d8" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i></span><b>5 of 8</b><span>A place to edit the approach</span><em><i class="fw-ar" style="display:inline-block;translate:0 -.45px">→ </i>Strategy</em></li><li><span class="fw-bar fw-bar2" style="--n:6"></span><span class="fw-d8" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class=""></i><i class=""></i></span><b>2 <i>+4</i> of 8</b><span>A place to compare how things are doing<small>2 thought of it on their own, and 4 more said it would help when asked.</small></span><em><i class="fw-ar" style="display:inline-block;translate:0 -.45px">→ </i>Demo styles</em></li></ul>
 <div class="fw-stage fw-light dw-panel"><div class="dw-pair"><figure class="dw-menu"><img src="assets/case-studies/driftwood-retention/screens/menu-before.jpg" alt="The old 12-item menu" loading="lazy" width="456" height="1024"></figure><figure class="dw-zoom"><video muted loop playsinline autoplay preload="metadata" poster="assets/case-studies/live/driftwood-film/out/ia-zoom-card-poster.jpg" aria-label="The new six-item sidebar, up close"><source src="assets/case-studies/live/driftwood-film/out/ia-zoom-card.mp4?v=__V__" type="video/mp4"></video></figure></div></div>
@@ -1840,8 +1880,8 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
 </section><section id="call" class="fw-part" data-toc="The hard call">
 <p class="fw-n">6</p><p class="fw-short rv">Hybrid&nbsp;onboarding trade&#8209;off</p><h2 class="fw-h rv">Moving face cloning</h2>
 <div class="fw-stage fw-light ba ba-face" data-front="after"><div class="ba-box"><svg class="ba-orbit" aria-hidden="true"><path class="ba-ring"/></svg><figure class="ba-card ba-before"><p class="ba-l">Before</p><div class="mac-media"><div class="mac"><div class="mac-lid" aria-hidden="true"><span class="mac-cam"></span></div><div class="mac-screen"><img class="fw-bar" src="assets/case-studies/live/chrome-bar.png" alt="" width="1512" height="104"><div class="mac-page"><img class="poster" src="assets/case-studies/driftwood-retention/screens/old-face.jpg" alt="Before: face cloning as a step inside onboarding" loading="lazy"></div></div><div class="mac-base" aria-hidden="true"></div></div></div></figure><figure class="ba-card ba-after"><p class="ba-l">After</p><div class="mac-media"><div class="mac"><div class="mac-lid" aria-hidden="true"><span class="mac-cam"></span></div><div class="mac-screen"><img class="fw-bar" src="assets/case-studies/live/chrome-bar.png" alt="" width="1512" height="104"><div class="mac-page"><img class="poster" src="assets/case-studies/driftwood-retention/screens/face-remind-widget.jpg" alt="After: a Set up your face and voice alert at the top of Home" loading="lazy"></div></div><div class="mac-base" aria-hidden="true"></div></div></div></figure><div class="ba-scroll" tabindex="0" role="button" aria-pressed="false" aria-label="Show Before in front"><div></div><div></div></div></div></div>
-<p class="fw-lead rv">The founder wanted onboarding to feel personal. Only the pilot demo needed to be async.</p>
-<aside class="fw-callout"><p class="fw-callout-l">The trade-off</p><p>face cloning moved out of onboarding, and we couldn't afford to lose days waiting on it, so I designed ways to make sure <b>it didn't slip through the cracks.</b></p></aside>
+<p class="fw-lead rv">The founder wanted onboarding to feel personal.</p>
+<aside class="fw-callout"><p class="fw-callout-l">The trade-off</p><dl class="to-rows"><div><dt>Chose</dt><dd><b>Live onboarding on the founder's&nbsp;call to keep it personal</b></dd></div><div><dt>Gave up</dt><dd>Completing all onboarding steps (like face cloning), as quickly as&nbsp;possible</dd></div></dl></aside>
 <ul class="fw-opts rv"><li class="no"><b>In onboarding</b><span>60% did it, after 1–2 weeks and 3–4 reminders.</span></li><li class="no"><b>Live on the call</b><span>Clients can't film on a call or without good light.</span></li><li class="yes"><b>An email after the call</b><span>Clients record when they're ready, at the top of their inbox.</span></li></ul>
 <p class="fw-body rv">We tried "Set up" alone and saw 2 people open the email and leave it.</p>
 <p class="fw-next rv">What else did I try?</p>
@@ -1853,37 +1893,15 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
 </div>
 <p class="fw-body rv">The alert stays until they've recorded, and the email reuses the same card.</p>
 <h3 class="fw-h3 fw-h3-sec">The light check</h3>
-<div class="fw-stage fw-light fw-lift lc-d rv" role="img" aria-label="Before: a small round porthole in the corner of the dashboard; a lit wall behind a dim face passed. After: the camera fills the laptop screen; the check reads only the skin inside the face oval; light from the side or behind fails, light from the front passes.">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="lca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4" class="lc-a"/></marker></defs></svg>
-<figure><p class="fw-pl">Before</p><svg viewBox="0 0 440 270" aria-hidden="true">
- <rect x="50" y="16" width="340" height="214" rx="10" class="lc-l"/><path d="M20 244h400" class="lc-l"/>
- <path d="M76 44h110M76 62h170" class="lc-f"/><rect x="76" y="86" width="150" height="116" rx="6" class="lc-f"/><rect x="242" y="86" width="122" height="48" rx="6" class="lc-f"/>
- <circle cx="318" cy="184" r="28" class="lc-l"/><circle cx="318" cy="178" r="8" class="lc-l"/><path d="M302 206c2-10 8-14 16-14s14 4 16 14" class="lc-l"/>
- <g transform="translate(346 158)"><path d="M-5 0l3.5 3.5L5 -4" class="lc-ok"/></g>
-</svg><figcaption><span>A small round porthole. A lit wall behind a dim face passed.</span></figcaption></figure>
-<figure><p class="fw-pl">After</p><svg viewBox="0 0 440 270" aria-hidden="true">
- <rect x="50" y="16" width="340" height="214" rx="10" class="lc-l"/><path d="M20 244h400" class="lc-l"/>
- <ellipse cx="220" cy="112" rx="48" ry="62" class="lc-oval"/>
- <ellipse cx="220" cy="108" rx="28" ry="36" class="lc-l"/><path d="M168 230c4-34 26-52 52-52s48 18 52 52" class="lc-l"/>
- <path d="M84 112L154 112" class="lc-a" marker-end="url(#lca)"/><path d="M220 22L220 40" class="lc-a" marker-end="url(#lca)"/><path d="M220 226L220 190" class="lc-a" marker-end="url(#lca)"/>
- <g transform="translate(100 92)"><path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" class="lc-no"/></g><text x="114" y="97" class="lc-t">Side</text>
- <g transform="translate(244 30)"><path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" class="lc-no"/></g><text x="258" y="35" class="lc-t">Behind</text>
- <g transform="translate(288 208)"><path d="M-5 0l3.5 3.5L5 -4" class="lc-ok"/></g><text x="302" y="213" class="lc-t">Front</text>
-</svg><figcaption><span>The camera fills the laptop screen. Only the skin inside the face oval is read.</span></figcaption></figure>
-</div>
+<div class="fw-stage fw-light fw-lift lc-d rv" role="img" aria-label="Before: onboarding step 2, a small round camera in the card; its light check said Good for a dim picture: a shadowed face against a wall only a little lighter. After: the camera fills the screen, an oval sits on the shadowed face, and the check says to add light in front of you."><figure><p class="fw-pl">Before</p><svg viewBox="0 0 440 290" aria-hidden="true"><defs><clipPath id="lcBc"><circle cx="220" cy="124" r="50"/></clipPath><radialGradient id="lcGb" gradientUnits="userSpaceOnUse" cx="220" cy="118" r="52"><stop offset="0" class="lc-d0"/><stop offset="1" class="lc-d1"/></radialGradient></defs><rect x="72" y="8" width="296" height="274" rx="12" class="lc-l"/><text x="220" y="44" class="lc-t lc-ui lc-uih" text-anchor="middle">Your face and voice</text><circle cx="220" cy="124" r="50" fill="url(#lcGb)"/><g clip-path="url(#lcBc)"><g transform="translate(220 122) scale(0.5)"><path d="M-62 108C-58 52 -32 38 0 38C32 38 58 52 62 108Z" class="lc-l lc-dim lc-shade"/><ellipse cx="0" cy="0" rx="27" ry="33" class="lc-l lc-dim lc-shade"/><clipPath id="lcSh"><path d="M-62 108C-58 52 -32 38 0 38C32 38 58 52 62 108Z"/><ellipse cx="0" cy="0" rx="27" ry="33"/></clipPath><path d="M-130 -40L-70 120M-121 -40L-61 120M-112 -40L-52 120M-103 -40L-43 120M-94 -40L-34 120M-85 -40L-25 120M-76 -40L-16 120M-67 -40L-7 120M-58 -40L2 120M-49 -40L11 120M-40 -40L20 120M-31 -40L29 120M-22 -40L38 120M-13 -40L47 120M-4 -40L56 120M5 -40L65 120M14 -40L74 120M23 -40L83 120M32 -40L92 120M41 -40L101 120M50 -40L110 120M59 -40L119 120M68 -40L128 120M77 -40L137 120" class="lc-hatch" clip-path="url(#lcSh)"/></g></g><circle cx="220" cy="124" r="50" class="lc-l"/><circle cx="220" cy="124" r="57" class="lc-f"/><path transform="translate(110 206) scale(0.9)" d="M-7 0l5 5L8 -6" class="lc-ok"/><text x="124" y="211" class="lc-t lc-ui" text-anchor="start">Light on your face</text><text x="336" y="211" class="lc-t lc-ui lc-tg" text-anchor="end">Good</text><circle cx="110" cy="234" r="6" class="lc-f"/><text x="124" y="239" class="lc-t lc-ui lc-mute" text-anchor="start">A quiet room</text></svg><figcaption><span>A dim face against a slightly lighter wall still&nbsp;passed.</span></figcaption></figure><figure><p class="fw-pl">After</p><svg viewBox="0 0 440 290" aria-hidden="true"><defs><clipPath id="lcAc"><rect x="40" y="8" width="360" height="274" rx="12"/></clipPath><radialGradient id="lcVa" gradientUnits="userSpaceOnUse" cx="220" cy="70" r="230"><stop offset="0" class="lc-v0"/><stop offset=".2" class="lc-v1"/><stop offset=".6" class="lc-v2"/><stop offset="1" class="lc-v3"/></radialGradient></defs><rect x="40" y="8" width="360" height="274" rx="12" fill="url(#lcVa)"/><g clip-path="url(#lcAc)"><g transform="translate(220 92) scale(1.35)"><path d="M-62 108C-58 52 -32 38 0 38C32 38 58 52 62 108Z" class="lc-rim"/><ellipse cx="0" cy="0" rx="27" ry="33" class="lc-rim"/></g><g transform="translate(220 92) scale(1.35)"><path d="M-62 108C-58 52 -32 38 0 38C32 38 58 52 62 108Z" class="lc-l lc-dim lc-shade"/><ellipse cx="0" cy="0" rx="27" ry="33" class="lc-l lc-dim lc-shade"/><clipPath id="lcShA"><path d="M-62 108C-58 52 -32 38 0 38C32 38 58 52 62 108Z"/><ellipse cx="0" cy="0" rx="27" ry="33"/></clipPath><path d="M-130 -40L-70 120M-121 -40L-61 120M-112 -40L-52 120M-103 -40L-43 120M-94 -40L-34 120M-85 -40L-25 120M-76 -40L-16 120M-67 -40L-7 120M-58 -40L2 120M-49 -40L11 120M-40 -40L20 120M-31 -40L29 120M-22 -40L38 120M-13 -40L47 120M-4 -40L56 120M5 -40L65 120M14 -40L74 120M23 -40L83 120M32 -40L92 120M41 -40L101 120M50 -40L110 120M59 -40L119 120M68 -40L128 120M77 -40L137 120" class="lc-hatch" clip-path="url(#lcShA)"/></g></g><ellipse cx="220" cy="90" rx="48" ry="58" class="lc-oval lc-nofill"/><rect x="40" y="8" width="360" height="274" rx="12" class="lc-l"/><rect x="62" y="206" width="316" height="56" rx="10" class="lc-panel"/><path transform="translate(98 234) scale(0.8)" d="M-6 -6l12 12M6 -6l-12 12" class="lc-no"/><text x="112" y="239" class="lc-t lc-ui lc-tr" text-anchor="start">Add light in front of you</text></svg><figcaption><span>It reads the light on your face and leaves out the&nbsp;background.</span></figcaption></figure></div>
 <p class="fw-body rv">The check fails light from behind or the side, for every skin tone.</p>
-<p class="fw-next rv">Did it work?</p>
-</section><section id="impact" class="fw-part" data-toc="Impact">
-<p class="fw-n">8</p><p class="fw-short rv">Demos in 7 days</p><h2 class="fw-h rv">We onboarded 6 new clients through the new flow</h2>
-<div class="bars-d rv"><div class="bd-m"><span class="bk">Days to first demo</span><div><div class="bn">7 business days</div><div class="bt"><i style="width:46.7%"></i><u>2.5–3 weeks</u></div></div></div><div class="bd-m"><span class="bk">Days iterating on the pilot demo</span><div><div class="bn">3 days</div><div class="bt"><i style="width:30.0%"></i><u>About 2 weeks</u></div></div></div><div class="bd-m"><span class="bk">Face cloning</span><div><div class="bn">Everyone in 2–3 days</div><div class="bt"><i style="width:30.0%"></i><u>60% in 1–2 weeks</u></div></div></div></div>
-<p class="fw-src rv">Next to measure: demos booked</p>
-<div class="fw-ds"><p class="ds-row ds-two"><a class="btn-o ds-prev" href="message-testing.html" aria-label="Previous project: Atlantic Health"><span>Previous project</span></a><a class="btn-o" href="design-systems/driftwood.html" target="_blank" rel="noopener"><span>View design system</span></a></p></div>
+<div class="fw-ds"></div>
 </section></main>
 
 <footer class="foot fw-foot" id="end">
   <div class="ff ff-a">
     <a class="ff-card ff-next2" href="spotify-mix.html"><span class="ff-field fw-light"><span class="ff-phone"><span class="phone-media"><span class="phone"><span class="phone-btn l action"></span><span class="phone-btn l volup"></span><span class="phone-btn l voldn"></span><span class="phone-btn r power"></span><span class="phone-btn r camera"></span><span class="phone-screen"><img src="assets/case-studies/spotify-recording-poster.jpg" alt=""></span><span class="phone-island"></span></span></span></span></span>
-      <span class="ff-copy"><b>Spotify Mix redesign</b><span>Uncovered why users avoided Spotify's new product expansion and redesigned the experience so 100% of tested participants preferred it</span></span></a>
+      <span class="ff-copy"><b>Spotify Mix redesign</b><span>Uncovered why users avoided Spotify's new product expansion and redesigned the experience so 100% of tested participants preferred it</span></span></a><a class="pv-line" href="message-testing.html" aria-label="Previous project: Atlantic Health"><span class="pv-k">Previous project</span><span class="pv-n">Atlantic Health</span></a>
     <div class="ff-contact"><span class="fb-mark"><svg class="wm-svg" viewBox="2 -84 276 92" role="img" aria-label="M--K" focusable="false" style="--wm-dx:65.8px"><g fill="currentColor"><path class="wm-m" d="M13.3 -74.6L11.3 -74.4L10.1 -73.9L9.4 -73.4L8.6 -72.6L8.3 -71.9L7.9 -70.9L7.6 -69.1L7.6 -6.8L7.8 -3.9L8.3 -2.5L8.7 -1.8L9.9 -0.7L11.3 -0.1L12.5 0.1L15.2 0L16.6 -0.4L17.6 -0.9L18.4 -1.7L19.1 -3.2L19.4 -4.8L19.6 -7.1L19.6 -42.2L19.9 -45.6L20.2 -46.8L20.9 -47.8L21 -49.3L21.9 -48L22.4 -48L23.3 -47.5L25.6 -45.1L38.4 -27.3L40.3 -24.9L41.8 -23.5L42.9 -23L43.4 -22.9L44.4 -23L45.2 -23.3L46.3 -23.9L47.4 -25.1L49.8 -28.2L51.2 -30.3L61.6 -44.4L62.8 -45.7L64.3 -47.1L64.9 -47.4L65.5 -47.4L66.4 -48.7L66.4 -47.4L66.5 -47.1L67.1 -46.5L67.4 -45.7L67.8 -42.5L67.9 -5.9L68.1 -3.8L68.5 -2.6L69.1 -1.6L69.9 -0.9L71.1 -0.3L72.6 0.1L74.9 0.1L76.7 -0.3L77.9 -1L78.9 -2.1L79.4 -3.2L79.7 -4.8L79.8 -7L79.8 -67.2L79.5 -70.9L79.2 -71.8L78.6 -72.9L78 -73.4L76.7 -74.2L75.4 -74.5L74.1 -74.6L72.3 -74.6L70.8 -74.3L69.5 -73.9L67.9 -72.9L66.4 -71.4L64.4 -68.8L48.1 -45.6L46.2 -43.6L45.1 -42.9L44.3 -42.7L43.9 -42.1L43.4 -42.7L42.6 -42.9L41.6 -43.6L39.6 -45.7L23.8 -67.8L20.5 -72L19.2 -73.1L17.6 -74L15.6 -74.5L13.3 -74.6Z"/><path class="wm-d" d="M211.3 -41.2L211.2 -39.7L210.8 -39.7L210.2 -38.2L209.2 -37.1L207.7 -36.3L205.2 -35.7L198.3 -34.8L182.9 -33.1L160.2 -31.6L150.3 -31.3L136.1 -31.4L114.7 -32.6L105 -33.4L88.3 -35.3L83.6 -36.2L82.1 -36.9L80.9 -38.1L80.3 -39.6L79.8 -39.6L79.8 -41.1L78.3 -41.1L78.3 -33.3L78.1 -31.3L78.1 -24.8L78.3 -22.5L78.3 -14.7L79.8 -14.7L79.8 -16.2L80.3 -16.2L80.8 -17.6L82.2 -18.9L83.1 -19.4L84.6 -19.8L90.1 -20.7L108.8 -22.7L117.1 -23.3L138.3 -24.4L150.4 -24.5L157.8 -24.3L180.2 -22.9L196.2 -21.3L204.1 -20.3L207.4 -19.6L208.7 -19L210.1 -17.8L210.5 -17L210.8 -16.1L211.2 -16.1L211.2 -14.6L212.7 -14.6L212.7 -22.4L212.9 -24.1L212.9 -31.7L212.7 -33.4L212.7 -41.2L211.3 -41.2Z"/><path class="wm-k" d="M257.8 -74.6L256.4 -74.5L254.4 -73.9L253.3 -73.4L251.9 -72.4L248.8 -69.1L229.7 -46.8L227.4 -44.8L226.4 -44.2L225.6 -44.1L224.6 -42.9L224.6 -44.5L224.2 -44.8L223.6 -46.2L223.3 -48.4L223.3 -68.4L223.1 -70.4L222.7 -71.7L221.9 -72.9L220.9 -73.8L219.5 -74.4L218.3 -74.6L216.1 -74.6L214 -74.1L213.2 -73.6L212.1 -72.4L211.5 -70.9L211.2 -68.3L211.2 -6.6L211.3 -4.7L211.7 -2.9L212.3 -1.8L213.2 -0.9L213.9 -0.4L215.2 -0.1L215.9 0.1L218.4 0.1L220.2 -0.3L221.3 -0.9L222.1 -1.8L222.8 -3.1L223.1 -4.6L223.3 -6.2L223.3 -17.9L223.6 -19.8L224.1 -21.4L224.6 -22.6L225.7 -24.2L229.4 -28.6L231 -30.1L232.4 -30.9L233.3 -31.1L233.8 -31.6L234.1 -31L234.6 -30.9L235.8 -30.2L237.6 -28.1L252.3 -5L253.8 -3L255 -1.7L255.8 -1.1L257.3 -0.4L259.8 0.1L262.6 0.1L264.3 -0.1L265.7 -0.7L266.5 -1.5L266.9 -2.4L266.9 -3.4L266.6 -4.6L265.9 -6.1L245.6 -38.2L244.3 -40.5L243.8 -42.5L243.9 -44.4L244.5 -45.9L245.3 -47.2L262.3 -67.1L263.7 -68.9L264.5 -70.3L264.9 -71.6L264.9 -72.4L264.6 -73.1L263.8 -73.8L262.6 -74.3L261.7 -74.5L257.8 -74.6Z"/></g></svg></span><span class="fb-sign">Madhumita Krishnan · New York</span><span class="ff-links"><a href="mailto:kmadhumita@gmail.com">kmadhumita@gmail.com</a><a href="https://www.linkedin.com/in/madhumitak/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/madhuishungry" target="_blank" rel="noopener">X</a></span><a class="ff-hey" href="https://calendly.com/meet-madhu" target="_blank" rel="noopener">SAY HEY!</a></div>
   </div>
 </footer>
@@ -1911,7 +1929,7 @@ html:not([data-phone-type=off]) #why .fw-stats > div > span{font-size:14px!impor
 <script>(() => {
 if (!/^#view-/.test(location.hash)) scrollTo(0, 0);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduce = false;
+const reduce = matchMedia('(prefers-reduced-motion: x-never)').matches;
 
 /* fade-ups + chart draws: once, as each block enters */
 /* a callout's line starts just outside its label's box, so it never crosses the letters.
@@ -2241,8 +2259,8 @@ dlg.addEventListener('keydown', e => {
 const m = location.hash.match(/^#view-(.+)$/);
 if (m && Object.prototype.hasOwnProperty.call(V, m[1])) { history.replaceState(null, '', location.pathname); open(m[1], null); }   // own views only, never #view-constructor
 })();</script>
-<script src="resume-plane.js?v=__V__" defer></script>
-<!-- cursor light saved for later: <script src="cursor-light.js?v=__V__" defer></script> (see build.js) -->
+<script src="assets/case-studies/live/resume-plane.js?v=__V__" defer></script>
+<!-- cursor light saved for later: <script src="assets/case-studies/live/cursor-light.js?v=__V__" defer></script> (see build.js) -->
 
 <script>(function(){if(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'))return;var sel='.phone-media,.mac-media,.browser';
 function fit(e){var cs=getComputedStyle(e);e.style.setProperty('--cqw',(e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/100+'px')}
@@ -2460,27 +2478,64 @@ function onFront(x,y){var m=frontCard().querySelector('.mac')||frontCard(),r=m.g
    The view moves in until the front laptop's screen fills the panel (the panel clips the rest); ZOOM OUT, or another tap, moves it back */
 var zoomed=false,zb=null,zv=null,zcard=null;
 /* SHARP WHEN ZOOMED (her 2026-11-24: "when I zoom in. The screens are super blurring and low quality"): a scaled layer is painted at its
-   small size and stretched. So the move in is the scale, and the moment it lands a copy of the front laptop is laid out at its TRUE zoomed
-   size on top (container units re-lay the bezel, the 1600px stills and the clip draw at full sharpness); the stretched one hides under it */
-function zoomFront(){if(zoomed){zoomOut();return}var B=box.getBoundingClientRect(),S=frontCard().querySelector('.mac-screen').getBoundingClientRect(),m=10,
- z=Math.min((B.width-2*m)/S.width,(B.height-2*m)/S.height),sx=S.left-B.left,sy=S.top-B.top,tx=(B.width-S.width*z)/2-sx*z,ty=(B.height-S.height*z)/2-sy*z;
- var card=frontCard(),M=card.querySelector('.mac-media'),R=M.getBoundingClientRect();
- zoomed=true;st.classList.add('zoomed');box.style.transformOrigin='0 0';
- var an=box.animate([{transform:'none'},{transform:'translate('+tx+'px,'+ty+'px) scale('+z+')'}],{duration:calm.matches?1:520,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
- an.onfinish=function(){if(!zoomed)return;var c=document.createElement('div');c.className='ba-zv';c.setAttribute('aria-hidden','true');
-  c.style.cssText='left:'+(box.offsetLeft+(R.left-B.left)*z+tx)+'px;top:'+(box.offsetTop+(R.top-B.top)*z+ty)+'px;width:'+(R.width*z)+'px;opacity:0';
-  var cm=M.cloneNode(true);cm.style.opacity='';c.appendChild(cm);st.appendChild(c);zv=c;zcard=card;
-  var ov=M.querySelector('video'),cv=cm.querySelector('video');
-  function show(){if(zv!==c)return;c.style.opacity='';card.style.visibility='hidden'}
-  if(cv&&ov){cv.removeAttribute('poster');cv.muted=true;cv.addEventListener('loadeddata',function(){try{cv.currentTime=ov.currentTime}catch(e){}var p=cv.play();p&&p.catch&&p.catch(function(){});cv.addEventListener('seeked',show,{once:true});setTimeout(show,400)},{once:true});cv.load()}
-  else{var im=cm.querySelector('img.poster');if(im&&!im.complete)im.addEventListener('load',show,{once:true});else requestAnimationFrame(show)}};
+   small size and stretched. So the whole view (box) scales, and a copy of the front laptop's screen is laid out at its TRUE size at the
+   deepest zoom (ZM) on top, only ever scaled DOWN to the current zoom (container units re-lay the bezel, the 1600px stills and the clip draw
+   at full sharpness); the stretched one hides under it.
+   PINCH (her 2026-11-25: "I want to also be able to do the two fingers expand thing to zoom in, and then two fingers to like pinch to zoom
+   out to the normal size, without it like doing any weird shit on the page"): ONE view {z,x,y} (box-local px, origin top-left) drives tap,
+   spread/pinch, trackpad pinch and the one-finger pan. Spread follows the fingers (the point between them stays under them); letting go
+   below 1.1x glides home; past ZM it stretches a little and springs back. Only the widget zooms: touch-action + preventDefault here only */
+var view={z:1,x:0,y:0},zr={x:0,y:0},zf=null,ZM=2.5,Z=null,Q=null,touching=false,ZE='cubic-bezier(.2,.8,.2,1)';
+function tf(v){return 'translate('+v.x.toFixed(2)+'px,'+v.y.toFixed(2)+'px) scale('+v.z.toFixed(4)+')'}
+function ctf(v){return 'translate('+(v.x+zr.x*v.z).toFixed(2)+'px,'+(v.y+zr.y*v.z).toFixed(2)+'px) scale('+(v.z/ZM).toFixed(4)+')'}
+function setV(v){view=v;box.style.transform=v.z===1&&!v.x&&!v.y?'':tf(v);if(zv)zv.style.transform=ctf(v)}
+/* freeze the view where our own glide has it (mid-glide too). Read from the glide's eased progress, never the painted transform: the site's
+   press dip (press.js, an ADDED scale .96 on the box) would be baked in as zoom. Its dip is left alone; the orbit's camera pull-back stops */
+var tw=null;
+function still(){var v=view;if(tw&&tw.an.playState==='running'){var p=tw.an.effect.getComputedTiming().progress||0,a=tw.a,b=tw.v;
+  v={z:a.z+(b.z-a.z)*p,x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p}}
+ box.getAnimations().forEach(function(a){if(a.effect.composite!=='add')a.cancel()});if(zv)zv.getAnimations().forEach(function(a){a.cancel()});tw=null;setV(v)}
+function go(v,ms,ease,done){still();var a=view;setV(v);
+ var an=box.animate([{transform:tf(a)},{transform:tf(v)}],{duration:calm.matches?1:ms,easing:ease});
+ if(zv)zv.animate([{transform:ctf(a)},{transform:ctf(v)}],{duration:calm.matches?1:ms,easing:ease});tw={a:a,v:v,an:an};if(done)an.onfinish=done}
+function lift(){return st.getBoundingClientRect().width/st.offsetWidth}   // the panel's own hover/dwell lift (1–1.012), read off the panel (the press dip is on the box)
+function fit(){var B=box.getBoundingClientRect(),S=frontCard().querySelector('.mac-screen').getBoundingClientRect(),k=B.width/box.offsetWidth,m=10,   // front screen, box-local
+ W=box.offsetWidth,H=box.offsetHeight,sx=(S.left-B.left)/k,sy=(S.top-B.top)/k,sw=S.width/k,sh=S.height/k,z=Math.min((W-2*m)/sw,(H-2*m)/sh);
+ return {z:z,x:(W-sw*z)/2-sx*z,y:(H-sh*z)/2-sy*z}}
+function clampV(v,soft){var W=box.offsetWidth,H=box.offsetHeight;   // the zoomed view always covers the panel; soft = a rubber band while held
+ function c(a,n){var lo=n-n*v.z;if(lo>0)return lo/2;return a<lo?(soft?lo-(lo-a)*.35:lo):a>0?(soft?a*.35:0):a}
+ return {z:v.z,x:c(v.x,W),y:c(v.y,H)}}
+function openZoom(){zoomed=true;stopHint();st.classList.add('zoomed');box.style.transformOrigin='0 0';zf=fit();ZM=Math.max(2.5,zf.z*1.5);
+ var card=frontCard(),M=card.querySelector('.mac-media'),B=box.getBoundingClientRect(),R=M.getBoundingClientRect(),k=B.width/box.offsetWidth;
+ zr={x:(R.left-B.left)/k,y:(R.top-B.top)/k};
+ var c=document.createElement('div');c.className='ba-zv';c.setAttribute('aria-hidden','true');
+ c.style.cssText='left:'+box.offsetLeft+'px;top:'+box.offsetTop+'px;width:'+(R.width/k*ZM)+'px;opacity:0;transform:'+ctf(view);
+ var cm=M.cloneNode(true);cm.style.opacity='';c.appendChild(cm);st.appendChild(c);zv=c;zcard=card;
+ var ov=M.querySelector('video'),cv=cm.querySelector('video');
+ function show(){if(zv!==c)return;c.style.opacity='';card.style.visibility='hidden'}
+ if(cv&&ov){cv.removeAttribute('poster');cv.muted=true;cv.addEventListener('loadeddata',function(){try{cv.currentTime=ov.currentTime}catch(e){}var p=cv.play();p&&p.catch&&p.catch(function(){});cv.addEventListener('seeked',show,{once:true});setTimeout(show,400)},{once:true});cv.load()}
+ else{var im=cm.querySelector('img.poster');if(im&&!im.complete)im.addEventListener('load',show,{once:true});else requestAnimationFrame(show)}
  if(!zb){zb=document.createElement('button');zb.type='button';zb.className='ba-zout';zb.setAttribute('aria-label','Zoom out');
   zb.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g transform="translate(.64 .64)"><circle cx="8.5" cy="8.5" r="5.75"/><path d="M12.75 12.75L17 17M6 8.5h5"/></g></svg>';
   zb.addEventListener('click',function(e){e.stopPropagation();zoomOut()});st.appendChild(zb)}
  sc.setAttribute('aria-label','Zoom out')}
-function zoomOut(){if(!zoomed)return;zoomed=false;st.classList.remove('zoomed');if(zv){zv.remove();zv=null}if(zcard){zcard.style.visibility='';zcard=null}
- var a=box.getAnimations()[0],cur=a?getComputedStyle(box).transform:'none';box.getAnimations().forEach(function(x){x.cancel()});
- box.animate([{transform:cur},{transform:'none'}],{duration:calm.matches?1:420,easing:'cubic-bezier(.4,0,.2,1)'});sc.setAttribute('aria-label',front==='after'?'Show Before in front':'Show After in front')}
+function zoomFront(){if(zoomed){zoomOut();return}openZoom();go({z:zf.z,x:zf.x,y:zf.y},520,ZE)}
+function zoomOut(){if(!zoomed)return;zoomed=false;Z=Q=null;st.classList.remove('zoomed');if(zv){zv.remove();zv=null}if(zcard){zcard.style.visibility='';zcard=null}
+ go({z:1,x:0,y:0},420,'cubic-bezier(.4,0,.2,1)',function(){if(!zoomed)box.style.transformOrigin=''});sc.setAttribute('aria-label',front==='after'?'Show Before in front':'Show After in front')}
+/* a zoom gesture (fingers, trackpad pinch): the content point under its centre stays under it */
+function zStart(src,cx,cy){if(Z)return Z.src===src;still();var k=lift(),P=st.getBoundingClientRect(),ox=P.left+k*(st.clientLeft+box.offsetLeft),oy=P.top+k*(st.clientTop+box.offsetTop);   // the box's resting top-left on screen
+ Z={src:src,s:1,k:k,ox:ox,oy:oy,z0:view.z,px:((cx-ox)/k-view.x)/view.z,py:((cy-oy)/k-view.y)/view.z};return true}
+function zMove(cx,cy,s){var z=Z.z0*s;if(!zoomed){if(z<=1.02)return;openZoom()}   // a pinch IN from rest changes nothing
+ z=z<1?1-(1-z)*.4:z>ZM?Math.min(ZM*1.08,ZM+(z-ZM)*.25):z;
+ setV(clampV({z:z,x:(cx-Z.ox)/Z.k-Z.px*z,y:(cy-Z.oy)/Z.k-Z.py*z},true))}
+function settle(){Z=null;if(!zoomed)return;if(view.z<1.1){zoomOut();return}go(clampV({z:Math.min(view.z,ZM),x:view.x,y:view.y}),300,ZE)}
+/* trackpad pinch on a laptop = ctrl+wheel (Chrome, Firefox, Edge) or gesture events (Safari); only while the pointer is over the widget */
+var wzT=0;
+st.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();if(!zStart('wheel',e.clientX,e.clientY))return;
+ Z.s*=Math.exp(-e.deltaY*(e.deltaMode?.05:.01));zMove(e.clientX,e.clientY,Z.s);clearTimeout(wzT);wzT=setTimeout(function(){if(Z&&Z.src==='wheel')settle()},200)},{passive:false});
+st.addEventListener('gesturestart',function(e){e.preventDefault();if(!touching)zStart('gesture',e.clientX,e.clientY)},{passive:false});   // iOS: fingers drive it (touch below); this only stops the page zoom
+st.addEventListener('gesturechange',function(e){e.preventDefault();if(Z&&Z.src==='gesture')zMove(e.clientX,e.clientY,e.scale)},{passive:false});
+st.addEventListener('gestureend',function(e){e.preventDefault();if(Z&&Z.src==='gesture')settle()},{passive:false});
 addEventListener('resize',function(){if(zoomed&&box.clientWidth!==lw)zoomOut()});
 sc.addEventListener('click',function(e){if(performance.now()-lastTouchEnd<700)return;if(zoomed){zoomOut();return}if(e.clientX&&onFront(e.clientX,e.clientY)){stopHint();zoomFront();return}swap(1)});
 sc.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();swap(1)}});
@@ -2501,7 +2556,7 @@ st.addEventListener('pointerleave',function(){setCap(false)});
 function centre(r){var y0=scrollY,to=Math.max(0,y0+r.top+r.height/2-innerHeight/2),t0=0;cancelAnimationFrame(glide);
  if(calm.matches){scrollTo({top:to,behavior:'instant'});return}
  glide=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/350);scrollTo({top:y0+(to-y0)*inout(k),behavior:'instant'});if(k<1)glide=requestAnimationFrame(f)})}
-sc.addEventListener('wheel',function(e){var now=performance.now();
+sc.addEventListener('wheel',function(e){var now=performance.now();if(e.ctrlKey)return;   // a trackpad pinch: the zoom above takes it
  /* LIGHT OR HARD, ALWAYS ONE STEP (her 2026-11-25: "even if I lightly scroll, it should move from before to after. Sometimes I have to
     scroll really hard and it's not working ... I just need it to work lightly for one and hard for one. Always."): a page scroll still
     running (wheel events under 90ms apart) sweeps past as before (never a trap), but a NEW scroll that starts over the panel is the
@@ -2512,6 +2567,7 @@ sc.addEventListener('wheel',function(e){var now=performance.now();
   setCap(true);var r=st.getBoundingClientRect();
   if(r.top<0||r.bottom>innerHeight)centre(r)}
  e.preventDefault();
+ if(zoomed){if(!Z){still();var k=lift(),u=e.deltaMode?16:1;setV(clampV({z:view.z,x:view.x-e.deltaX*u/k,y:view.y-e.deltaY*u/k}))}return}   // zoomed: two fingers on the trackpad move around the close-up
  var hz=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=hz?e.deltaX:e.deltaY;if(e.deltaMode)d*=16;var m=Math.abs(d),sg=(d<0?-1:1)*(hz?2:1);
  /* a NEW swipe is any of: a gap (≥60ms and ≥3× this gesture's usual spacing: momentum arrives every frame, fingers landing stop it; a
     busy page that delivers events slowly raises the bar instead of splitting one flick into many), a turn of direction, or the deltas
@@ -2534,15 +2590,28 @@ sc.addEventListener('wheel',function(e){var now=performance.now();
 var T={},peekA=0,hold=0,TAN30=.577;
 function peek(to){if(calm.matches)return;cancelAnimationFrame(peekA);var a=hoff,t0=0;
  peekA=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/260);hoff=a+(to-a)*inout(k);render();if(k<1)peekA=requestAnimationFrame(f)})}
-sc.addEventListener('touchstart',function(e){var p=e.touches[0],now=performance.now();
+/* TWO FINGERS (her 2026-11-25): spread zooms in, pinch goes back; from the second finger on, this touch is the zoom's only (no flip, no
+   tap, no page scroll or page zoom). While zoomed one finger moves around the close-up; a tap still zooms out */
+function two(t){return {x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2,d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1}}
+sc.addEventListener('touchstart',function(e){var p=e.touches[0],now=performance.now();touching=true;Q=null;
+ if(e.touches.length>1){clearTimeout(hold);if(T.peeked){T.peeked=false;peek(0)}T.multi=true;
+  document.dispatchEvent(new Event('pointercancel'));return}   // the touch is a gesture now: the press dip (press.js) lets go, as when the browser takes a touch
  T={x:p.clientX,y:p.clientY,t:now,lock:null,moved:0,caught:now-pageS<120,peeked:false};clearTimeout(hold);
+ if(zoomed){still();return}
  if(!T.caught)hold=setTimeout(function(){if(!T.lock&&T.moved<10&&!busy){T.peeked=true;peek(PI*.15)}},400)},{passive:true});
 sc.addEventListener('touchmove',function(e){var p=e.touches[0],dx=p.clientX-T.x,dy=p.clientY-T.y;T.moved=Math.max(T.moved,Math.hypot(dx,dy));
- if(!T.lock&&T.moved>=10){T.lock=Math.abs(dy)<=Math.abs(dx)*TAN30?'h':'v';clearTimeout(hold);if(T.peeked){T.peeked=false;peek(0)}
+ if(e.touches.length>1){T.multi=true;if(!e.cancelable)return;e.preventDefault();var m=two(e.touches);   // a page scroll already under way keeps the page's
+  if(!Z){if(!zStart('touch',m.x,m.y))return;Z.d0=m.d}if(Z.src==='touch')zMove(m.x,m.y,m.d/Z.d0);return}
+ if(zoomed){if(e.cancelable)e.preventDefault();var k=lift();if(!Q){still();Q={x:p.clientX,y:p.clientY,v:view}}
+  else setV(clampV({z:Q.v.z,x:Q.v.x+(p.clientX-Q.x)/k,y:Q.v.y+(p.clientY-Q.y)/k},true));return}
+ if(T.multi){if(e.cancelable)e.preventDefault();return}   // the finger left after a pinch that never zoomed: nothing
+ if(!T.lock&&T.moved>=10){T.lock=Math.abs(dy)<=Math.abs(dx)?'h':'v';   /* her 2026-11-30 "sometimes the swiping doesn't work ... do I have to swipe at an angle?": sideways = anything flatter than 45° (it was 30°, so a natural thumb arc scrolled the page instead) */clearTimeout(hold);if(T.peeked){T.peeked=false;peek(0)}
   if(T.lock==='h'&&!T.caught){stopHint();swap(dx<0?1:-1)}}
  if(T.lock==='h'&&e.cancelable)e.preventDefault()},{passive:false});   // locked sideways: the page holds still for this touch
 function tend(e){var now=performance.now();clearTimeout(hold);lastTouchEnd=now;if(T.peeked){T.peeked=false;peek(0)}
- if(zoomed){if(!T.lock&&T.moved<10)zoomOut();return}
+ Q=null;if(e&&e.touches&&e.touches.length){if(Z&&Z.src==='touch'&&e.touches.length<2)Z=null;return}   // fingers still down: the one left pans
+ touching=false;if(T.multi||Z){T.multi=false;settle();return}
+ if(zoomed){if(!T.lock&&T.moved<10)zoomOut();else settle();return}
  if(!T.lock&&!T.caught&&now-T.t<200&&T.moved<10){var p=e&&e.changedTouches&&e.changedTouches[0];if(p&&onFront(p.clientX,p.clientY)){stopHint();zoomFront();return}stopHint();swap(1)}}
 sc.addEventListener('touchend',tend,{passive:true});sc.addEventListener('touchcancel',function(){T.caught=true;tend()},{passive:true});
 var dwell=0,coarse=matchMedia('(pointer:coarse)');
@@ -2593,31 +2662,30 @@ setInterval(wake,2000);document.addEventListener('visibilitychange',wake);addEve
 // the screen edge nearest that clip, clear of the nav and the day/night toggle. It follows the finger: flicked or dragged far enough sideways
 // (or back toward its edge) it flies off with the flick's speed, otherwise it springs back. A tap sends it back to its edge; 6s, it leaves alone.
 var told=false,T=null,Tt=0;
+// HANGS UNDER THE HEADER (her 2026-12-01: "it should be attached to the bottom of the header. So if the header goes up, the low power mode
+// icon thingy also moves up as well too, but it doesn't disappear unless someone swipes it out of the screen ... unless I literally touch it
+// and then flip it up"): it always sits under the nav, rides up to the top of the screen when the nav hides and back down when it returns,
+// never leaves by itself or on a tap, and only a flick UP sends it away. A second press while it shows gives it a small nod.
 document.addEventListener('click',function(e){var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){var v=vs[i];if(!done.has(v))continue;
  var r=(v.closest('.mac-screen,.phone-screen,.v-stage,.fw-stage')||v).getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){window.__vLPM(v,true);return}}});
-window.__vLPM=function(v,pressed){var now=Date.now();if(now-Tt<400)return;if(!pressed&&told)return;told=true;Tt=now;if(T)T.__kill();
- var f=v&&(v.closest('.mac-screen,.phone-screen,.v-stage,.fw-stage')||v).getBoundingClientRect(),top=!!f&&f.height>0&&(f.top+f.height/2)<innerHeight/2,sgn=top?-1:1;
+window.__vLPM=function(v,pressed){var now=Date.now();if(now-Tt<400)return;if(!pressed&&told)return;told=true;Tt=now;
+ if(T){T.animate&&T.animate([{transform:'translateY(0)'},{transform:'translateY(7px)'},{transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.9,.3,1.3)'});return}
  var t=document.createElement('div');t.className='v-lpm';t.setAttribute('role','status');
- t.innerHTML='<span>Turn off <svg viewBox="0 0 30 14" width="30" height="14" aria-label="Low Power Mode"><rect x="1" y="1" width="24" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="3" y="3" width="13" height="8" rx="1.8" fill="#ffd60a"/><path d="M27 5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg> Low Power Mode</span> <span>for best experience</span>';   /* two pieces: if it has to wrap, it breaks top-heavy */
- if(top){var n=document.querySelector('nav.pill'),nr=n&&n.getBoundingClientRect();t.style.top=(nr&&nr.bottom>0&&getComputedStyle(n).visibility!=='hidden'&&+getComputedStyle(n).opacity>.1?nr.bottom+8+'px':'calc(env(safe-area-inset-top) + 12px)')}
- else{var g=document.querySelector('.lt-toggle'),gr=g&&getComputedStyle(g).position==='fixed'&&g.getBoundingClientRect();t.style.bottom=gr&&gr.height&&gr.top<innerHeight-1?Math.max(20,innerHeight-gr.top+8)+'px':'calc(20px + env(safe-area-inset-bottom))'}
+ t.innerHTML='<span>Turn off <svg viewBox="0 0 30 14" width="30" height="14" aria-label="Low Power Mode"><rect x="1" y="1" width="24" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="3" y="3" width="13" height="8" rx="1.8" fill="#ffd60a"/><path d="M27 5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg> Low Power Mode</span> <span>for best experience</span>';
  document.body.appendChild(t);T=t;
- var tr0=t.getBoundingClientRect(),H=top?tr0.bottom+12:innerHeight-tr0.top+12,dx=0,dy=0,timer=0,p=null;
- function set(x,y,tr){t.style.transition=tr||'none';t.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';t.style.opacity=String(1-Math.min(1,Math.abs(x)/innerWidth))}
- function out(x,y,d){clearTimeout(timer);set(x,y,'transform '+d+'s cubic-bezier(.25,.7,.35,1),opacity '+d+'s');setTimeout(function(){t.remove();if(T===t)T=null},d*1000+60)}
- function arm(){clearTimeout(timer);timer=setTimeout(function(){out(0,sgn*H,.45)},6000)}
- t.__kill=function(){clearTimeout(timer);t.remove()};
- var RM=matchMedia('(prefers-reduced-motion:x-never)').matches;
- set(0,sgn*H);void t.offsetWidth;set(0,0,RM?'none':'transform .55s cubic-bezier(.2,.9,.3,1.15)');arm();
- t.addEventListener('pointerdown',function(e){p={x:e.clientX-dx,y:e.clientY-dy,t:e.timeStamp,vx:0,vy:0,m:false};clearTimeout(timer);try{t.setPointerCapture(e.pointerId)}catch(_){}});
- t.addEventListener('pointermove',function(e){if(!p)return;var nx=e.clientX-p.x,ny=e.clientY-p.y;if(!p.m&&Math.abs(nx-dx)+Math.abs(ny-dy)<6)return;p.m=true;
-  var dt=Math.max(8,e.timeStamp-p.t);p.vx=.6*p.vx+.4*(nx-dx)/dt;p.vy=.6*p.vy+.4*(ny-dy)/dt;p.t=e.timeStamp;dx=nx;dy=ny;
-  set(dx,dy*sgn>0?dy:dy*.25)});   /* toward its own edge it follows the finger; away from it, a rubber band */
- function end(){if(!p)return;var q=p;p=null;if(!q.m){out(0,sgn*H,.4);return}
-  var ty=dy*sgn>0?dy:dy*.25;
-  if(Math.abs(dx)>t.offsetWidth*.35||Math.abs(q.vx)>.45){var s=(Math.abs(q.vx)>.2?q.vx:dx)>0?1:-1;out(s*innerWidth,ty+q.vy*100,Math.max(.18,Math.min(.4,(innerWidth-Math.abs(dx))/Math.max(1,Math.abs(q.vx))/1000)))}
-  else if(dy*sgn>t.offsetHeight*.4||q.vy*sgn>.4)out(dx,sgn*H,.3);
-  else{dx=dy=0;set(0,0,'transform .5s cubic-bezier(.2,.9,.3,1.3),opacity .3s');arm()}}
+ var n=document.querySelector('nav.pill'),raf=0,dy=0,p=null;
+ function seat(){var r=n&&n.getBoundingClientRect(),cs=n&&getComputedStyle(n),vis=!!r&&r.bottom>0&&cs.visibility!=='hidden'&&+cs.opacity>.1;
+  t.style.top=vis?'max(calc(env(safe-area-inset-top) + 10px),'+(r.bottom+8).toFixed(1)+'px)':'calc(env(safe-area-inset-top) + 10px)';raf=requestAnimationFrame(seat)}
+ function set(y,tr){t.style.transition=tr||'none';t.style.transform='translateY('+y.toFixed(1)+'px)'}
+ function gone(){cancelAnimationFrame(raf);t.remove();if(T===t)T=null}
+ function up(d){set(-(t.getBoundingClientRect().bottom+12),'transform '+d+'s cubic-bezier(.25,.7,.35,1)');setTimeout(gone,d*1000+60)}
+ t.__kill=gone;
+ seat();set(-(t.getBoundingClientRect().bottom+12));void t.offsetWidth;set(0,'transform .55s cubic-bezier(.2,.9,.3,1.15)');
+ t.addEventListener('pointerdown',function(e){p={y:e.clientY-dy,t:e.timeStamp,vy:0,m:false};try{t.setPointerCapture(e.pointerId)}catch(_){}});
+ t.addEventListener('pointermove',function(e){if(!p)return;var ny=e.clientY-p.y;if(!p.m&&Math.abs(ny-dy)<6)return;p.m=true;
+  var dt=Math.max(8,e.timeStamp-p.t);p.vy=.6*p.vy+.4*(ny-dy)/dt;p.t=e.timeStamp;dy=ny;set(dy<0?dy:dy*.25)});   /* up follows the finger; down is a rubber band */
+ function end(){if(!p)return;var q=p;p=null;if(!q.m)return;
+  if(dy<-t.offsetHeight*.4||q.vy<-.4){dy=0;up(.3)}else{dy=0;set(0,'transform .5s cubic-bezier(.2,.9,.3,1.3)')}}
  t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end)}})()</script>
 <style>.v-lpm{position:fixed;left:0;right:0;margin:0 auto;z-index:2147483000;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 5px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;padding:12px 18px;border-radius:24px;
 background:rgba(22,26,36,.92);color:#fff;font:500 14px/1 -apple-system,system-ui,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;will-change:transform}

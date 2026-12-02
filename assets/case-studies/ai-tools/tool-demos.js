@@ -5,7 +5,7 @@
      (label, slider, number field; colour = a folded row that opens to the wheel); click again / double-click to type; the PLANE is
      selectable too (size + colour); ADD TEXT adds copy; RESET; the CHAT is an ALLOW-LIST: fixed replies, "Visual tweaks only.", nothing kept or sent.
    - VIDEO EDITOR: a real editor on her raw zoom-demo recording (see video() below).
-   window.toolDemo.open(id, {name, line, from}). Native <dialog>: Esc, focus trap; ✕ / outside click close; focus goes back to `from`.
+   window.toolDemo.open(id, {name, line, from, bare}) (bare: the /demo/<tool> pages; the demo fills the page and never closes). Native <dialog>: Esc, focus trap; ✕ / outside click close; focus goes back to `from`.
    The page behind is blurred under a wash (on ::backdrop, like her gallery); her cursor rides INTO the dialog so it never disappears;
    held knobs SQUISH (window.tasteSquish, taste-sliders.js); Full motion for everyone (the OS Reduce Motion setting is ignored, 2026-11-25). No network, ever. */
 (function () {
@@ -14,7 +14,7 @@
   const still = () => !!(document.body && document.body.classList.contains('rm-mode'));   // only the site's own rm-mode; the OS Reduce Motion setting is ignored (her 2026-11-25 full-motion rule)
   const css = document.createElement('style');
   css.textContent = `
-.td{--bg:#fbfaf7;--tile:#e9e8e3;--card:#fff;--ink:#161a24;--mut:#4f5866;--line:rgba(22,26,36,.16);--ac:#6a91de;--on-ac:#161a24;
+.td{--bg:#fbfaf7;--tile:#e9e8e3;--card:#fff;--ink:#161a24;--mut:#4f5866;--line:rgba(22,26,36,.16);--ac:#6a91de;--on-ac:#161a24;--ann:#3a62ab;--on-ann:#fff;
   position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;box-sizing:border-box;border:0;
   background:transparent;color:var(--ink);overflow:auto;opacity:0;transition:opacity .4s ease;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .td[open]{display:flex}.td.in{opacity:1}
@@ -24,7 +24,7 @@
 .td::backdrop{background:rgba(250,250,248,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;transition:opacity .4s ease}
 .td.in::backdrop{opacity:1}
 html[data-theme=night] .td::backdrop,html[data-look=dark] .td::backdrop{background:rgba(12,13,16,.62)}
-html[data-theme=night] .td,html[data-look=dark] .td{--bg:#121418;--tile:#1b1e24;--card:#23272e;--ink:#f3f4f6;--mut:#a9adb7;--line:rgba(243,244,246,.18);--xb:rgba(255,255,255,.12);--ac:#8fb2f2;--on-ac:#121418}
+html[data-theme=night] .td,html[data-look=dark] .td{--ann:#8fb2f2;--on-ann:#111317;--bg:#121418;--tile:#1b1e24;--card:#23272e;--ink:#f3f4f6;--mut:#a9adb7;--line:rgba(243,244,246,.18);--xb:rgba(255,255,255,.12);--ac:#8fb2f2;--on-ac:#121418}
 /* ONE calm accent, the site's own (her 2026-11-24: "match the colors of my website ... the pink is not doing it for me. The pink and the
    yellow, it's very in my face"; then "can you use a lighter blue"): by day #6a91de, the lightest of her blues that still holds 3:1 on the
    white panels (3.13:1; her ink on it 5.56:1, white on it only 3.13:1, so the ✕ and zoom labels are ink); by night her moon blue #8fb2f2 */
@@ -138,7 +138,50 @@ p.ed-t{font:300 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;max-width:34ch
 .ed-p input.ed-ltr{--tc:#161a24;height:28px;background:var(--lt,linear-gradient(90deg,#000,#888,#fff)) 11px 50%/calc(100% - 22px) 8px no-repeat}
 .ed-p input.ed-ltr::-webkit-slider-thumb{width:22px;height:22px;background:var(--tc);box-shadow:0 0 0 1px rgba(22,26,36,.38)}
 .ed-p input.ed-ltr::-moz-range-thumb{width:22px;height:22px;background:var(--tc);box-shadow:0 0 0 1px rgba(22,26,36,.38)}
-.ed-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ed-acts{display:flex;justify-content:space-between;gap:2px;margin:0 -6px}
+/* the tool row: a drawn icon with its name under it, no pill (her 2026-12-02: "Sometimes people do icons with like a label underneath it for the demo editor situation ... not everything needs to be a pill button"); SNAP and RULERS are switches: on = the icon filled in the accent, off = muted with a slash through it */
+.ed-tool{position:relative;flex:0 1 auto;min-width:44px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0;padding:5px 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease}
+@media (hover:hover){.ed-tool:hover{background:var(--tile)}}.ed-tool:active{background:var(--tile)}.ed-tool:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.ed-tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ed-tool .ed-fill{fill:currentColor;stroke:none}.ed-tool .ed-on-fill{transition:fill .15s ease}.ed-tool[aria-pressed=true] .ed-on-fill{fill:var(--ac)}
+.ed-tool[aria-pressed=false]{color:var(--mut)}.ed-tool .ed-off{display:none}.ed-tool[aria-pressed=false] .ed-off{display:inline}.ed-tool .ed-offh{stroke:var(--card);stroke-width:4.5}
+@media (hover:hover){.ed-tool[aria-pressed=false]:hover .ed-offh{stroke:var(--tile)}}.ed-tool[aria-pressed=false]:active .ed-offh{stroke:var(--tile)}
+/* MOVE / UNDO / CALL OUT (her 2026-12-02: "I should be able to click and drag stuff and, like, move stuff in, like, the editor. There also should be, like, a back arrow thingy in the editor demo, and I thought, you were gonna add a call out thing for it. I just wanna see what it would look like.") */
+.ed-card{position:relative}.ed-card .ed-it{touch-action:none}.ed-it.drag{z-index:3;cursor:grabbing}.ed-it.drag .ed-t,.ed-it.drag img{cursor:grabbing}
+.ed-p{position:relative}.ed-u{position:absolute;top:10px;right:10px;border:0;background:var(--tile);color:var(--ink);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:var(--btn)}.ed-u:disabled{opacity:.4;cursor:default;box-shadow:none}.ed-u svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ed-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}.ed-lines path{stroke:var(--ann);stroke-width:1.5;fill:none}.ed-lines circle{fill:var(--ann)}
+.ed-card .ed-co{position:absolute;z-index:2}.ed-card .ed-co .ed-cp{display:block;font:600 13px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:0;color:var(--on-ann);background:var(--ann);padding:8px 12px;border-radius:999px;white-space:nowrap;max-width:none}
+/* the panel's label and controls start under the UNDO with even space (her 2026-12-02: "all the other stuff needs to move down a little bit because it's kind of crashing into each other at the top with the undo button"): undo 10px + 36px, then 10px */
+.ed .ed-p{padding-top:56px}
+/* RULERS, GUIDES, SNAP, LOCK (her 2026-12-02: "I should have guidelines that I can move. I should have a ruler ... if I hover over a ruler, I can hide the ruler ... if the ruler is hidden, I need to find a way to get the ruler out again ... lock things in place ... remove lock if I don't want it to auto snap").
+   The rulers sit in the card's own top + left padding (28px, phones too), so they never cover a piece or its ✕ */
+.ed .ed-card.ed-card{padding-top:28px;padding-left:28px}
+.ed-ru{position:absolute;z-index:4;background:var(--card);color:var(--mut);touch-action:none;overflow:hidden;border-radius:inherit}
+.ed-rt{z-index:5;top:0;left:0;right:0;height:14px;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:inset 0 -1px 0 var(--line);cursor:s-resize}
+.ed-rl{top:0;bottom:0;left:0;width:14px;border-top-right-radius:0;border-bottom-right-radius:0;box-shadow:inset -1px 0 0 var(--line);cursor:e-resize}
+.ed-ru svg{position:absolute;top:0;left:0;display:block;pointer-events:none}.ed-ru path{stroke:currentColor;stroke-width:1;fill:none;opacity:.6}
+.ed-ru text{font:500 10px 'Plus Jakarta Sans',system-ui,sans-serif;fill:currentColor}
+.ed-rh{position:absolute;border:0;margin:0;padding:0 7px;background:var(--ink);color:var(--card);font:600 12px/14px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;border-radius:999px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.ed-rt .ed-rh{top:0;right:14px}.ed-rl .ed-rh{bottom:14px;left:0;padding:7px 0;writing-mode:vertical-rl;transform:rotate(180deg)}
+@media (hover:hover){.ed-ru:hover .ed-rh{opacity:1;pointer-events:auto}}.ed-ru.show .ed-rh{opacity:1;pointer-events:auto}
+.ed-card.no-ru .ed-ru{display:none}
+.ed-rc{display:none;position:absolute;top:-12px;left:-12px;z-index:5;width:24px;height:24px;border:0;border-radius:50%;padding:0;background:var(--tile);color:var(--ink);box-shadow:var(--btn);cursor:pointer}
+.ed-rc::before{content:'';position:absolute;inset:-8px}.ed-card.no-ru .ed-rc{display:grid;place-items:center}
+.ed-rc svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.ed-g{position:absolute;z-index:0;background:var(--ann);touch-action:none}.ed-g::before{content:'';position:absolute;inset:-6px}
+.ed-g.h{left:0;right:0;height:1px;cursor:row-resize}.ed-g.v{top:0;bottom:0;width:1px;cursor:col-resize}.ed-g.out{opacity:.3}
+.ed-gn{position:absolute;z-index:6;pointer-events:none;background:var(--ann);color:var(--on-ann);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:2px 5px;border-radius:4px}
+.ed-sl{position:absolute;z-index:3;pointer-events:none}.ed-sl.x{top:0;bottom:0;border-left:1px dashed var(--ac)}.ed-sl.y{left:0;right:0;border-top:1px dashed var(--ac)}
+.ed-lk{position:absolute;top:-12px;left:-12px;width:24px;height:24px;border-radius:50%;border:0;padding:0;background:var(--tile);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.ed-lk::before{content:'';position:absolute;inset:-4px}.ed-lk[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ed-lk svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ed-it:hover .ed-lk,.ed-it.sel .ed-lk,.ed-it:focus-within .ed-lk,.ed-it[data-lock] .ed-lk{opacity:1;pointer-events:auto}.ed-pic .ed-lk{z-index:1}
+/* bendable callout lines (her 2026-12-02: "hover over the line of the callout ... I can add a curve point ... drag each of these curve points ... double click on a circle, then I can delete the curve point") */
+.ed-lines{touch-action:none}.ed-lines .ed-cv{fill:#fff;stroke:var(--ann);stroke-width:1.5}.ed-lines .ed-cvh{fill:transparent;pointer-events:all;cursor:grab}
+.ed-lines .ed-gh{fill:#fff;stroke:var(--ann);stroke-width:1.5;opacity:.7}.ed-lines .ed-cv.on{fill:var(--ann)}
+.ed-lines path.ed-hdl{stroke-width:1}.ed-lines path.ed-hdl.brk{stroke-dasharray:3 2}.ed-lines .ed-he{fill:#fff;stroke:var(--ann);stroke-width:1.5}.ed-lines .ed-heh{fill:transparent;pointer-events:all;cursor:grab}
+.ed-bk{position:absolute;z-index:6;margin:0;border:0;height:24px;padding:0 9px;border-radius:6px;background:var(--ann);color:var(--on-ann);font:600 12px/24px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation}
+.ed-bk::before{content:'';position:absolute;inset:-6px -2px}.ed-card.on-line{cursor:copy}
 /* her editor's DOCK chat: full width under the card and the panel (her 2026-11-23: "a chat box where you can type stuff into Claude") */
 .ed-chat{grid-area:chat;min-width:0;background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ed-msgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -152,8 +195,6 @@ p.ed-t{font:300 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;max-width:34ch
 .ed-ask button{position:relative;flex:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--card);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;cursor:pointer}
 /* her dot cursor sits ON the knob while she drags a colour: over a colour control it takes the applied colour (with the same rings), so what's under the pointer is never the wrong colour */
 .td.td-tint #dc .dc-body{background:var(--td-c)!important;box-shadow:none}   /* no ring of its own: on the knob it melts into one solid disc of the colour */
-.ed-r{position:relative;align-self:flex-start;border:0;background:var(--tile);color:var(--ink);min-height:36px;border-radius:999px;padding:9px 18px;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.ed-a{position:relative;border:0;background:var(--ink);color:var(--card);min-height:36px;border-radius:999px;padding:9px 18px;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 /* taste sliders */
 .td-ts{aspect-ratio:16/10}
 /* VIDEO EDITOR (her 2026-11-23: "The video editor doesn't have any of the normal functionality of a video editor ... I need the high-fi
@@ -274,7 +315,7 @@ html[data-theme=night] .vx-z .r,html[data-look=dark] .vx-z .r{background:rgba(18
    below with a grabber, headed by a chip in the same blue as the selected text; a knob moved makes the selected text pulse */
 @media (max-width:700px){
 .td-stage{overflow:clip}
-.td .ed-card{--ink:#161a24;--mut:#4f5866;--card:#fff;padding:20px 22px;border-radius:18px;background-color:#efeee9;background-image:radial-gradient(rgba(22,26,36,.16) 1px,transparent 1.3px);background-size:14px 14px;box-shadow:inset 0 0 0 1px rgba(22,26,36,.07),var(--lift)}   /* the canvas stays cream at night, so its words keep the day ink (night ink #f3f4f6 on #efeee9 was 1.06:1; #161a24 is 15:1, #4f5866 6.2:1) */
+.td .ed-card{--ink:#161a24;--mut:#4f5866;--card:#fff;--ann:#3a62ab;--on-ann:#fff;padding:20px 22px;border-radius:18px;background-color:#efeee9;background-image:radial-gradient(rgba(22,26,36,.16) 1px,transparent 1.3px);background-size:14px 14px;box-shadow:inset 0 0 0 1px rgba(22,26,36,.07),var(--lift)}   /* the canvas stays cream at night, so its words keep the day ink (night ink #f3f4f6 on #efeee9 was 1.06:1; #161a24 is 15:1, #4f5866 6.2:1) */
 /* THE CUBBY (her 2026-11-24: "it feels odd to have something so starkly disappear under the canvas ... or its own little cubby"): the canvas
    is no longer pinned with the knobs sliding under it. Canvas, controls and chat fit the screen together; the controls' sheet is only as
    tall as the room left (--ed-max, measured in editor()), and when one control is taller than that (the colour wheel on a small phone) it
@@ -303,9 +344,9 @@ html[data-theme=night] .td,html[data-look=dark] .td{--hi:rgba(255,255,255,.07);-
 .ed-card{box-shadow:inset 0 1px 0 var(--hi),var(--lift)}
 .ed-n,.ed-cx,.ed-ask input{box-shadow:var(--sunk)}
 .vx-mon{box-shadow:0 0 0 1px var(--line),var(--rise)}
-.ed-a,.ed-r,.ed-ask button,.ed-t.ed-b,.vx-b:not(:disabled),.vx-li{box-shadow:var(--btn);transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease,opacity .15s ease}
+.ed-ask button,.ed-t.ed-b,.vx-b:not(:disabled),.vx-li{box-shadow:var(--btn);transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease,opacity .15s ease}
 .vx-b:hover:not(:disabled),.vx-li:hover{box-shadow:inset 0 0 0 999px var(--hov),var(--btn)}
-.ed-a:active,.ed-r:active,.ed-ask button:active,.vx-b:active:not(:disabled),.vx-li:active,.ed-cx:active{transition-duration:80ms;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}   /* the dip itself = press.js, the one press on every page */
+.ed-ask button:active,.vx-b:active:not(:disabled),.vx-li:active,.ed-cx:active{transition-duration:80ms;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}   /* the dip itself = press.js, the one press on every page */
 .ed-p input[type=range]::-webkit-slider-thumb,.vx input[type=range]::-webkit-slider-thumb,.vx-ph i{box-shadow:var(--knob)}
 .ed-p input[type=range]::-moz-range-thumb,.vx input[type=range]::-moz-range-thumb{box-shadow:var(--knob)}
 .ed-p input.ed-ltr::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(22,26,36,.38),inset 0 0 0 1px rgba(255,255,255,.35),var(--knob)}
@@ -323,7 +364,7 @@ html[data-theme=night] .td,html[data-look=dark] .td{--hi:rgba(255,255,255,.07);-
   dg.innerHTML = `<button type="button" class="td-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="td-in"><div class="td-stage"></div><div class="td-cap"><i>My AI tools</i><b></b><span></span></div></div>`;
   const stage = dg.querySelector('.td-stage');
-  let from = null, closing = 0, dc = null, dcHome = null;
+  let from = null, closing = 0, dc = null, dcHome = null, bare = false;   // bare: a /demo/<tool> page, where the demo IS the page and never closes
   const add = () => { if (!dg.isConnected) document.body.appendChild(dg); };
 
   /* the DOCK CHAT, one for both demos (her 2026-11-24: "I don't know if it should be called Claude. It should be more of a chat"): her
@@ -345,8 +386,8 @@ html[data-theme=night] .td,html[data-look=dark] .td{--hi:rgba(255,255,255,.07);-
 <div class="ed-it ed-pic" tabindex="0" role="button" aria-label="Paper plane" style="--pm:url(${A}taste-plane.png)"><img src="${A}taste-plane.png" alt="" width="640" height="389"><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button></div>
 <div class="ed-it"><h3 class="ed-t" tabindex="0">Hi, I'm Madhu</h3><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button></div>
 <div class="ed-it"><p class="ed-t" tabindex="0">Architecture taught me how to guide people with design.</p><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button></div>
-<div class="ed-it"><span class="ed-t ed-b" tabindex="0">SAY HEY!</span><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button></div></div>
-<div class="ed-p"><h4 class="ed-ph"></h4><div class="ed-rows"></div><div class="ed-acts"><button type="button" class="ed-a" data-hand="ADD TEXT">ADD TEXT</button><button type="button" class="ed-r" data-hand="RESET">RESET</button></div></div>
+<div class="ed-it"><span class="ed-t ed-b" tabindex="0">SAY HEY!</span><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button></div><svg class="ed-lines" aria-hidden="true"></svg></div>
+<div class="ed-p"><h4 class="ed-ph"></h4><div class="ed-rows"></div><div class="ed-acts"><button type="button" class="ed-tool ed-ta" data-hand="ADD TEXT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h10M9 5.5V18M17.5 12.5v7M14 16h7"/></svg><span>ADD TEXT</span></button><button type="button" class="ed-tool ed-tc" data-hand="CALL OUT"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ed-fill" cx="5.5" cy="18.5" r="1.9"/><path d="M7 17l4.5-4.5"/><rect x="11" y="4" width="10" height="7" rx="3.5"/></svg><span>CALL OUT</span></button><button type="button" class="ed-tool ed-ts" data-hand="SNAP" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ed-on-fill" d="M6 4.5V12a6 6 0 0 0 12 0V4.5h-3.5V12a2.5 2.5 0 0 1-5 0V4.5z"/><path d="M6 8h3.5M14.5 8H18"/><path class="ed-off ed-offh" d="M4.5 19.5l15-15"/><path class="ed-off" d="M4.5 19.5l15-15"/></svg><span>SNAP</span></button><button type="button" class="ed-tool ed-tr" data-hand="RULERS" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ed-on-fill" d="M4.5 4.5h15V9H9v10.5H4.5z"/><path d="M12.5 4.5v2.2M16 4.5v2.2M4.5 12.5h2.2M4.5 16h2.2"/><path class="ed-off ed-offh" d="M4.5 19.5l15-15"/><path class="ed-off" d="M4.5 19.5l15-15"/></svg><span>RULERS</span></button><button type="button" class="ed-tool ed-tx" data-hand="RESET"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v3.7h3.7"/></svg><span>RESET</span></button><button type="button" class="ed-u" data-hand="UNDO" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.65 2.68l-3 3 3 3M2.65 5.68h7.25a3.5 3.5 0 0 1 0 7H7.15"/></svg></button></div></div>
 ${CHAT}</div>`;
   /* THE DOCK CHAT, an allow-list (her 2026-11-23: "if it's not like a visual tweak, just say no"; and, on the first cut's list of
      examples, "there's so many different things that we could visually tweak and adjust for taste"). It understands what her editor's
@@ -470,7 +511,7 @@ ${CHAT}</div>`;
     host.innerHTML = ED;
     const root = host.firstElementChild;   // fresh listeners per open / RESET (the stage is reused, so never stack them on it)
     const card = root.querySelector('.ed-card'), p = root.querySelector('.ed-p'), rows = p.querySelector('.ed-rows'), ph = p.querySelector('.ed-ph');
-    const pic = root.querySelector('.ed-pic'), img = pic.querySelector('img');
+    let pic = root.querySelector('.ed-pic'), img = pic.querySelector('img');
     let sel = null, wh = null, lt = null, one = 0;   // sel: a text (.ed-t), the plane (.ed-pic) or the card; one: the control shown on phones
     const kind = t => t === card ? 'card' : t === pic ? 'plane' : t.classList.contains('ed-b') ? 'button' : 'text';
     const label = t => !t ? 'Nothing selected' : t === card ? 'Card' : t === pic ? 'Plane' : t.classList.contains('ed-b') ? 'Button' : t.tagName === 'H3' ? 'Heading' : 'Text';
@@ -547,9 +588,191 @@ ${CHAT}</div>`;
       else if (key === 'ls') sel.style.letterSpacing = v + 'px'; else if (key === 'lh') sel.style.lineHeight = v; else if (key === 'ws') sel.style.wordSpacing = v + 'px';
       else if (key === 'br') sel.style.borderRadius = v + 'px'; else if (key === 'pad') card.style.padding = v + 'px'; else if (key === 'ps') img.style.width = v + 'px';
       else if (key === 'tl' && wh) wh.setL(v / 100);
-      sync();
+      sync(); wire();
     }
     // (the pulse that beat round the selected text while a knob moved is gone: her 2026-11-24 "The thin steady outline ... The round ✕ ... Yes, don't do 3")
+    /* UNDO: the card as it was when each change began (a slider grabbed, a number field entered, a piece dragged, deleted, added, typed
+       into, called out, or a chat tweak); a snapshot is only kept when it differs from the last one */
+    const hist = [], ub = root.querySelector('.ed-u'), state = () => { const k = card.cloneNode(true); k.querySelectorAll('.ed-gh, .ed-hdl, .ed-bk').forEach(n => n.remove()); k.querySelectorAll('.ed-ru.show, .ed-cv.on').forEach(n => n.classList.remove('show', 'on')); return { h: k.innerHTML, st: card.getAttribute('style') || '' }; };
+    const snap = () => { const s = state(), l = hist[hist.length - 1]; if (!l || l.h !== s.h || l.st !== s.st) hist.push(s); ub.disabled = false; };
+    const undo = () => { const c = state(); while (hist.length && hist[hist.length - 1].h === c.h && hist[hist.length - 1].st === c.st) hist.pop();
+      const s = hist.pop(); ub.disabled = !hist.length; if (!s) return; card.innerHTML = s.h; card.setAttribute('style', s.st);
+      card.querySelectorAll('[contenteditable]').forEach(t => { t.contentEditable = 'false'; }); card.querySelectorAll('.ed-it.sel,.ed-it.drag').forEach(i => i.classList.remove('sel', 'drag'));
+      pic = card.querySelector('.ed-pic'); img = pic && pic.querySelector('img'); selPt = null; select(null); rule(); wire(); };
+    rows.addEventListener('pointerdown', snap, true); rows.addEventListener('focusin', snap, true); rows.addEventListener('keydown', snap, true);
+    /* MOVE: drag any piece on the card (5px before it counts as a drag, so a click still selects); it stays inside the card */
+    let nid = 0, dr = null, moved = 0;
+    /* RULERS + GUIDES + SNAP + LOCK (her 2026-12-02, see the CSS). Guides, locks and curve points live in the card's own HTML, so UNDO
+       (a snapshot of the card) brings them back too; showing the rulers and snapping on/off are settings, not edits, so UNDO leaves them */
+    const RW = 14, EDT = RW + 14, EDL = RW + 14;   // ruler thickness; a piece stops 14px clear of each ruler (room for its lock, top-left, and ✕, top-right)
+    let rulers = true, snapOn = true;
+    const LK = open => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="11.5" width="7" height="5" rx="1.2"/><path d="${open ? 'M10 11.5V8a2 2 0 0 1 4 0' : 'M10 11.5V9.5a2 2 0 0 1 4 0v2'}"/></svg>`;
+    const paintLock = it => { const b = it.querySelector('.ed-lk'), on = !!it.dataset.lock; b.innerHTML = LK(!on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Unlock, let it move' : 'Lock in place'); b.title = on ? 'Locked: click to let it move' : 'Lock in place'; };
+    const kit = it => { if (!it.querySelector('.ed-lk')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ed-lk'; it.querySelector('.ed-x').before(b); } paintLock(it); };
+    function rule() {   // the rulers: a tick every 10px, a number every 50, measured from the card's top-left corner
+      if (!card.querySelector('.ed-rt')) card.insertAdjacentHTML('afterbegin', '<div class="ed-ru ed-rt"><svg aria-hidden="true"></svg><button type="button" class="ed-rh" data-hand="HIDE" aria-label="Hide rulers">HIDE</button></div>'
+        + '<div class="ed-ru ed-rl"><svg aria-hidden="true"></svg><button type="button" class="ed-rh" data-hand="HIDE" aria-label="Hide rulers">HIDE</button></div>'
+        + '<button type="button" class="ed-rc" aria-label="Show rulers" title="Show rulers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15v4.5h-10.5v10.5h-4.5zM9 4.5v2.2M13 4.5v2.2M17 4.5v2.2M4.5 13h2.2M4.5 17h2.2"/></svg></button>');
+      card.classList.toggle('no-ru', !rulers); if (!rulers) return;
+      const w = card.clientWidth, h = card.clientHeight;
+      const draw = (n, top) => { let d = '', t = ''; for (let v = 20; v < n; v += 10) { const L = v % 50 ? 3 : 6; d += top ? `M${v} ${RW}v-${L}` : `M${RW} ${v}h-${L}`;
+        if (!(v % 50) && v < n - 24) t += top ? `<text x="${v + 2}" y="9">${v}</text>` : `<text transform="translate(9 ${v - 2}) rotate(-90)">${v}</text>`; } return `<path d="${d}"/>${t}`; };
+      const st = card.querySelector('.ed-rt svg'), sl = card.querySelector('.ed-rl svg');
+      st.setAttribute('width', w); st.setAttribute('height', RW); st.innerHTML = draw(w, 1);
+      sl.setAttribute('width', RW); sl.setAttribute('height', h); sl.innerHTML = draw(h, 0); }
+    const showRulers = on => { rulers = on; rule(); wire(); paintTools(); };
+    const near = (ts, es) => { let b = null; ts.forEach(t => es.forEach(v => { const d = t - v; if (Math.abs(d) <= 6 && (!b || Math.abs(d) < Math.abs(b.d))) b = { d, t }; })); return b; };
+    const targets = it => { const c = card.getBoundingClientRect(), x = [c.width / 2], y = [c.height / 2];   // what a piece snaps to: guides, the card's centre lines, every other piece's edges + centres
+      card.querySelectorAll('.ed-g').forEach(g => g.classList.contains('h') ? y.push(parseFloat(g.style.top)) : x.push(parseFloat(g.style.left)));
+      card.querySelectorAll('.ed-it:not([hidden])').forEach(o => { if (o === it) return; const r = o.getBoundingClientRect();
+        x.push(r.left - c.left, (r.left + r.right) / 2 - c.left, r.right - c.left); y.push(r.top - c.top, (r.top + r.bottom) / 2 - c.top, r.bottom - c.top); });
+      return { x, y }; };
+    const mark = (ax, s) => { let m = card.querySelector('.ed-sl.' + ax); if (!s) { if (m) m.remove(); return; }   // the brief snap line
+      if (!m) { m = document.createElement('i'); m.className = 'ed-sl ' + ax; card.appendChild(m); } m.style[ax === 'x' ? 'left' : 'top'] = s.t + 'px'; };
+    card.querySelectorAll('.ed-it').forEach(i => { i.dataset.id = ++nid; kit(i); });
+    rule();
+    const paintTools = () => { const sn = root.querySelector('.ed-ts'), ru = root.querySelector('.ed-tr');   // the two switches in the tool row say on / off
+      sn.setAttribute('aria-pressed', String(snapOn)); sn.title = snapOn ? 'Snap is on: pieces snap to guides, the centre and each other' : 'Snap is off: pieces move freely';
+      ru.setAttribute('aria-pressed', String(rulers)); ru.title = rulers ? 'Rulers are showing (Shift+R)' : 'Rulers are hidden (Shift+R)'; };
+    paintTools();
+    card.addEventListener('pointerdown', e => { const it = e.target.closest('.ed-it'); if (!it || e.button || e.target.closest('.ed-x, .ed-lk') || e.target.isContentEditable || it.dataset.lock || pointAt(e) || handleAt(e)) return;
+      const r = it.getBoundingClientRect(), ox = +(it.dataset.dx || 0), oy = +(it.dataset.dy || 0);
+      dr = { it, id: e.pointerId, x: e.clientX, y: e.clientY, ox, oy, l: r.left - ox, r: r.right - ox, t: r.top - oy, b: r.bottom - oy, go: 0 }; });
+    card.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+      if (!dr.go) { if (Math.hypot(dx, dy) < 5) return; dr.go = 1; snap(); try { card.setPointerCapture(e.pointerId); } catch (_) { } dr.it.classList.add('drag'); dr.tg = targets(dr.it); }
+      e.preventDefault(); const c = card.getBoundingClientRect(), k = (v, a, b) => Math.max(a, Math.min(b, v)) || 0;
+      const kx = v => k(v, c.left + EDL - dr.l, Math.max(c.left + EDL - dr.l, c.right - 6 - dr.r)), ky = v => k(v, c.top + EDT - dr.t, Math.max(c.top + EDT - dr.t, c.bottom - 6 - dr.b));
+      let nx = kx(dr.ox + dx), ny = ky(dr.oy + dy), sx = null, sy = null;
+      if (snapOn) { sx = near(dr.tg.x, [dr.l, (dr.l + dr.r) / 2, dr.r].map(v => v + nx - c.left)); sy = near(dr.tg.y, [dr.t, (dr.t + dr.b) / 2, dr.b].map(v => v + ny - c.top));
+        if (sx) nx = kx(nx + sx.d); if (sy) ny = ky(ny + sy.d); }
+      mark('x', sx); mark('y', sy);
+      dr.it.dataset.dx = nx; dr.it.dataset.dy = ny; dr.it.style.translate = nx + 'px ' + ny + 'px'; wire(); });
+    const drop = () => { if (dr && dr.go) { dr.it.classList.remove('drag'); moved = Date.now(); mark('x'); mark('y'); } dr = null; };
+    /* GUIDES: drag out of a ruler (top ruler = a level guide, left ruler = an upright one); drag one to move it, back onto its ruler or off
+       the card to remove it; its position shows while it moves. A tap on a ruler (phones have no hover) shows its HIDE */
+    let gd = null;
+    card.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.ed-rh') || pointAt(e) || handleAt(e)) return; const ru = e.target.closest('.ed-ru'), g = e.target.closest('.ed-g');
+      if (ru || g) gd = { ru, g, h: ru ? ru.classList.contains('ed-rt') : g.classList.contains('h'), id: e.pointerId, x: e.clientX, y: e.clientY, go: 0 }; });
+    card.addEventListener('pointermove', e => { if (!gd || e.pointerId !== gd.id) return;
+      if (!gd.go) { if (Math.hypot(e.clientX - gd.x, e.clientY - gd.y) < 3) return; gd.go = 1; snap(); try { card.setPointerCapture(e.pointerId); } catch (_) { }
+        if (!gd.g) { gd.g = document.createElement('div'); gd.g.className = 'ed-g ' + (gd.h ? 'h' : 'v'); card.querySelector('.ed-rc').after(gd.g); }
+        gd.n = document.createElement('i'); gd.n.className = 'ed-gn'; card.appendChild(gd.n); }
+      e.preventDefault(); const c = card.getBoundingClientRect(), n = gd.h ? c.height : c.width, v = Math.round(gd.h ? e.clientY - c.top : e.clientX - c.left);
+      gd.out = v < (rulers ? RW : 0) || v > n; gd.g.classList.toggle('out', gd.out); gd.g.style[gd.h ? 'top' : 'left'] = Math.max(0, Math.min(n, v)) + 'px';
+      gd.n.textContent = gd.out ? 'REMOVE' : v; gd.n.style.left = (gd.h ? RW + 4 : Math.max(0, Math.min(n - 40, v)) + 4) + 'px'; gd.n.style.top = (gd.h ? Math.max(0, Math.min(n - 20, v)) + 4 : RW + 4) + 'px'; });
+    const gdrop = () => { if (!gd) return; if (gd.go) { if (gd.out) gd.g.remove(); gd.n.remove(); moved = Date.now(); }
+      else if (gd.ru) { const ru = gd.ru; ru.classList.add('show'); clearTimeout(ru.t); ru.t = setTimeout(() => ru.classList.remove('show'), 3000); }
+      gd = null; };
+    card.addEventListener('pointerup', gdrop); card.addEventListener('pointercancel', gdrop);
+    /* CURVE POINTS on a callout line: hover the line, a ghost point shows where one would go; click (or tap) adds it; drag a point to bend
+       the line; double-click (double-tap) a point to remove it. Points are kept on the callout (data-pts, px from the card's corner) */
+    let curves = [], pd = null, tap = null, hd = null, htap = null, selPt = null;   // selPt: the curve point whose handles show
+    const f1 = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    const seg = (N, i) => { const p0 = N[i - 1] || N[i], p1 = N[i], p2 = N[i + 1], p3 = N[i + 2] || p2;   // Catmull-Rom through the points, as cubic Béziers
+      return [p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]; };
+    /* HANDLES (her 2026-12-02: "those little arm bars that come off of the curve points ... drag them out, increase their size. You can
+       also break them"): a point that has its own handles keeps them in data-hs, one entry per point: i / o = the in / out handle's end,
+       as an offset from the point; b = broken (each moves on its own). A point without them follows the smooth curve, and that curve's
+       handles are the ones it shows first */
+    const hsOf = co => JSON.parse(co.dataset.hs || '[]'), sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const segX = (N, H, i) => { const s = seg(N, i), a = H[i - 1], b = H[i];   // node k is point k-1, so H[k-1] is its handles
+      if (i >= 1 && a) s[1] = [N[i][0] + a.o[0], N[i][1] + a.o[1]]; if (i + 1 <= N.length - 2 && b) s[2] = [N[i + 1][0] + b.i[0], N[i + 1][1] + b.i[1]]; return s; };
+    const arms = (N, H, k) => H[k - 1] || { i: sub(seg(N, k - 1)[2], N[k]).map(Math.round), o: sub(seg(N, k)[1], N[k]).map(Math.round) };
+    const curve = (N, H) => { let d = 'M' + f1(N[0]); for (let i = 0; i < N.length - 1; i++) { const [, a, b, q] = segX(N, H, i); d += 'C' + [a, b, q].map(f1).join(' '); } return d; };
+    const nearLine = (x, y) => { let best = null;   // the closest spot on any callout line within 9px (not on top of a point already there)
+      curves.forEach(({ co, N, H }) => { for (let i = 0; i < N.length - 1; i++) { const [p, a, b, q] = segX(N, H, i);
+        for (let k = 1; k < 32; k++) { const t = k / 32, u = 1 - t, bx = u * u * u * p[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * q[0], by = u * u * u * p[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * q[1];
+          const d = Math.hypot(bx - x, by - y); if (d <= 9 && Math.hypot(bx - p[0], by - p[1]) > 10 && Math.hypot(bx - q[0], by - q[1]) > 10 && (!best || d < best.d)) best = { d, co, i, x: bx, y: by }; } } });
+      return best; };
+    function ghost(hit) { const g = card.querySelector('.ed-gh'); card.classList.toggle('on-line', !!hit); if (!g) return; g.setAttribute('cx', hit ? hit.x.toFixed(1) : -99); g.setAttribute('cy', hit ? hit.y.toFixed(1) : -99); }
+    const pointAt = e => { const c = card.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top, tol = e.pointerType === 'mouse' ? 8 : 16; let best = null;   // by distance, not by what the browser hit-tested: phones nudge a touch onto the nearest pill
+      curves.forEach(({ co, N }) => N.slice(1, -1).forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - y); if (d <= tol && (!best || d < best.d)) best = { d, co, i }; }));
+      const h = best && handleAt(e); return best && (!h || best.d <= h.d) ? best : null; };   // a handle's end nearer than the point wins
+    const handleAt = e => { if (!selPt) return null; const cv = curves.find(v => v.co === selPt.co), k = selPt.i + 1; if (!cv || k > cv.N.length - 2) return null;
+      const c = card.getBoundingClientRect(), x = e.clientX - c.left, y = e.clientY - c.top, tol = e.pointerType === 'mouse' ? 8 : 16, A = arms(cv.N, cv.H, k); let best = null;
+      ['i', 'o'].forEach(side => { const d = Math.hypot(cv.N[k][0] + A[side][0] - x, cv.N[k][1] + A[side][1] - y); if (d <= tol && (!best || d < best.d)) best = { d, side }; }); return best; };
+    const ptsOf = co => JSON.parse(co.dataset.pts || '[]'), setPts = (co, p) => { if (p.length) co.dataset.pts = JSON.stringify(p); else delete co.dataset.pts; wire(); };
+    const putHs = (co, H) => { if (H.some(Boolean)) co.dataset.hs = JSON.stringify(H); else delete co.dataset.hs; }, setHs = (co, H) => { putHs(co, H); wire(); };
+    const mirror = (h, from) => { const to = from === 'i' ? 'o' : 'i', L = Math.hypot(...h[to]), m = Math.hypot(...h[from]); if (m > .5) h[to] = [Math.round(-h[from][0] / m * L), Math.round(-h[from][1] / m * L)]; };
+    const own = () => { const cv = curves.find(v => v.co === selPt.co), k = selPt.i + 1, H = hsOf(selPt.co); while (H.length < k) H.push(null); if (!H[k - 1]) H[k - 1] = arms(cv.N, cv.H, k); return [H, H[k - 1]]; };
+    const toggleBreak = () => { if (!selPt) return; snap(); const [H, h] = own(); if (h.b) { delete h.b; mirror(h, 'i'); } else h.b = 1; setHs(selPt.co, H); };   // JOIN: the out handle swings back opposite the in one, keeping its length
+    const lineHit = e => { if (!card.contains(e.target) || e.target.closest('.ed-it, .ed-ru, .ed-rc, .ed-cvh, .ed-heh')) return null; const c = card.getBoundingClientRect(); return nearLine(e.clientX - c.left, e.clientY - c.top); };
+    card.addEventListener('pointermove', e => { if (dr || gd || pd || hd || e.pointerType !== 'mouse') return; ghost(lineHit(e)); });
+    card.addEventListener('pointerleave', () => { if (!pd) ghost(null); });
+    card.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.ed-bk')) return; const hh = !pointAt(e) && handleAt(e);
+      if (hh) { e.preventDefault(); hd = { side: hh.side, alt: e.altKey, id: e.pointerId, x: e.clientX, y: e.clientY, go: 0 }; return; }   // a handle's end, before the point under it
+      const hc = pointAt(e); if (!hc) return; e.preventDefault();
+      pd = { co: hc.co, i: hc.i, id: e.pointerId, x: e.clientX, y: e.clientY, go: 0 }; if (!selPt || selPt.co !== hc.co || selPt.i !== hc.i) { selPt = { co: hc.co, i: hc.i }; wire(); } });
+    card.addEventListener('pointermove', e => { if (!hd || e.pointerId !== hd.id) return;   // drag a handle: its direction + length; a joined pair swings together (Option/Alt-drag breaks them, like Figma)
+      if (!hd.go) { if (Math.hypot(e.clientX - hd.x, e.clientY - hd.y) < 3) return; hd.go = 1; snap(); try { card.setPointerCapture(e.pointerId); } catch (_) { } }
+      e.preventDefault(); const [H, h] = own(), P = curves.find(v => v.co === selPt.co).N[selPt.i + 1], c = card.getBoundingClientRect();
+      if (hd.alt) h.b = 1; h[hd.side] = [Math.round(e.clientX - c.left - P[0]), Math.round(e.clientY - c.top - P[1])]; if (!h.b) mirror(h, hd.side); setHs(selPt.co, H); });
+    const hdrop = () => { if (!hd) return; const now = Date.now();
+      if (hd.go) moved = now; else if (htap && htap.side === hd.side && now - htap.t < 400) { toggleBreak(); htap = null; moved = now; }   // double-tap a handle: break / join
+      else htap = { side: hd.side, t: now };
+      hd = null; };
+    card.addEventListener('pointerup', hdrop); card.addEventListener('pointercancel', hdrop);
+    /* the BREAK / JOIN tag acts on its own press, not on the click: a phone sends the click after a tap to the nearest "tappable" thing,
+       which next to a handle's end can be that end, so the click would land on the card */
+    let bkDown = null;
+    card.addEventListener('pointerdown', e => { bkDown = e.target.closest('.ed-bk') ? e.pointerId : null; });
+    card.addEventListener('pointerup', e => { if (bkDown === e.pointerId && e.target.closest('.ed-bk')) { toggleBreak(); moved = Date.now(); } bkDown = null; });
+    card.addEventListener('pointermove', e => { if (!pd || e.pointerId !== pd.id) return;
+      if (!pd.go) { if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 3) return; pd.go = 1; snap(); try { card.setPointerCapture(e.pointerId); } catch (_) { } }
+      e.preventDefault(); const c = card.getBoundingClientRect(), p = ptsOf(pd.co);
+      p[pd.i] = [Math.round(cl2(e.clientX - c.left, 0, c.width)), Math.round(cl2(e.clientY - c.top, 0, c.height))]; setPts(pd.co, p); });
+    const pdrop = () => { if (!pd) return; const now = Date.now();
+      if (pd.go) moved = now;
+      else if (tap && tap.co === pd.co && tap.i === pd.i && now - tap.t < 400) { snap(); const p = ptsOf(pd.co), H = hsOf(pd.co); p.splice(pd.i, 1); H.splice(pd.i, 1); selPt = null; putHs(pd.co, H); setPts(pd.co, p); tap = null; moved = now; }   // double-click / double-tap: gone
+      else tap = { co: pd.co, i: pd.i, t: now };
+      pd = null; };
+    card.addEventListener('pointerup', pdrop); card.addEventListener('pointercancel', pdrop);
+    const addPoint = hit => { snap(); const p = ptsOf(hit.co), H = hsOf(hit.co); p.splice(hit.i, 0, [Math.round(hit.x), Math.round(hit.y)]); if (H.length > hit.i) H.splice(hit.i, 0, null); putHs(hit.co, H); setPts(hit.co, p); };
+    card.addEventListener('pointerup', drop); card.addEventListener('pointercancel', drop);
+    card.addEventListener('click', e => { if (Date.now() - moved < 350) { e.stopPropagation(); e.preventDefault(); } }, true);   // the click that ends a drag doesn't select
+    /* CALL OUT: her annotation (every callout touches what it names: a dot on the thing, a line to its label, a filled pill). Added to the
+       selected piece (the heading if the card or nothing is selected); the pill is a piece like the others: type into it, drag it, ✕ it */
+    const cl2 = (v, a, b) => Math.max(a, Math.min(b, v));
+    function wire() { const ln = card.querySelector('.ed-lines'); if (!ln) return; const c = card.getBoundingClientRect(); let s = '', o = '', hz = ''; curves = [];
+      card.querySelectorAll('.ed-co').forEach(co => { if (co.hidden) return; const it = card.querySelector('.ed-it[data-id="' + co.dataset.to + '"]'); if (!it || it.hidden) return;
+        const tgt = it.firstElementChild, a = (() => { if (tgt.tagName === 'IMG' || !tgt.textContent.trim()) return tgt.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(tgt); return rg.getBoundingClientRect(); })(), b = co.firstElementChild.getBoundingClientRect()   /* the dot lands on the WORDS, not on the empty end of a wide paragraph box (every callout touches what it names) */, bx = b.left + b.width / 2, by = b.top + b.height / 2;
+        const pts = ptsOf(co).map(([x, y]) => [x + c.left, y + c.top]), last = pts[pts.length - 1] || [bx, by];   // the dot faces the last curve point, the pill end faces the first
+        const px = cl2(last[0], a.left, a.right), py = cl2(last[1], a.top, a.bottom), first = pts[0] || [px, py], qx = cl2(first[0], b.left, b.right), qy = cl2(first[1], b.top, b.bottom);
+        if (!pts.length && Math.hypot(px - qx, py - qy) < 2) return;   // the pill sits on the thing: no line to draw
+        const N = [[qx, qy], ...pts, [px, py]].map(([x, y]) => [x - c.left, y - c.top]), H = hsOf(co); curves.push({ co, N, H });
+        s += `<path d="${curve(N, H)}"/><circle cx="${N[N.length - 1][0].toFixed(1)}" cy="${N[N.length - 1][1].toFixed(1)}" r="3.5"/>`;
+        N.slice(1, -1).forEach((q, i) => { const on = selPt && selPt.co === co && selPt.i === i;
+          if (on) { const A = arms(N, H, i + 1); ['i', 'o'].forEach(sd => { const e = [q[0] + A[sd][0], q[1] + A[sd][1]];   // the selected point's two handles: a thin arm + a small end (dashed arms = broken)
+            o += `<path class="ed-hdl${A.b ? ' brk' : ''}" d="M${f1(q)}L${f1(e)}"/><circle class="ed-hdl ed-he" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4"/>`;
+            hz += `<circle class="ed-hdl ed-heh" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="13"/>`; }); }
+          o += `<circle class="ed-cv${on ? ' on' : ''}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5"/><circle class="ed-cvh" data-co="${co.dataset.id}" data-i="${i}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="13"/>`; }); });
+      ln.innerHTML = s + o + hz + '<circle class="ed-gh" cx="-99" cy="-99" r="5"/>'; card.classList.remove('on-line');
+      ln.querySelectorAll('.ed-cvh, .ed-heh').forEach(h => { h.onclick = () => { }; });   // so a phone's fat-finger tap lands on a point / handle end, not on the pill or tag beside it
+      if (selPt && !curves.some(v => v.co === selPt.co && selPt.i < v.N.length - 2)) selPt = null;   // its callout went away (✕, undo)
+      placeBk(); }
+    /* BREAK / JOIN for the selected point's handles (the touch way; Option/Alt-drag and double-tapping a handle do it too): a small tag next
+       to the point, put on the first side where it covers no handle, point or piece (its ✕ and lock included) */
+    function placeBk() { let b = card.querySelector('.ed-bk'); if (!selPt) { if (b) b.remove(); return; }
+      const cv = curves.find(v => v.co === selPt.co), k = selPt.i + 1, P = cv.N[k], A = arms(cv.N, cv.H, k);
+      if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'ed-bk'; card.appendChild(b); }
+      b.textContent = A.b ? 'JOIN' : 'BREAK'; b.dataset.hand = b.textContent; b.setAttribute('aria-label', A.b ? 'Join the handles, so they move together' : 'Break the handles, so each moves on its own');
+      const w = b.offsetWidth, h = b.offsetHeight, cw = card.clientWidth, ch = card.clientHeight, g = 14, c = card.getBoundingClientRect(), lo = rulers ? RW + 2 : 2;
+      const dots = [P]; ['i', 'o'].forEach(sd => { for (let t = 0; t <= 1.001; t += .125) dots.push([P[0] + A[sd][0] * t, P[1] + A[sd][1] * t]); }); cv.N.slice(1, -1).forEach(q => dots.push(q));
+      const boxes = [...card.querySelectorAll('.ed-it:not([hidden])')].map(r => { const q = r.getBoundingClientRect(); return [q.left - c.left - 14, q.top - c.top - 14, q.right - c.left + 14, q.bottom - c.top + 4]; });
+      const cands = [g, g * 2.5].flatMap(g => [[P[0] - w / 2, P[1] + g], [P[0] - w / 2, P[1] - g - h], [P[0] + g, P[1] - h / 2], [P[0] - g - w, P[1] - h / 2], [P[0] + g, P[1] + g], [P[0] - g - w, P[1] + g], [P[0] + g, P[1] - g - h], [P[0] - g - w, P[1] - g - h]]);
+      const inside = ([x, y]) => x >= lo && y >= lo && x + w <= cw - 2 && y + h <= ch - 2;
+      const clear = ([x, y]) => inside([x, y]) && !dots.some(([u, v]) => u > x - 9 && u < x + w + 9 && v > y - 9 && v < y + h + 9), fits = ([x, y]) => clear([x, y]) && !boxes.some(r => x < r[2] && r[0] < x + w && y < r[3] && r[1] < y + h);
+      const at = cands.find(fits) || cands.find(clear) || cands.find(inside) || cands[0]; b.style.left = at[0].toFixed(1) + 'px'; b.style.top = at[1].toFixed(1) + 'px'; }   // a crowded card: never on a point or handle, then never outside the card
+    const callOut = () => {
+      const t = sel && sel !== card ? sel : root.querySelector('.ed-it:not([hidden]):not(.ed-co) .ed-t'); if (!t) return; snap();
+      const it = t.closest('.ed-it'), co = document.createElement('div'); co.className = 'ed-it ed-co'; co.dataset.to = it.dataset.id; co.dataset.id = ++nid;
+      co.innerHTML = '<span class="ed-t ed-cp" tabindex="0">Note</span><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button>'; card.appendChild(co);
+      const c = card.getBoundingClientRect(), a = t.getBoundingClientRect(), w = co.offsetWidth, h = co.offsetHeight;
+      let x = a.right - c.left + 28, y = a.top - c.top - h - 10;   // up and to the right of the thing, so the line runs on a slant
+      if (x + w > c.width - 8) x = Math.max(EDL, a.left - c.left + Math.min(a.width * .5, 40)), y = a.bottom - c.top + 22;
+      co.style.left = cl2(x, EDL, Math.max(EDL, c.width - w - 8)) + 'px'; co.style.top = cl2(y, EDT, Math.max(EDT, c.height - h - 8)) + 'px';
+      kit(co); wire(); select(co.firstElementChild); };
+    if (window.ResizeObserver) new ResizeObserver(() => { rule(); wire(); }).observe(card);
     rows.addEventListener('input', e => { const i = e.target.closest('[data-k]'); if (!i) return; const v = +i.value; if (i.value === '' || isNaN(v)) return;
       apply(i.dataset.k, Math.max(+i.min, Math.min(+i.max, v))); });
     rows.addEventListener('click', e => { if (!e.target.closest('.ed-cx')) return; wheelOpen = !wheelOpen; build(); rows.querySelector('.ed-cx').focus(); });
@@ -559,21 +782,34 @@ ${CHAT}</div>`;
     const done = t => { if (t.isContentEditable) { t.contentEditable = 'false'; if (!t.textContent.trim() && t.dataset.added) { const it = t.parentNode; if (sel === t) select(null); it.remove(); } } };
     const edit = (t, e) => {
       if (t.isContentEditable) return;
+      snap();
       // where she tapped, read BEFORE focusing: focusing can zoom or scroll the page and the point would land on the wrong letter (her 2026-11-24)
       const r = e && document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY), s = getSelection();
       t.contentEditable = 'true'; t.focus({ preventScroll: true });
       if (r && t.contains(r.startContainer)) { s.removeAllRanges(); s.addRange(r); } else { s.selectAllChildren(t); s.collapseToEnd(); }
     };
     const addText = () => {   // "add copy": a new line on the card, ready to type into
-      const it = document.createElement('div'); it.className = 'ed-it';
+      snap(); const it = document.createElement('div'); it.className = 'ed-it'; it.dataset.id = ++nid;
       it.innerHTML = '<p class="ed-t" tabindex="0" data-added="1"></p><button type="button" class="ed-x" aria-label="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.25 8.25l7.5 7.5M15.75 8.25l-7.5 7.5"/></svg></button>';
-      card.appendChild(it); const t = it.firstChild; select(t); edit(t);
+      card.querySelector('.ed-lines').before(it); kit(it); const t = it.firstChild; select(t); edit(t);
     };
     root.addEventListener('click', e => {
+      if (e.target.closest('.ed-bk')) { if (!e.detail) toggleBreak(); return; }   // the keyboard's Enter / Space; a press is handled on its pointerup (below)
+      if (selPt && !pointAt(e) && !handleAt(e)) { selPt = null; wire(); }   // a click anywhere else puts the handles away
+      const lk = e.target.closest('.ed-lk');
+      if (lk) { snap(); const it = lk.parentNode; if (it.dataset.lock) delete it.dataset.lock; else it.dataset.lock = '1'; paintLock(it); return; }
+      if (e.target.closest('.ed-rh')) { showRulers(false); card.querySelector('.ed-rc').focus(); return; }
+      if (e.target.closest('.ed-rc')) { showRulers(true); return; }
+      if (e.target.closest('.ed-ts')) { snapOn = !snapOn; paintTools(); return; }
+      if (e.target.closest('.ed-tr')) { showRulers(!rulers); return; }
+      if (e.target.closest('.ed-ru, .ed-g, .ed-cvh, .ed-heh') || pointAt(e) || handleAt(e)) return;   // rulers, guides and curve points work by dragging
+      const hit = lineHit(e); if (hit) { addPoint(hit); ghost(null); return; }
       const x = e.target.closest('.ed-x');
-      if (x) { const it = x.parentNode; if (sel && it.contains(sel)) select(null); it.hidden = true; return; }
-      if (e.target.closest('.ed-r')) { editor(host); host.querySelector('.ed-r').focus(); return; }
-      if (e.target.closest('.ed-a')) { addText(); return; }
+      if (x) { snap(); const it = x.parentNode; if (sel && it.contains(sel)) select(null); it.hidden = true; wire(); return; }
+      if (e.target.closest('.ed-tx')) { editor(host); host.querySelector('.ed-tx').focus(); return; }
+      if (e.target.closest('.ed-ta')) { addText(); return; }
+      if (e.target.closest('.ed-u')) { undo(); return; }
+      if (e.target.closest('.ed-tc')) { callOut(); return; }
       if (e.target.closest('.ed-pic')) { root.querySelectorAll('.ed-t').forEach(done); select(pic); return; }
       const t = e.target.closest('.ed-t');
       if (t) { if (t === sel) edit(t, e); else { root.querySelectorAll('.ed-t').forEach(done); select(t); } return; }
@@ -583,8 +819,11 @@ ${CHAT}</div>`;
     root.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('ed-t')) done(e.target); });
     root.addEventListener('paste', e => { if (e.target.closest('.ed-t')) { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); } });
     root.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); undo(); return; }
+      if (e.key === 'Escape' && selPt) { selPt = null; wire(); return; }
+      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === 'R' && !(e.target.isContentEditable || /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); showRulers(!rulers); return; }   // Shift+R, like Figma
       const t = e.target.closest && e.target.closest('.ed-t, .ed-pic');
-      if (!t || e.target.closest('.ed-x')) return;
+      if (!t || e.target.closest('.ed-x, .ed-lk')) return;
       if (t.isContentEditable) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(t); if (t.isConnected) t.focus(); } return; }
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t === sel ? (t !== pic && edit(t)) : select(t); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && t === sel) { e.preventDefault(); t.closest('.ed-it').querySelector('.ed-x').click(); }
@@ -598,7 +837,7 @@ ${CHAT}</div>`;
     if (window.ResizeObserver) { fit = new ResizeObserver(() => { if (!root.isConnected) return fit.disconnect();
       root.style.setProperty('--ed-max', Math.max(232, dg.clientHeight - 146 - card.offsetHeight - chatEl.offsetHeight) + 'px'); fadeEdges(rows); const ch = p.querySelector('.ed-chips'); if (ch) fadeEdges(ch); });
       [dg, card, chatEl, rows].forEach(e => fit.observe(e)); }
-    dock(chatEl, said => { const out = chat(said, root, sel === card ? null : sel, t => { select(t); return t; }); sync(); return out; });
+    dock(chatEl, said => { snap(); const out = chat(said, root, sel === card ? null : sel, t => { select(t); return t; }); sync(); return out; });
     select(first === 'card' ? card : root.querySelector('.ed-t'));
   }
 
@@ -942,8 +1181,8 @@ ${CHAT.replace('class="ed-chat"', 'class="ed-chat vx-chat"')}
      pick a more fun demo option" / "You can make the phone smaller in the mobile demo so you can see the caption at the bottom").
      The phone shows a slice of her Driftwood draft with ONE review switch that changes an interaction she designed WITH this tool (her
      real options, process/driftwood-widget/log.md), and Vantage's REAL review script runs on it (phone-demo/vantage-review.js, copied
-     from Vantage cli/phone.js): hold an option = thumbs up / thumbs down / microphone, slide onto one and lift to choose; tap the picked
-     one again = the same bubble; the underlined name jumps to the part it changes. The page is its own little document (a srcdoc
+     from Vantage cli/phone.js, refreshed 2026-12-02): hold an option = thumbs up / thumbs down, slide onto one and lift to choose; tap the
+     picked one again = the same bubble; the underlined name jumps to the part it changes: the "Toggle demo" section, under the face card. The page is its own little document (a srcdoc
      iframe): fetch, storage and the microphone are stubbed there and its CSP forbids any connection, so nothing is sent, recorded or stored.
        TAP  = the before/after TAP hint: HALO / DROPS / MIST (her rings, make-driftwood-top.py .bh-tap; she kept MIST)
        SWAP = how the two laptops trade places: FLASHCARD (the first try: "almost like they're crashing into each other") / ORBIT (her fix)
@@ -962,17 +1201,19 @@ ${CHAT.replace('class="ed-chat"', 'class="ed-chat vx-chat"')}
     if (g.__goo) return; var bs = [].slice.call(g.querySelectorAll('button')); if (bs.length < 2) return; g.__goo = 1;
     var k = g.ownerDocument.createElement('i'); k.className = 'rv-knob'; k.setAttribute('aria-hidden', 'true'); g.insertBefore(k, g.firstChild);
     var x = null, w = 0, vx = 0, vw = 0, tx = 0, tw = 0, raf = 0, last = 0, drag = null, dragEnd = 0, holdT = 0;
+    var sc = 1; try { var fe = W.frameElement; if (fe) sc = Math.min(1, fe.getBoundingClientRect().width / W.innerWidth); } catch (e) {}
+    var DMP = 2 * Math.sqrt(520) * Math.min(.85, .37 + (1 - sc) * 1.3), STR = sc;   /* full size keeps her 520/17 bounce; drawn small it settles with little or no overshoot */
     function cur() { return bs.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || bs[0]; }
     function ctr(b) { return b.offsetLeft + b.offsetWidth / 2; }
     function paint() {
-      var lo = bs[0].offsetLeft, hi = bs[bs.length - 1].offsetLeft + bs[bs.length - 1].offsetWidth, s = Math.min(.5, Math.abs(vx) / 900) * w, L = x, R = x + w;
+      var lo = bs[0].offsetLeft, hi = bs[bs.length - 1].offsetLeft + bs[bs.length - 1].offsetWidth, s = Math.min(.5 * STR, Math.abs(vx) / 900) * w, L = x, R = x + w;
       if (vx > 0) L -= s; else R += s; L = Math.max(lo, L); R = Math.min(hi, R); var min = w * .6; if (R - L < min) { if (L <= lo) R = lo + min; else L = hi - min; }
       var sq = 1 - (R - L) / w, sy = sq > 0 ? 1 + Math.min(.12, sq * .35) : 1 - Math.min(.15, s / w * .3);
       k.style.width = (R - L).toFixed(2) + 'px'; k.style.transform = 'translateX(' + L.toFixed(2) + 'px) scaleY(' + sy.toFixed(3) + ')';
     }
     function step(now) {
       var dt = Math.min(.032, (now - last) / 1000 || .016); last = now;
-      if (!drag) { vx += ((tx - x) * 520 - vx * 17) * dt; x += vx * dt; vw += ((tw - w) * 520 - vw * 17) * dt; w += vw * dt; }
+      if (!drag) { vx += ((tx - x) * 520 - vx * DMP) * dt; x += vx * dt; vw += ((tw - w) * 520 - vw * DMP) * dt; w += vw * dt; }
       paint(); if (drag || Math.abs(tx - x) > .3 || Math.abs(vx) > 4 || Math.abs(tw - w) > .3) raf = W.requestAnimationFrame(step); else { x = tx; w = tw; vx = vw = 0; paint(); raf = 0; }
     }
     function run() { if (!raf) { last = W.performance.now(); raf = W.requestAnimationFrame(step); } }
@@ -1009,6 +1250,10 @@ ${CHAT.replace('class="ed-chat"', 'class="ed-chat vx-chat"')}
       tap = st.querySelector('.bh-tap'), sws = [].slice.call(document.querySelectorAll('.rv-sw')), M = { tap: 'halo', swap: 'orbit' };
     var K = .53, AR = 546 / 896, LB = 26, BX = -.42, BY = -.27, G = null, O = { x: 0, y: 0 }, th = 0, anim = 0, cyc = 0, litT = 0;
     if (C.nocur) de.classList.add('nocur');
+    /* her dot follows over the phone from its FIRST frame (her 2026-12-02 "Sometimes the mouse totally disappears ... You need to really check"):
+       this page hides its own pointer at once, but the parent used to start passing moves up only on the iframe's load, i.e. after every picture
+       had arrived; on a slow first open the mouse was simply gone until then */
+    try { var FE = frameElement, PW = parent; addEventListener('pointermove', function (e) { if (e.pointerType && e.pointerType !== 'mouse') return; if (!PW.document.body.classList.contains('dc-on') && !PW.document.querySelector('.cursor')) de.classList.remove('nocur'); var r = FE.getBoundingClientRect(), s = FE.__s || 1, o = { clientX: r.left + e.clientX * s, clientY: r.top + e.clientY * s, bubbles: true, pointerType: 'mouse' }; PW.document.dispatchEvent(new PW.PointerEvent('pointermove', o)); PW.document.dispatchEvent(new PW.MouseEvent('mousemove', o)); }, { passive: true, capture: true }); } catch (e) { de.classList.remove('nocur'); }   /* no parent to draw the dot: keep the real pointer */
     function at(g, t) { var co = Math.cos(t), si = Math.sin(t), n = (1 + co) / 2; n *= n; n *= n; return { x: g.c.x + g.u.x * g.A * co + g.w.x * g.B * si, y: g.c.y + g.u.y * g.A * co + g.w.y * g.B * si, s: K + (1 - K) * n, d: co, n: n }; }
     function box_(g, p) { var w = g.F * p.s, h = g.F * AR * p.s; return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - h / 2 - LB, b: p.y + h / 2 }; }
     function apart(g) { var gap = g.F * .02; for (var i = 0; i <= 8; i++) { var t = PI * (86 + i) / 180, a = box_(g, at(g, t)), b = box_(g, at(g, t + PI)); if (a.l < b.r + gap && b.l < a.r + gap && a.t < b.b + gap && b.t < a.b + gap) return false; } return true; }
@@ -1097,7 +1342,8 @@ ${CHAT.replace('class="ed-chat"', 'class="ed-chat vx-chat"')}
     /* a real iPhone lifts Vantage's note sheet above its home bar (env(safe-area-inset-bottom), 0 inside this little page): the same lift here,
        so the screen's rounded corners never clip it */
     addEventListener('load', function () { var h = [].filter.call(document.body.children, function (e) { return e.shadowRoot; })[0]; if (!h) return; var s = document.createElement('style'); s.textContent = '.talk{bottom:30px}'; h.shadowRoot.appendChild(s); });
-    setTimeout(startTap, 700);   /* after the dialog has eased in */
+    /* the TAP hint plays when the card is in view (it sits under its own title, below the fold, since her 2026-12-02 "maybe there needs to be a title ... when I click tap ... it like redirects me to where that needs to be") */
+    if (window.IntersectionObserver) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); setTimeout(startTap, 300); } }, { threshold: .6 }).observe(st); else setTimeout(startTap, 700);
     window.__pd = { swap: swap, get mode() { return M; }, get front() { return front(); }, get anim() { return !!anim; } };   /* for checks */
   }
 
@@ -1121,13 +1367,18 @@ ${CHAT.replace('class="ed-chat"', 'class="ed-chat vx-chat"')}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <style>${macCSS()}
 *{box-sizing:border-box}
-:root{--bg:#fbfaf7;--ink:#161a24;--mut:#4f5866;--lab:#15557e;--grey:#5d6470;--panel:linear-gradient(165deg,#f1efe9 0%,#e3e8ec 48%,#cbd8e2 100%);--gl:rgba(21,85,126,.55);--gl2:rgba(21,85,126,.22)}
+:root{--bg:#fbfaf7;--ink:#161a24;--mut:#4f5866;--lab:#3a62ab;--grey:#5d6470;--panel:linear-gradient(165deg,#f1efe9 0%,#e3e8ec 48%,#cbd8e2 100%);--gl:rgba(58,98,171,.55);--gl2:rgba(58,98,171,.22)}
 html.night{--bg:#121418;--ink:#f3f4f6;--mut:#a9adb7;--lab:#b4cdf7;--grey:#9aa1ad;--panel:radial-gradient(60% 75% at 18% 22%,#2b4a64 0,rgba(43,74,100,0) 70%),radial-gradient(55% 70% at 82% 30%,#1d3550 0,rgba(29,53,80,0) 72%),#17202b;--gl:rgba(219,231,255,.5);--gl2:rgba(219,231,255,.16)}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 html.nocur,html.nocur *{cursor:none!important}
 main{padding:56px 16px 112px}
 h2{margin:0 0 16px;font-weight:600;font-size:20px;line-height:1.25}
+.pd-title{margin:40px 0 48px;font-weight:500;font-size:36px;line-height:1.1;letter-spacing:-.02em}
+.pd-stats{display:grid;gap:20px;margin:0}.pd-stats b{display:block;font-size:40px;font-weight:500;letter-spacing:-.02em;color:var(--ink);line-height:1.05}.pd-stats span{display:block;font-size:14px;color:var(--mut);line-height:1.4}   /* page tokens: readable day and night (her 2026-12-02 "not visible in dark mode") */
+/* SHOWCASE THE JUMP (her 2026-12-02: "one of the features is that it redirects you when you click the titles of the toggle. that needs to be showcased"): once per opening, a finger ring pulses on TAP, taps it, and the page glides down to its widget */
+.rv-sw > span.pd-poke{position:relative}.rv-sw > span.pd-poke::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #3a62ab;animation:pd-poke .9s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+@keyframes pd-poke{0%{opacity:0;transform:scale(1.6)}40%{opacity:1;transform:scale(1)}70%{transform:scale(.85)}100%{opacity:0;transform:scale(1)}}
 .h2b{margin-top:64px}
 .card{position:relative;border-radius:16px;background:var(--panel);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;outline:none}
 .card:focus-visible{box-shadow:0 0 0 1.5px var(--lab)}
@@ -1144,8 +1395,8 @@ html.night .bh-tap{--tr-col:#dbe7ff}
 .bh-tap[data-tv=halo]{--tr-size:62px;--tr-in:52%;--tr-peak:64%;--tr-tail:72%;--tr-out:80%;--tr-a:.38;--tr-ta:.14;--tr-blur:1.2px;--tr-lo:1}
 .bh-tap[data-tv=drops]{--tr-size:36px;--tr-in:60%;--tr-peak:66%;--tr-tail:70%;--tr-out:75%;--tr-a:.55;--tr-ta:.12;--tr-blur:.7px;--tr-scale:2.3;--tr-lo:.25}
 .bh-tap[data-tv=mist]{--tr-size:70px;--tr-in:34%;--tr-peak:58%;--tr-tail:74%;--tr-out:88%;--tr-a:.26;--tr-ta:.16;--tr-blur:3.2px;--tr-scale:1.6;--tr-lo:.05}
-html:not(.night) .bh-tap[data-tv=mist]{--tr-col:#15557E;--tr-a:.58;--tr-ta:.28;--tr-blur:2.4px}
-html:not(.night) .bh-tap[data-tv=halo]{--tr-col:#15557E;--tr-a:.55;--tr-ta:.22}
+html:not(.night) .bh-tap[data-tv=mist]{--tr-col:#3a62ab;--tr-a:.58;--tr-ta:.28;--tr-blur:2.4px}
+html:not(.night) .bh-tap[data-tv=halo]{--tr-col:#3a62ab;--tr-a:.55;--tr-ta:.22}
 html.night .bh-tap[data-tv=halo]{--tr-a:.2;--tr-ta:.07;--tr-blur:1.8px}html.night .bh-tap[data-tv=mist]{--tr-a:.34;--tr-ta:.2}
 .bh-tap span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(0);opacity:0}
 .bh-tap.on span{animation:bh-pop 1.1s cubic-bezier(.33,.9,.35,1) .25s forwards}
@@ -1168,16 +1419,24 @@ html.night .bh-tap em{color:#dbe7ff}
    (and Vantage takes the page to the part it changes) */
 .rv-stack{position:fixed;left:14px;bottom:22px;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .rv-stack .rv-sw{position:relative!important;left:auto!important;bottom:auto!important;opacity:0;transform:translateX(-56px)}
-.rv-stack.in .rv-sw{opacity:1;transform:none;transition:transform .6s cubic-bezier(.2,.9,.3,1.25) calc(var(--i)*170ms),opacity .3s ease calc(var(--i)*170ms)}
+.rv-stack.in .rv-sw{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,.9,.3,1.04) calc(var(--i)*170ms),opacity .3s ease calc(var(--i)*170ms)}
 .rv-sw:not(.open) button,.rv-sw:not(.open) .rv-knob{display:none}.rv-sw:not(.open){padding:4px 12px}.rv-sw:not(.open){min-height:38px;box-sizing:border-box}.rv-sw:not(.open)>span{margin-right:-.08em;padding:0;display:block;line-height:1;text-box:trim-both cap alphabetic}   /* closed: the word dead centre (her 2026-11-25) */
 .rv-sw{position:fixed;left:14px;bottom:22px;z-index:10;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:999px;background:rgba(22,26,36,.92);color:#fff;font:600 11px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
-html.night .rv-sw{background:rgba(46,50,60,.95)}
+html.night .rv-sw{background:rgba(236,239,245,.95);color:#161a24;box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}html.night .rv-sw button{color:#161a24}html.night .rv-knob{background:#161a24}html.night .rv-sw button[aria-pressed=true]{color:#fff}   /* night: a light pill on the dark page (her 2026-12-02 "in dark mode, you can barely see the toggles") */
 .rv-sw>span{margin-right:6px;padding:9px 0;opacity:.85;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .rv-sw button{all:unset;position:relative;z-index:1;cursor:pointer;display:grid;place-items:center;height:30px;padding:0 8px;border-radius:999px;color:#fff;transition:color .25s}
 html .rv-sw[role=group] button{touch-action:none}
 .rv-sw button[aria-pressed=true]{color:#161a24}
 .rv-sw button:focus-visible{box-shadow:0 0 0 1px #fff}
 .rv-knob{position:absolute;left:0;top:0;border-radius:999px;background:#fff;pointer-events:none}
+/* a vote shows ON the switch in the bubble's own colours (her 2026-12-02: "when I do thumbs up ... That white thing? ... Could you make it
+   look a little bit more aesthetic?"): the picked option's knob turns the thumbs-up green (thumbs-down red) with its pale label, a voted
+   option the knob isn't on keeps a small dot of that colour under its name; no outline ring round the white knob */
+.rv-sw[role=group] button[data-vote]{box-shadow:none!important;opacity:1!important}
+.rv-knob{transition:background-color .25s ease}
+.rv-sw:has(button[aria-pressed=true][data-vote=up]) .rv-knob{background:#2f6b4f}.rv-sw button[aria-pressed=true][data-vote=up]{color:#b9f5d2}
+.rv-sw:has(button[aria-pressed=true][data-vote=down]) .rv-knob{background:#7a2f2b}.rv-sw button[aria-pressed=true][data-vote=down]{color:#ffd0cb}
+.rv-sw button[data-vote]:not([aria-pressed=true])::after{content:'';position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#6fd39b}.rv-sw button[data-vote=down]:not([aria-pressed=true])::after{background:#ff9d93}
 .rv-glow{position:absolute;z-index:5;pointer-events:none;box-sizing:border-box;border:1px solid var(--gl);box-shadow:0 0 22px var(--gl2);animation:rv-glow 1.8s cubic-bezier(.2,.7,.3,1) both}
 @keyframes rv-glow{0%{opacity:0;transform:scale(1.015)}25%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0}}
 </style>
@@ -1193,16 +1452,22 @@ window.SpeechRecognition=window.webkitSpeechRecognition=SR;
    clamped to the page (iOS WebKit left a smooth scroll to a negative top hanging inside the iframe) */
 Element.prototype.scrollIntoView=function(o){var r=this.getBoundingClientRect(),b=o&&o.block||'start',y=b==='center'?r.top+r.height/2-innerHeight/2:b==='end'?r.bottom-innerHeight:r.top;var de=document.documentElement;window.scrollTo({top:Math.max(0,Math.min(de.scrollHeight-innerHeight,scrollY+y)),behavior:o&&o.behavior==='smooth'?'smooth':'auto'})}})();</script></head><body>
 <main>
-<h2>What shipped</h2>
+<!-- her 2026-12-02: "I wanted the title to be like a big title that goes on the top of the screen ... You have to like almost scroll down to go find tap or swap. And I wanted it to redirect you to that thing when you click on it. That is the point." -->
+<!-- her 2026-12-02 (2nd): "there isnt enough spacing around toggle demo. I need you to have to scroll to get to tap and swaps widget": the title stays big on top with room round it; the page's own details and face cloning come next, and the TAP / SWAP widget sits below the fold, so tapping a name visibly takes you down to it -->
+<h1 class="pd-title">Toggle demo</h1>
+<h2>Moving face cloning</h2>
+<div class="card solo">${mac('face.jpg', 'After: a Set up your face and voice alert at the top of Home')}</div>
+<!-- her 2026-12-02: "that can only happen if there is content to scroll through": real content from her Driftwood page (her words, section "Demos took too long") between the top and the widget, not empty space -->
+<h2 class="h2b">Demos took too long</h2>
+<div class="pd-stats"><div><b>53%</b><span>of $14.5k collected went back</span></div><div><b>60%</b><span>took 1–2 weeks and 3–4 reminders to complete onboarding tasks (ie. face cloning)</span></div><div><b>6 of 8</b><span>clients interviewed about where they got stuck</span></div></div>
+<section id="toggles" class="h2b">
 <div class="card" id="ba" role="button" tabindex="0"><div class="ba-box">
 <figure class="ba-card ba-before"><p class="ba-l">Before</p>${mac('before.jpg', 'Before: 12 menu items')}</figure>
 <figure class="ba-card ba-after"><p class="ba-l">After</p>${mac('after.jpg', 'After: 6 focused tabs')}</figure>
 <div class="bh-tap" aria-hidden="true"><span><i></i><i></i><i></i><em>TAP</em></span></div></div></div>
-<div class="cap"><b>A calmer dashboard</b><p>Reduced 12 tabs to 6 focused&nbsp;tabs.</p></div>
-<h2 class="h2b">Moving face cloning</h2>
-<div class="card solo">${mac('face.jpg', 'After: a Set up your face and voice alert at the top of Home')}</div>
+<div class="cap"><b>A calmer dashboard</b></div></section>
 </main>
-<div class="rv-stack">${Object.keys(PD).map((k, i) => `<div class="rv-sw" role="group" data-review data-k="${k}" aria-label="${PD[k][0]}" data-target="#ba" style="--i:${i}"><span>${PD[k][0]}</span>${PD[k][1].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`).join('')}</div>
+<div class="rv-stack">${Object.keys(PD).map((k, i) => `<div class="rv-sw" role="group" data-review data-k="${k}" aria-label="${PD[k][0]}" data-target="#toggles" style="--i:${i}"><span>${PD[k][0]}</span>${PD[k][1].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`).join('')}</div>
 <script>window.PD_CFG=${JSON.stringify(cfg)};${goo.toString()}
 (${pdInner.toString()})();</script>
 <script src="${P}vantage-review.js"></script>
@@ -1222,10 +1487,10 @@ html[data-theme=night] .pd .phone-screen,html[data-look=dark] .pd .phone-screen{
 <div class="pd"><div class="phone-media"><div class="phone">${btn('l action')}${btn('l volup')}${btn('l voldn')}${btn('r power')}${btn('r camera')}
 <div class="phone-screen"><iframe title="Her Driftwood draft on a phone, with a ${PD[kind][0]} review switch"></iframe></div><span class="phone-island" aria-hidden="true"></span></div></div></div>`;
     const media = root.querySelector('.phone-media'), scr = root.querySelector('.phone-screen'), ifr = root.querySelector('iframe');
-    /* the page inside renders at 250 CSS px or more (her switch and her card need that room) and is scaled down to the screen when it
+    /* the page inside renders at a real phone's 375 CSS px (or more) (her switch and her card need that room) and is scaled down to the screen when it
        is narrower, so every tap target keeps its shape */
     const size = () => {
-      const W = scr.clientWidth, H = scr.clientHeight; if (!W) return; const vw = Math.max(250, W), s = W / vw;
+      const W = scr.clientWidth, H = scr.clientHeight; if (!W) return; const vw = Math.max(375, W), s = W / vw;   // 375 = a real phone (was 250: the page's 12px labels and the TAP ring were drawn on a too-narrow page, so they looked oversized next to the scaled laptops; her 2026-12-02 "items on the widget are not properly scaled ... What happened to the rule where you always check scaling?"). The whole real-width page shrinks as one.
       ifr.style.width = vw + 'px'; ifr.style.height = (H / s).toFixed(1) + 'px'; ifr.style.transform = s < 1 ? `scale(${s.toFixed(4)})` : ''; ifr.__s = s;
     };
     /* her 2026-11-24: "make the phone smaller in the mobile demo so you can see the caption at the bottom": the phone takes only the
@@ -1240,11 +1505,7 @@ html[data-theme=night] .pd .phone-screen,html[data-look=dark] .pd .phone-screen{
     ifr.addEventListener('load', () => {
       const w = ifr.contentWindow; if (!w) return;
       /* her dot cursor keeps following over the phone (the phone's page hides its own pointer): moves inside it are passed up */
-      w.addEventListener('pointermove', e => {
-        if (e.pointerType && e.pointerType !== 'mouse') return; const r = ifr.getBoundingClientRect(), s = ifr.__s || 1;
-        const o = { clientX: r.left + e.clientX * s, clientY: r.top + e.clientY * s, bubbles: true, pointerType: 'mouse' };
-        document.dispatchEvent(new PointerEvent('pointermove', o)); document.dispatchEvent(new MouseEvent('mousemove', o));
-      }, { passive: true });
+      /* (her dot's moves are passed up by the phone page itself, from its first frame: pdInner) */
       w.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });   /* Esc still closes while focus is in the phone */
     });
     ifr.srcdoc = phonePage(kind);
@@ -1303,7 +1564,7 @@ html[data-theme=night] .td-glow{border-color:rgba(219,231,255,.5);box-shadow:0 0
 
   function open(id, o) {
     o = o || {}; add();
-    from = o.from || document.activeElement; closing = 0;
+    from = o.from || document.activeElement; closing = 0; bare = !!o.bare; dg.classList.toggle('td-bare', bare);
     dg.querySelector('.td-cap b').textContent = o.name || '';
     dg.querySelector('.td-cap span').textContent = o.line || '';
     stage.className = 'td-stage'; stage.innerHTML = ''; stage.__fit = null;
@@ -1329,7 +1590,7 @@ html[data-theme=night] .td-glow{border-color:rgba(219,231,255,.5);box-shadow:0 0
     if (still()) dg.classList.add('in'); else requestAnimationFrame(() => requestAnimationFrame(() => dg.classList.add('in')));
   }
   function close() {
-    if (!dg.open || closing) return; closing = 1;
+    if (!dg.open || closing || bare) return; closing = 1;
     const inn = dg.querySelector('.td-in');
     inn.style.setProperty('--drop', Math.max(0, innerHeight - inn.getBoundingClientRect().top) + 24 + 'px');   // its top lands below the screen, wherever it was scrolled
     dg.classList.add('out');
