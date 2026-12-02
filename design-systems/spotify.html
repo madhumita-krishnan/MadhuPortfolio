@@ -942,19 +942,12 @@
 
         <section id="motion">
           <h2>Motion</h2>
-          <p class="section-intro">Measured from the real Spotify app at 60 fps and built into the working prototype. The rule under all of it: nothing snaps; every change moves into place.</p>
+          <p class="section-intro">Recommended values — the pattern is observed in the recording, the durations are the spec for build.</p>
           <table class="spec">
             <tr><th>Moment</th><th>Spec</th></tr>
-            <tr><td>Press (every button)</td><td>whole button to 95% about its own centre, down 90ms, back 180ms ease; the action fires on lift, no added wait</td></tr>
-            <tr><td>Play / pause press</td><td>whole round button to 88% (90% on Edit transition); icon swaps in place</td></tr>
-            <tr><td>Mix on</td><td>owner line and chips switch on one frame; then over 550ms cubic-bezier(.45,0,.85,.6) the sparkle fades in sliding 64dp right, the header darkens, play turns silver</td></tr>
-            <tr><td>Mix off</td><td>the mirror: Autos fade 100ms, songs close up 160ms cubic-bezier(.2,.9,.25,1), then 550ms cubic-bezier(.15,.4,.55,1) back to plain</td></tr>
-            <tr><td>Bottom sheet (Let&rsquo;s Mix!)</td><td>rises 650ms after Mix, over 460ms cubic-bezier(.2,.9,.25,1); only the sheet moves, its scrim fades in place; pull past 90dp or flick to close</td></tr>
-            <tr><td>Smart Reorder</td><td>songs glide by whole rows to the new order, 420&ndash;460ms cubic-bezier(.2,.9,.25,1); Autos fade in 220ms from 300ms; the sheet&rsquo;s words change in place</td></tr>
-            <tr><td>Add a bridge song</td><td>the gap opens 40dp in 300ms; the song lifts into it in 360ms; + again slides it back to its row</td></tr>
-            <tr><td>Drag to reorder</td><td>hold &equiv; 250ms, row lifts to 103% with a soft shadow; other rows slide aside 180ms</td></tr>
-            <tr><td>Screen change</td><td>the new screen is built ahead and fades in over the old one, which stays put underneath: no dark or blank frame</td></tr>
+            <tr><td>Bottom sheet</td><td>slide up 300ms decelerate · scrim fades 200ms</td></tr>
             <tr><td>Chip select / invert</td><td>150ms color swap, no movement</td></tr>
+            <tr><td>Sheet → toast (&ldquo;Your Mix is ready!&rdquo;)</td><td>content crossfades in place, 200ms</td></tr>
             <tr><td>Preview progress</td><td>linear, real-time with audio</td></tr>
             <tr><td>Reduce motion</td><td>swap slides for fades, keep durations</td></tr>
           </table>
@@ -1003,31 +996,7 @@
             <span class="warn-chip"><svg class="ic" width="11" height="10" fill="currentColor"><use href="#i-warn" /></svg><b>hard blend</b><span class="dot"></span>Add bridge song <svg class="ic ic--stroke" width="7" height="11"><use href="#i-chev-r" /></svg></span>
             <span class="demo-row__label" style="min-width: 0">the row itself never changes color</span>
           </div>
-          <h3>Every state, as built in the working prototype</h3>
-          <table class="spec">
-            <tr><th>Component</th><th>States</th></tr>
-            <tr><td>Smart Reorder (Edit Playlist)</td><td>active: her grey button recoloured green #1CD05E, words and sparkles black, same size, spot and corners &rarr; pressed &rarr; spent: dim grey #AEB2B5, ink #323232, no press</td></tr>
-            <tr><td>Smart reorder chip</td><td>plain before it runs &rarr; tapping runs it &rarr; silver ring after</td></tr>
-            <tr><td>Mix chip</td><td>plain &rarr; silver ring while the playlist is mixed</td></tr>
-            <tr><td>Play button</td><td>plain: green disc &middot; mixed: dark disc, green ring, glow &middot; playing / paused swap in the header, docked header and mini player together</td></tr>
-            <tr><td>Save</td><td>dull green #60886B and inert until something changes &rarr; green</td></tr>
-            <tr><td>Bridge song +</td><td>outline &rarr; green once added &rarr; outline again when taken out</td></tr>
-            <tr><td>Intro / Outro preview</td><td>idle &rarr; playing (green, pause glyph, bar fills) &rarr; paused (bar keeps its length) &rarr; ended (full)</td></tr>
-            <tr><td>Song row</td><td>playing: title green with live equaliser bars &middot; dragging: lifted 103% &middot; never shrinks on press</td></tr>
-            <tr><td>Greyed buttons</td><td>no press and no navigation</td></tr>
-          </table>
-          <h3>Behaviour rules</h3>
-          <table class="spec">
-            <tr><th>Rule</th><th>Why</th></tr>
-            <tr><td>Cancel returns to the playlist Save would go to, nothing saved</td><td>one predictable exit from every edit screen</td></tr>
-            <tr><td>Back on the first screen opened never leaves the app</td><td>a link or home-screen icon can&rsquo;t drop you out</td></tr>
-            <tr><td>Sheets and pop-ups ignore taps for their first 0.3s</td><td>a double tap can&rsquo;t hit the next sheet&rsquo;s button</td></tr>
-            <tr><td>Plain Edit Playlist shows no Smart Reorder, transitions, bpm or key</td><td>mixing controls appear only once Mix is on</td></tr>
-            <tr><td>Pulling a list past its top shows only the sheet colour</td><td>nothing from the screen behind peeks through</td></tr>
-            <tr><td>Nothing tappable sits under the home indicator</td><td>bottom pieces rise above it on phones that have one</td></tr>
-            <tr><td>A recolour keeps the shape</td><td>size, spot, corners and words stay as designed</td></tr>
-          </table>
-                </section>
+        </section>
 
         <section id="patterns">
           <h2>Patterns</h2>
