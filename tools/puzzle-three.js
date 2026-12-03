@@ -60,16 +60,9 @@ function labelSpot(p) {
 }
 /* her 2026-12-02: "the icon goes on the top left of each puzzle piece, and then the title goes on the bottom left ... kind of like how it's on the
    website": icon = the first knob-free spot from the TOP-left; title = the first knob-free spot from the BOTTOM-left (scanning up, then right) */
-/* her 2026-12-02: icon top-left, title right under it, the pieces' connectors exactly as designed ("Why are you changing them?").
-   The icon + title block sits in the top-left corner; where a connector already sits in that corner (Mobile editing), the whole block slides
-   right just past it, icon and title staying together. Never touches a knob (clearGrid = the same clearance everything else uses). */
-function blockX(p) {
-  const { all } = clearGrid(p), [x0, y0, x1] = p.box, LW = Math.min(250, x1 - x0 - 44);
-  for (let x = x0 + 22; x + LW <= x1 - 8; x += 2) if (all(x, y0 + 22, x + 44, y0 + 66) && all(x, y0 + 76, x + LW, y0 + 128)) return x;
-  throw new Error(`puzzle-three: no clear spot for the ${p.id} icon + title`);
-}
-function iconSpot(p) { return [blockX(p), p.box[1] + 22]; }
-function titleSpot(p) { return [blockX(p), p.box[1] + 76, 52]; }
+/* her 2026-12-02: "Move the titles and icons around so the icons and the titles can be in the [same] part across all the cards": icon + title
+   sit at the bottom-left of every card (CSS: .pz3-l justify-content:flex-end); proven clear of every knob at every width
+   by tools/puzzle-labels-check.mjs, which measures the real rendered boxes against clearGrid (run before every push) */
 const pngSize = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const PIC = {};
 // OFF (her 2026-12-02: "The puzzle piece stuff is horrible. I don't know what you are doing on top of the puzzle piece stuff"): nothing goes on a
@@ -113,8 +106,7 @@ function html(T = '') {
     const q = PIC[p.id], loop = !!q;
     const pic = !loop ? '' : `<div class="pz3-vid" style="left:${pct(q.box[0] - x0, bw)};top:${pct(q.box[1] - y0, bh)};width:${pct(q.box[2] - q.box[0], bw)};height:${pct(q.box[3] - q.box[1], bh)}"><img data-src="${T}puzzle/loops/${p.id}.webp" alt="" decoding="async"></div>`;
     return `<div class="pz3-p${loop ? ' has-vid' : ''}" data-tool="${p.id}" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(bw, W)};height:${pct(bh, H)};--ink:${p.ink || '#fff'};--lo:${shade(p.c, -.34)};--hi:${shade(p.c, .32)}">${pic}`
-      + (() => { const ic = iconSpot(p), ti = titleSpot(p);
-        return `<button type="button" class="pz3-l" data-tool="${p.id}" style="padding:0"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:${pct(ic[0] - x0, bw)};top:${pct(ic[1] - y0, bh)}">${ICON[p.id]}</svg><span class="pz3-t" style="position:absolute;left:${pct(ti[0] - x0, bw)};top:${pct(ti[1] - y0, bh)}">${p.name}</span></button></div>`; })();
+      + `<button type="button" class="pz3-l" data-tool="${p.id}"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></button></div>`;
   }).join('')}</div></div>`;
 }
 
@@ -124,18 +116,18 @@ const css = `
 html.pz3-gl:is([data-orb=h],[data-orb=i]) .tb[data-lay=puzzle] .pz2{display:none}
 html.pz3-gl:is([data-orb=h],[data-orb=i]) .tb[data-lay=puzzle] .pz3{display:block;margin-top:calc(var(--space)*6)}
 ${Object.entries(BLUES).map(([id, [c, ink]]) => `html[data-orb=i] .pz3-p[data-tool="${id}"]{--ink:${ink}!important;--lo:${shade(c, -.34)}!important;--hi:${shade(c, .32)}!important}`   /* !important: the piece's inline H colours would otherwise win (that was the white title on the pale grey) */).join('\n')}
-.pz3-in{position:relative;width:100%;max-width:1144px;margin-inline:auto;aspect-ratio:${W}/${H}}
+.pz3-in{position:relative;width:100%;max-width:1144px;margin-inline:auto;aspect-ratio:${W}/${H};container-type:inline-size}
 .pz3-c{position:absolute;display:block;left:${f(-M / W * 100)}%;top:${f(-M / H * 100)}%;width:${f((W + 2 * M) / W * 100)}%;height:${f((H + 2 * M) / H * 100)}%}
 .pz3-in.hot{cursor:pointer}
 .pz3-p{position:absolute;pointer-events:none;transform-origin:50% 50%}
 .pz3-vid{position:absolute;opacity:.001;pointer-events:none}   /* the source only: what you see is the same frames painted onto the 3D card */
 .pz3-vid>*{width:100%;height:100%;display:block}
-.pz3-l{all:unset;position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1vw,12px);padding:clamp(10px,2.2vw,28px);color:var(--ink);pointer-events:none}
+.pz3-l{all:unset;position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(6px,1vw,12px);padding:clamp(10px,2.2vw,28px);gap:min(clamp(6px,1vw,12px),1.05cqw);padding:min(clamp(10px,2.2vw,28px),2.5cqw);color:var(--ink);pointer-events:none}
 /* hover (her 2026-12-02: "I liked the way that like mobile editing and editor and all that stuff disappeared before"): where the piece has a
    loop, the icon and title simply fade out in place while the component fades in on the card; on leave they fade back */
 .pz3-l>*{transition:opacity .35s ease}.pz3-p.has-vid.on .pz3-l>*{opacity:0}
-.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);max-width:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);letter-spacing:-.035em;max-width:9ch;text-wrap:balance;
+.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4.6cqw);height:min(clamp(20px,2.1vw,30px),4.6cqw);max-width:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);font-size:min(clamp(16px,3.2vw,46px),5cqw);letter-spacing:-.035em;max-width:9ch;text-wrap:balance;
  text-shadow:0 1px 0 color-mix(in srgb,var(--hi) 75%,transparent),0 -1px 0 color-mix(in srgb,var(--lo) 55%,transparent)}
 .pz3-l:focus-visible{outline:2px solid currentColor;outline-offset:-8px;border-radius:14px}
 `;
@@ -275,7 +267,7 @@ new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersectin
 /* QA: __pz3.freeze(ms) holds the arrival at that moment (null lets it run); __pz3.stat = frames rendered and their total CPU ms */
 window.__pz3={cam:cam,stat:stat,freeze:function(ms){FZ=ms;if(ms!=null){met=1}kick(1)},R:R,S:S,key:key,P:P,kick:kick}}})();</script>`;
 
-module.exports = { html, css, js };
+module.exports = { html, css, js, clearGrid, PIECES };
 
 if (require.main === module) {   // self-check: five closed outlines, each ending where it started
   DATA.forEach(d => { const e = d.d[d.d.length - 1].slice(-2); if (Math.hypot(e[0] - d.s[0], e[1] - d.s[1]) > .01) throw new Error(d.id + ' outline is not closed'); });

@@ -360,7 +360,7 @@
     css.textContent = '.pzl{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}.pzl svg{display:block;width:100%;height:100%;overflow:visible}' +
       'html[data-orb=h] .pz3-p.pzl-on .pzl{opacity:1;transition-duration:.12s}' +
       /* her: "I liked the way that like mobile editing and editor and all that stuff disappeared before": the title + icon simply fade as the drawing draws in */
-      'html[data-orb=h] .pz3-p.pzl-on .pz3-l>*{opacity:0}' + '@media (hover:none){html[data-orb=h] .pz3-l>*{transition-duration:.15s}html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-l>*{transition-delay:.3s}}';   /* the title waits for the drawing to finish fading (no moment where both show) */
+      'html[data-orb=h] .pz3-p.pzl-on .pz3-l>*{opacity:0}' + 'html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-l>*{transition-delay:.3s}@media (hover:none){html[data-orb=h] .pz3-l>*{transition-duration:.15s}}';   /* the title waits for the drawing to finish fading (no moment where both show) */
     document.head.appendChild(css);
     var phone = matchMedia('(hover: none)'), items = [];
     [].forEach.call(w.querySelectorAll('.pz3-p[data-tool]'), function (el) {
