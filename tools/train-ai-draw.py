@@ -25,10 +25,11 @@ def dim(x1, y1, x2, y2, k, tick=6, start=True):
     return (f'<path class="dm k-{k}" d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}'
             + (f'M{x1 - nx:.1f} {y1 - ny:.1f}L{x1 + nx:.1f} {y1 + ny:.1f}' if start else '') + f'M{x2 - nx:.1f} {y2 - ny:.1f}L{x2 + nx:.1f} {y2 + ny:.1f}"/>')
 
-def radius(cx, cy, r, k, ox=0, oy=0):
-    """centre dot + line out to the curve toward the top-left at 45°; (ox, oy) shifts it sideways when two would overlap"""
-    d = r / math.sqrt(2)
-    return (f'<path class="rd k-{k}" d="M{cx + ox:.1f} {cy + oy:.1f}L{cx - d + ox:.1f} {cy - d + oy:.1f}"/>'
+def radius(cx, cy, r, k, ox=0, oy=0, ang=45):
+    """centre dot + line out to the curve toward the top-left, ang degrees up from the leftward horizontal (45 by default);
+    (ox, oy) shifts it sideways when two would overlap"""
+    dx, dy = r * math.cos(math.radians(ang)), r * math.sin(math.radians(ang))
+    return (f'<path class="rd k-{k}" d="M{cx + ox:.1f} {cy + oy:.1f}L{cx - dx + ox:.1f} {cy - dy + oy:.1f}"/>'
             f'<circle class="cd k-{k}" cx="{cx + ox:.1f}" cy="{cy + oy:.1f}" r="4.5"/>')
 
 def band(d):
@@ -56,13 +57,19 @@ cx, cy = L + ro, T + ro                                 # outer centre; the Afte
 o_x, o_y = cx - ro * s2, cy - ro * s2                   # outer curve on the diagonal
 IN_B = f'M{L + g:g} 330V{T + g + ro:g}A{ro:g} {ro:g} 0 0 1 {L + g + ro:g} {T + g:g}H430V330Z'     # Before: picture corner = card corner
 b_x, b_y = L + g + ro - ro * s2, T + g + ro - ro * s2
+RA = 15   # the angle both Before radii are drawn at
 D['corners-before'] = svg(
-    f'Before, zoomed into one corner: the card corner is {RO} and the picture corner is also {RO}. '
+    f'Before, zoomed into one corner: the card corner is {RO} and the picture corner is also {RO}, drawn as two equal radii. '
     f'The gap is {G} along the edges and {round(G * math.sqrt(2))} across the corner.',
     card + f'<path d="{IN_B}" class="i"/>' + band(OUT + IN_B)
     + pill(200, 26, 'the gap grows at the corner', 'bad', 'middle')
     + dim(330, T, 330, T + g, 'bad') + pill(330, T + g / 2, str(G), 'bad', 'middle')
     + dim(o_x, o_y, b_x, b_y, 'bad') + pill((o_x + b_x) / 2, (o_y + b_y) / 2, str(round(G * math.sqrt(2))), 'bad', 'middle')
+    # her 2026-12-02: "It is not clear that these are the same corner radii": both radii drawn the same way (centre dot + line out to its
+    # curve), parallel and the same length, each labelled 28, so the eye sees one radius used twice. 15 degrees, not the usual 45: the 45-degree
+    # diagonal is where the gap (23) is measured; at 15 both stay clear of it.
+    + radius(cx, cy, ro, 'bad', ang=RA) + pill(cx - ro * math.cos(math.radians(RA)) / 2, cy - ro * math.sin(math.radians(RA)) / 2, str(RO), 'bad', 'middle')
+    + radius(cx + g, cy + g, ro, 'bad', ang=RA) + pill(cx + g - ro * math.cos(math.radians(RA)) / 2, cy + g - ro * math.sin(math.radians(RA)) / 2, str(RO), 'bad', 'middle')
 )
 IN_A = f'M{L + g:g} 330V{cy:g}A{ri:g} {ri:g} 0 0 1 {cx:g} {T + g:g}H430V330Z'
 i_x, i_y = cx - ri * s2, cy - ri * s2
