@@ -9,7 +9,7 @@
    Every drawing is a pure function of time (seek(t)), so any frame can be checked exactly. ES5 on purpose (no lookbehind: 2026-08-17).
    Drawn in BOARD UNITS inside the piece's STAGE = puzzle-three's safeRect (checked by puzzle-lines/make-stage.js), so all four share one scale. */
 (function () {
-  var STAGE = {"editor":{"s":[45.2,55,514.8,148],"box":[0,0,560,280]},"phone":{"s":[682,43.4,956,236.6],"box":[560,0,1000,280]},"train":{"s":[44,323.5,298,516.5],"box":[0,280,420,560]},"todo":{"s":[466,324,860,516],"box":[420,280,1000,560]}};
+  var STAGE = {"editor":{"s":[44,54,513.7,147],"box":[0,0,560,280]},"phone":{"s":[720,44,916.9,186],"box":[560,0,1000,280]},"train":{"s":[80,324,265,466],"box":[0,280,420,560]},"todo":{"s":[532,324,792,466],"box":[420,280,1000,560]}};
   var SW = 3.6, MINPX = 1.6;   // the one line weight, in board units (about 4px on a 1440 laptop); never thinner than MINPX on screen
   var INK = { editor: '#fff', phone: '#161a24', train: '#fff', todo: '#fff' }, GREEN = '#1CD05E';
   var NS = 'http://www.w3.org/2000/svg', uid = 0;
@@ -365,7 +365,7 @@
     css.textContent = '.pzl{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}.pzl svg{display:block;width:100%;height:100%;overflow:visible}' +
       'html[data-orb=h] .pz3-p.pzl-on .pzl{opacity:1;transition-duration:.12s}' +
       /* her: "I liked the way that like mobile editing and editor and all that stuff disappeared before": the title + icon simply fade as the drawing draws in */
-      'html[data-orb=h] .pz3-p.pzl-on .pz3-l>*{opacity:0}' + 'html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-l>*{transition-delay:.3s}@media (hover:none){html[data-orb=h] .pz3-l>*{transition-duration:.15s}}';   /* the title waits for the drawing to finish fading (no moment where both show) */
+      '';   /* her 2026-12-02: "Can the title visible while the animations are happening?": titles stay on while the drawings play (the stage keeps clear of them: make-stage.js) */   /* the title waits for the drawing to finish fading (no moment where both show) */
     document.head.appendChild(css);
     var phone = matchMedia('(hover: none)'), items = [];
     [].forEach.call(w.querySelectorAll('.pz3-p[data-tool]'), function (el) {

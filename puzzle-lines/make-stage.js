@@ -6,36 +6,36 @@ const Module = require('module'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), file = path.join(ROOT, 'tools/puzzle-three.js');
 const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
 m._compile(fs.readFileSync(file, 'utf8') + '\n;module.exports.__safe={safeRect,outline,inside,edgeDist,CLEAR};', file);
-/* a second copy of puzzle-three's geometry whose clearance is GAP, so safeRect finds the LARGEST rectangle that keeps the wider gap
-   (instead of shrinking the old one evenly on every side) */
-const GAPX = 26, m2 = new Module(file + '#gap', module); m2.filename = file; m2.paths = m.paths;
-m2._compile(fs.readFileSync(file, 'utf8').replace(/const CLEAR = ([0-9.]+)/, (s0, v) => 'const CLEAR = ' + (+v + GAPX)) + '\n;module.exports.__safe={safeRect};', file + '#gap');
-const safeRectGap = m2.exports.__safe.safeRect;
-const { safeRect, outline, inside, edgeDist, CLEAR } = m.exports.__safe;
+const GAPX = 26;   // her 2026-12-02 "There needs to be space between the lines and the connection point edges/ all puzzle edges": GAP = CLEAR + GAPX (was 18)
+const { outline, inside, edgeDist, CLEAR } = m.exports.__safe;
 const { PIECES } = require(path.join(ROOT, 'tools/puzzle-card.js'));
-const ASP = { editor: 1.4, phone: 1.4, train: 1.4, todo: 1.8 };   // the shape each drawing wants
-const CENTRE = { editor: 707 / 140 };   // lines.js DESIGN.editor: the wide strip (text box left, slider right)
+const LG = 20, LABEL = { top: 206, right: { editor: 184, phone: 332, train: 303, todo: 245 } };   // title + icon box per card, board units from the card's top-left (worst case over 320-1920 wide)
+const DESIGN = JSON.parse(fs.readFileSync(path.join(__dirname, 'lines.js'), 'utf8').match(/var DESIGN = (\{.*?\});/)[1].replace(/(\w+):/g, '"$1":'));   // each drawing's own size
 const want = {};
 for (const p of PIECES) {
   /* her 2026-12-02: "fix where the line animations happen so that like it never actually crosses the like connection knobs": on a phone the old
      CLEAR gap was ~6 px, so lines and knob outlines touched. Every stage now keeps GAP = CLEAR + GAPX units (GAPX 18 -> 26 on her 2026-12-02 "There needs to be space between the lines and the connection point edges/ all puzzle edges") from every knob, socket, seam and edge
      (~16 px at phone width): start from the clear rectangle and shrink it evenly until every point passes. */
   const GAP = CLEAR + GAPX;
-  let r = safeRectGap(p, ASP[p.id]); const poly = outline(p);
-  const okAt = rr => { for (let y = rr[1]; y <= rr[3] + 1e-6; y += (rr[3] - rr[1]) / 40) for (let x = rr[0]; x <= rr[2] + 1e-6; x += (rr[2] - rr[0]) / 40) if (!inside(poly, x, y) || edgeDist(poly, x, y) < GAP) return false; return true; };
-  for (let k = 0; k < 200 && !okAt(r); k++) { const w = r[2] - r[0], h = r[3] - r[1], dx = Math.min(2, w * .01), dy = dx * h / w; r = [r[0] + dx, r[1] + dy, r[2] - dx, r[3] - dy]; }
-  if (!okAt(r)) throw new Error(`stage ${p.id} can't keep ${GAP} units from every cut`);
-  /* her 2026-12-02 (phone, live site): "I don't like the way the red is animated. The animation feels squished to the left. You can move the
-     side to the side or something": Editor's drawing is centred across the card instead, as big as fits there (the drawing's own shape),
-     placed in the middle of the room left above the two knobs that come up from below */
-  if (CENTRE[p.id]) { const [bx0, by0, bx1, by1] = p.box, cx = (bx0 + bx1) / 2, a = CENTRE[p.id];
-    for (let h = by1 - by0; h > 20; h -= 1) { const w = h * a, ys = [];
-      for (let y = by0; y + h <= by1; y += 1) if (okAt([cx - w / 2, y, cx + w / 2, y + h])) ys.push(y);
-      if (ys.length) { const y = ys[Math.floor(ys.length / 2)]; r = [cx - w / 2, y, cx + w / 2, y + h]; break; } } }
+  const poly = outline(p), [bx0, by0, bx1, by1] = p.box, a = DESIGN[p.id][0] / DESIGN[p.id][1];
+  /* her 2026-12-02: "Can the title visible while the animations are happening? You have to check space and stufff so it doesn't look bad":
+     the title + icon (one line, bottom-left) stay on, so the drawing also keeps LG units from the title's box (LABEL: measured at 12 widths,
+     320-1920, by tools/puzzle-labels-check.mjs, which also fails the push if a drawing ever meets a title) */
+  const ex = [bx0, by0 + LABEL.top - LG, bx0 + LABEL.right[p.id] + LG, by1];
+  const okAt = rr => { if (rr[0] < ex[2] && rr[2] > ex[0] && rr[1] < ex[3] && rr[3] > ex[1]) return false;
+    for (let y = rr[1]; y <= rr[3] + 1e-6; y += (rr[3] - rr[1]) / 40) for (let x = rr[0]; x <= rr[2] + 1e-6; x += (rr[2] - rr[0]) / 40) if (!inside(poly, x, y) || edgeDist(poly, x, y) < GAP) return false; return true; };
+  /* the biggest the drawing (its own shape) can be in the room that is left, placed in the middle of all the spots where it fits at that size */
+  let r = null;
+  for (let h = by1 - by0; h > 20 && !r; h -= 1) { const w = h * a; if (w > bx1 - bx0) continue; const xs = [], ys = [];
+    for (let y = by0; y + h <= by1; y += 2) for (let x = bx0; x + w <= bx1; x += 2) if (okAt([x, y, x + w, y + h])) { xs.push(x); ys.push(y); }
+    if (xs.length) { const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+      let bi = 0, bd = 1e9; xs.forEach((x, i) => { const d = Math.hypot(x - mx, ys[i] - my); if (d < bd) { bd = d; bi = i; } }); r = [xs[bi], ys[bi], xs[bi] + w, ys[bi] + h]; } }
+  if (!r) throw new Error(`stage ${p.id}: no room for the drawing`);
   r = r.map(v => Math.round(v * 10) / 10);
   // the same check puzzle-three runs on its loops: every point on and inside the stage is in this piece's body and CLEAR away from every cut
   for (let y = r[1]; y <= r[3] + 1e-6; y += (r[3] - r[1]) / 40) for (let x = r[0]; x <= r[2] + 1e-6; x += (r[2] - r[0]) / 40)
     if (!inside(poly, x, y) || edgeDist(poly, x, y) < GAP - 1.5) throw new Error(`stage ${p.id} touches a cut at ${x.toFixed(0)},${y.toFixed(0)}`);
+  if (r[0] < ex[2] && r[2] > ex[0] && r[1] < ex[3] && r[3] > ex[1]) throw new Error(`stage ${p.id} meets its title`);
   want[p.id] = { s: r, box: p.box };
 }
 const src = fs.readFileSync(path.join(__dirname, 'lines.js'), 'utf8'), got = JSON.parse(src.match(/var STAGE = (\{.*?\});/)[1]);

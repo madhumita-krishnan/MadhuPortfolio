@@ -3,7 +3,7 @@
    icons around so the icons and the titles can be in the [same] part across all the cards"). Loads the real page in headless Chrome at every
    screen width, waits for the pieces to land, measures each card's icon and title (the text's own line boxes) and fails if any of it sits in a
    knob, socket or the 17-unit air round them (clearGrid in tools/puzzle-three.js, the same clearance the line drawings use). Also fails if a
-   drawing is still showing once its title is back, or if any frame of any line drawing leaves its clear area (PZL audit).
+   drawing's area meets its title (titles stay on while drawings play), or if any frame of any line drawing leaves its clear area (PZL audit).
      node tools/puzzle-labels-check.mjs            # needs the site on http://localhost:4183 and Google Chrome */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -26,14 +26,19 @@ const MEASURE = `(async C => { document.querySelector('.pz3').scrollIntoView({ b
     r.selectNodeContents(t); const boxes = [l.querySelector('.pz3-n').getBoundingClientRect(), ...r.getClientRects()]; let bad = 0;
     for (const q of boxes) for (let y = (q.top - inn.top) / ppu; y < (q.bottom - inn.top) / ppu; y += 2) for (let x = (q.left - inn.left) / ppu; x < (q.right - inn.left) / ppu; x += 2) {
       const row = c.ok[Math.floor((y - c.Y0) / c.G)]; if (!row || row[Math.floor((x - c.X0) / c.G)] !== '1') bad++; }
-    const d = l.closest('.pz3-p').querySelector('.pzl'); out[id] = { bad, both: !!d && +getComputedStyle(d).opacity > .05 && +getComputedStyle(t).opacity > .05 }; }
+    /* the drawing's area (its stage) never meets the title or icon: they show together (her 2026-12-02 "Can the title visible while the animations are happening?") */
+    const d = l.closest('.pz3-p').querySelector('.pzl'), dr = d && d.getBoundingClientRect(), meet = !!dr && dr.width > 0 && boxes.some(b => b.left < dr.right && b.right > dr.left && b.top < dr.bottom && b.bottom > dr.top);
+    const pr = l.closest('.pz3-p').getBoundingClientRect();
+    out[id] = { zone: [Math.min(...boxes.map(b => b.left)) - pr.left, Math.min(...boxes.map(b => b.top)) - pr.top, Math.max(...boxes.map(b => b.right)) - pr.left, Math.max(...boxes.map(b => b.bottom)) - pr.top].map(v => Math.round(v / ppu)), bad, both: meet, gap: dr ? Math.round(Math.min(...boxes.map(b => b.top - dr.bottom))) : null }; }
   return out; })(${JSON.stringify(C)})`;
+const Z = {};   // ZONES=1: also print each card's title + icon box (union over every width) for make-stage.js LABEL
 let fails = 0;
 for (const w of WIDTHS) {
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 844 : 900, deviceScaleFactor: 2, mobile: w < 768 });
   await send('Page.navigate', { url: URL }); await sleep(2500);
-  const r = await ev(MEASURE), row = Object.entries(r).map(([k, v]) => `${k} ${v.bad ? 'TOUCHES (' + v.bad + ')' : 'clear'}${v.both ? ' +drawing still showing' : ''}`);
+  const r = await ev(MEASURE), row = Object.entries(r).map(([k, v]) => `${k} ${v.bad ? 'TOUCHES (' + v.bad + ')' : 'clear'}${v.both ? ' +DRAWING MEETS TITLE' : ''}`);
   if (Object.keys(r).length !== 4) { fails++; console.log(w, 'FAIL: expected 4 cards, got', Object.keys(r).length); continue; }
+  for (const [k, v] of Object.entries(r)) { const z = Z[k] || [1e9, 1e9, -1e9, -1e9]; Z[k] = [Math.min(z[0], v.zone[0]), Math.min(z[1], v.zone[1]), Math.max(z[2], v.zone[2]), Math.max(z[3], v.zone[3])]; }
   const f = Object.values(r).some(v => v.bad || v.both); fails += f; console.log(String(w).padStart(5), f ? 'FAIL' : 'ok  ', row.join(' · '));
 }
 // every frame of every line drawing stays inside its stage (= clear of every knob, socket and edge by the make-stage gap), one line weight
@@ -42,5 +47,6 @@ const SWEEP = `(() => { const out = {}; for (const id of ['editor', 'phone', 'tr
   for (let t = 0; t < inst.T; t += .02) { inst.seek(t); inst.audit().bad.forEach(b => bad.add(b.replace(/ at .*/, ''))); } out[id] = [...bad]; host.remove(); } return out; })()`;
 const sw = await ev(SWEEP);
 for (const [k, v] of Object.entries(sw)) { if (v.length) fails++; console.log('drawing', k.padEnd(6), v.length ? 'FAIL ' + v.join(', ') : 'every frame inside its clear area'); }
+if (process.env.ZONES) console.log('title + icon boxes (card units):', JSON.stringify(Z));
 sock.close(); p.kill();
 if (fails) { console.error(`puzzle-labels-check: ${fails} width(s) fail`); process.exit(1); } console.log('puzzle-labels-check: every title + icon clear of every knob at', WIDTHS.length, 'widths');

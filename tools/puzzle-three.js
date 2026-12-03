@@ -106,7 +106,7 @@ function html(T = '') {
     const q = PIC[p.id], loop = !!q;
     const pic = !loop ? '' : `<div class="pz3-vid" style="left:${pct(q.box[0] - x0, bw)};top:${pct(q.box[1] - y0, bh)};width:${pct(q.box[2] - q.box[0], bw)};height:${pct(q.box[3] - q.box[1], bh)}"><img data-src="${T}puzzle/loops/${p.id}.webp" alt="" decoding="async"></div>`;
     return `<div class="pz3-p${loop ? ' has-vid' : ''}" data-tool="${p.id}" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(bw, W)};height:${pct(bh, H)};--ink:${p.ink || '#fff'};--lo:${shade(p.c, -.34)};--hi:${shade(p.c, .32)}">${pic}`
-      + `<button type="button" class="pz3-l" data-tool="${p.id}"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></button></div>`;
+      + `<button type="button" class="pz3-l" data-tool="${p.id}"><span class="pz3-row"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></span></button></div>`;
   }).join('')}</div></div>`;
 }
 
@@ -125,9 +125,12 @@ ${Object.entries(BLUES).map(([id, [c, ink]]) => `html[data-orb=i] .pz3-p[data-to
 .pz3-l{all:unset;position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(6px,1vw,12px);padding:clamp(10px,2.2vw,28px);gap:min(clamp(6px,1vw,12px),1.05cqw);padding:min(clamp(10px,2.2vw,28px),2.5cqw);color:var(--ink);pointer-events:none}
 /* hover (her 2026-12-02: "I liked the way that like mobile editing and editor and all that stuff disappeared before"): where the piece has a
    loop, the icon and title simply fade out in place while the component fades in on the card; on leave they fade back */
+/* her 2026-12-02: "Can the title visible while the animations are happening? ... You might need to move around or reorganize stuff": the icon
+   sits BESIDE its title on one line (bottom-left), so the title stays short and the drawing gets the room above it */
+.pz3-row{display:flex;align-items:center;gap:inherit;white-space:nowrap}
 .pz3-l>*{transition:opacity .35s ease}.pz3-p.has-vid.on .pz3-l>*{opacity:0}
-.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4.6cqw);height:min(clamp(20px,2.1vw,30px),4.6cqw);max-width:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);font-size:min(clamp(16px,3.2vw,46px),5cqw);letter-spacing:-.035em;max-width:9ch;text-wrap:balance;
+.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4cqw);height:min(clamp(20px,2.1vw,30px),4cqw);max-width:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);font-size:min(clamp(16px,3.2vw,46px),4cqw);letter-spacing:-.035em;
  text-shadow:0 1px 0 color-mix(in srgb,var(--hi) 75%,transparent),0 -1px 0 color-mix(in srgb,var(--lo) 55%,transparent)}
 .pz3-l:focus-visible{outline:2px solid currentColor;outline-offset:-8px;border-radius:14px}
 `;
@@ -221,7 +224,9 @@ function lift(id){if(id===cur)return;cur=id;try{dispatchEvent(new CustomEvent('m
 var a=new THREE.Vector3(),c2=new THREE.Vector3();function place(p){var me=p.me;me.updateMatrixWorld();a.set(0,0,TOP).applyMatrix4(me.matrixWorld).project(cam);c2.set(100,0,TOP).applyMatrix4(me.matrixWorld).project(cam);
  var ax=(a.x+1)/2*cw,ay=(1-a.y)/2*ch,bx=(c2.x+1)/2*cw,by=(1-c2.y)/2*ch,d=p.d,rx=(d.at[0]+W/2+M)*px,ry=(H/2-d.at[1]+M)*px,dx=ax-rx,dy=ay-ry,s=Math.hypot(bx-ax,by-ay)/(100*px),r=Math.atan2(by-ay,bx-ax);
  p.el.style.transform=Math.abs(dx)<.25&&Math.abs(dy)<.25&&Math.abs(s-1)<2e-4&&Math.abs(r)<1e-4?'':'translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) rotate('+r.toFixed(4)+'rad) scale('+s.toFixed(4)+')';
- p.el.style.opacity=p.op<1?p.op.toFixed(3):''}
+ /* her 2026-12-02: "Make sure all of the text on the puzzle appears at the same time": every card's title and drawing follow the LAST piece to
+    arrive (the lowest opacity), so all the text shows together once the whole puzzle has landed; the 3D pieces still arrive one after another */
+ var g=1;P.forEach(function(q){if(q.op<g)g=q.op});p.el.style.opacity=g<1?g.toFixed(3):''}
 function shade(p){var me=p.me,z=me.position.z,r=me.rotation.z,hz=z,ht=z-Z0;
  [[p.sg,hz,.1,shBase[0]/(1+hz/90)],[p.st,ht,Z0-.6,ht>0?shBase[1]*Math.min(1,ht/8)/(1+ht/60):0]].forEach(function(o){var b=o[0],h=Math.max(0,o[1]);b.position.set(me.position.x+LX*h,me.position.y+LY*h,o[2]);b.rotation.z=r;b.scale.setScalar(1+h*.0025);b.material.opacity=o[3]*p.op;b.visible=b.material.opacity>.002})}
 /* the component's silhouette, blurred twice (a soft shadow and a tight occlusion), made once from its poster frame */
