@@ -71,10 +71,11 @@ D['corners-before'] = svg(
     + radius(cx, cy, ro, 'bad', ang=RA) + pill(cx - ro * math.cos(math.radians(RA)) / 2, cy - ro * math.sin(math.radians(RA)) / 2, str(RO), 'bad', 'middle')
     + radius(cx + g, cy + g, ro, 'bad', ang=RA) + pill(cx + g - ro * math.cos(math.radians(RA)) / 2, cy + g - ro * math.sin(math.radians(RA)) / 2, str(RO), 'bad', 'middle')
 )
+RA2 = 80   # the angle of the After's card radius (the 45-degree line carries 12 + 16)
 IN_A = f'M{L + g:g} 330V{cy:g}A{ri:g} {ri:g} 0 0 1 {cx:g} {T + g:g}H430V330Z'
 i_x, i_y = cx - ri * s2, cy - ri * s2
 D['corners-after'] = svg(
-    f'After, zoomed into one corner: the card corner is {RO} and the gap is {G}, so the picture corner is {RO} minus {G}, {RI}. '
+    f'After, zoomed into one corner: start from the card corner, {RO}, and the gap, {G}. The picture corner is {RO} minus {G}, {RI}. '
     f'From the shared centre: {RI} to the picture, {G} more to the card. The gap is {G} across the corner too.',
     card + f'<path d="{IN_A}" class="i"/>' + band(OUT + IN_A)
     + pill(200, 26, f'the gap stays {G} all the way round', 'good', 'middle')
@@ -82,7 +83,11 @@ D['corners-after'] = svg(
     + f'<circle class="cd k-good" cx="{cx:g}" cy="{cy:g}" r="4.5"/>'
     + dim(cx, cy, i_x, i_y, 'good', start=False) + pill((cx + i_x) / 2, (cy + i_y) / 2, str(RI), 'good', 'middle')
     + dim(i_x, i_y, o_x, o_y, 'good') + pill((i_x + o_x) / 2, (i_y + o_y) / 2, str(G), 'good', 'middle')
-    + pill((cx + 20 + 400) / 2, (cy + 20 + 300) / 2, f'{RO} − {G} = {RI}', 'good', 'middle')   # centred in the open space right of and below the centre dot
+    # her 2026-12-02: "how did you get 12. All you start with is the original outside radius value and the spacing. Idk where 28 came from":
+    # the two GIVENS are now both on the picture: the card's own radius (28, its own radius mark from the shared centre, at 70 degrees so it
+    # clears the 45-degree line) and the gap (16); the picture's radius is the one worked out, and the sum says it in words
+    + radius(cx, cy, ro, 'good', ang=RA2) + pill(cx - ro * math.cos(math.radians(RA2)) * .7, cy - ro * math.sin(math.radians(RA2)) * .7, str(RO), 'good', 'middle')   # 70% out: in the band, clear of the 12 and 16
+    + pill(250, 262, f'card {RO} − gap {G} = picture {RI}', 'good', 'middle')
 )
 
 # 3 · ICONS (reason-the-design pass 2026-12-01: "First image has too much on it and second is too plain. Highlight what we're comparing").

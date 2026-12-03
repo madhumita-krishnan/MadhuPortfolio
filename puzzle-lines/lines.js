@@ -367,7 +367,7 @@
     css.textContent = '.pzl{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}.pzl svg{display:block;width:100%;height:100%;overflow:visible}' +
       'html[data-orb=h] .pz3-p.pzl-on .pzl{opacity:1;transition-duration:.12s}' +
       /* her: "I liked the way that like mobile editing and editor and all that stuff disappeared before": the title + icon simply fade as the drawing draws in */
-      'html[data-orb=h] .pz3-p.pzl-on .pz3-n{opacity:0;transition-delay:0s}html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-n{transition-delay:.35s}';   /* the icon comes back only once the drawing has faded (.3s): never both at once */   /* titles stay on while the drawings play (her 2026-12-02 "Can the title visible while the animations are happening?"); the ICON steps aside for the drawing and comes back after (her "How about the icons disappear and then the animation happens and then they appear") */   /* the title waits for the drawing to finish fading (no moment where both show) */
+      'html[data-orb=h] .pz3-p.pzl-on .pz3-n{opacity:0;transition-delay:0s}html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-n{transition-delay:.35s}@media (hover:none){html[data-orb=h] .pz3.pzl-any .pz3-n{opacity:0;transition-delay:0s}}';   /* the icon comes back only once the drawing has faded (.3s): never both at once */   /* titles stay on while the drawings play (her 2026-12-02 "Can the title visible while the animations are happening?"); the ICON steps aside for the drawing and comes back after (her "How about the icons disappear and then the animation happens and then they appear") */   /* the title waits for the drawing to finish fading (no moment where both show) */
     document.head.appendChild(css);
     var phone = matchMedia('(hover: none)'), items = [];
     [].forEach.call(w.querySelectorAll('.pz3-p[data-tool]'), function (el) {
@@ -383,8 +383,11 @@
     /* How I train AI = A · SORT (her pick 2026-12-02: "ship a for train") */
     function dkey(it) { return it.id === 'train' ? 'trainA' : it.id; }
     function start(it, delay) { if (it.inst && it.inst.d !== dkey(it)) { it.div.innerHTML = ''; it.inst = null; }
-      if (!it.inst) { it.inst = make(it.div, it.id, { d: dkey(it) }); it.inst.d = dkey(it); size(); } it.t0 = performance.now() + (delay || 0); it.on = 1; it.inst.seek(0); if (!delay) it.el.classList.add('pzl-on'); kick(); }
-    function stop(it) { it.on = 0; it.el.classList.remove('pzl-on'); }
+      if (!it.inst) { it.inst = make(it.div, it.id, { d: dkey(it) }); it.inst.d = dkey(it); size(); } it.t0 = performance.now() + (delay || 0); it.on = 1; it.inst.seek(0); if (!delay) it.el.classList.add('pzl-on'); sync(); kick(); }
+    function stop(it) { it.on = 0; it.el.classList.remove('pzl-on'); sync(); }
+    /* phones play every drawing in one sequence: the icons step aside for the WHOLE sequence and come back together (her 2026-12-02: "Are the
+       icons still there? I feel like I can see them": they had been coming back one card at a time while the others still drew) */
+    function sync() { w.classList.toggle('pzl-any', items.some(function (it) { return it.on; })); }
     var raf = 0;
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     function frame(now) {

@@ -279,7 +279,7 @@ w.querySelectorAll('.pz3-l').forEach(function(l){l.addEventListener('focus',func
 de.classList.add('pz3-gl');size();night();
 new MutationObserver(night).observe(de,{attributes:true,attributeFilter:['data-theme']});pal();new MutationObserver(pal).observe(de,{attributes:true,attributeFilter:['data-orb']});
 if(window.ResizeObserver)new ResizeObserver(size).observe(inn);else addEventListener('resize',size);
-new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting?1:0;if(e.isIntersecting&&e.intersectionRatio>.3&&!met){met=1;t0=performance.now()}else if(!e.isIntersecting&&met){met=0;lift(null);vis=1;kick(1);vis=0}if(vis)kick(1)})},{threshold:[0,.3]}).observe(w);
+new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting?1:0;if(e.isIntersecting&&e.intersectionRatio>.3&&!met){met=1;t0=performance.now();setTimeout(function(){kick(1)},(P.length-1)*90+1000)}   /* a frame after the last piece seats, so the text always fades in on landing (frames stop when idle) */else if(!e.isIntersecting&&met){met=0;lift(null);vis=1;kick(1);vis=0}if(vis)kick(1)})},{threshold:[0,.3]}).observe(w);
 /* QA: __pz3.freeze(ms) holds the arrival at that moment (null lets it run); __pz3.stat = frames rendered and their total CPU ms */
 window.__pz3={cam:cam,stat:stat,freeze:function(ms){FZ=ms;if(ms!=null){met=1}kick(1)},R:R,S:S,key:key,P:P,kick:kick}}})();</script>`;
 
