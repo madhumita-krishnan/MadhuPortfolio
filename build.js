@@ -4660,7 +4660,10 @@ scan();document.addEventListener('DOMContentLoaded',scan);addEventListener('load
     const HANG_HEAD = HANG ? `<script>try{var mkHg=localStorage.getItem('mk-review-hang');if(mkHg)document.documentElement.setAttribute('data-hang',mkHg)}catch(e){}</script>` : '';
     const HANG_JS = HANG ? `(function(){var K='mk-review-hang',cur=document.documentElement.getAttribute('data-hang')||'';document.querySelectorAll('.rv-hang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.g===cur));
  b.addEventListener('click',function(){if(b.dataset.g===cur)return;try{if(b.dataset.g)localStorage.setItem(K,b.dataset.g);else localStorage.removeItem(K)}catch(e){}location.reload()})})})();` : '';
-    const SW = `<div class="rv-sws">${HANG_SW}</div>
+    /* ICON SPOT (her 2026-12-02: "The icons used to by at the top left corner"): A = icon right above its title (bottom-left), B = icon in each
+       card's top-left corner. Sets html[data-pzi]; remembered while she clicks around. Local only; retire it once she picks. */
+    const PZI_SW = `<div class="rv-sw rv-pzi" role="group" aria-label="Puzzle icon spot" data-target=".pz3"><span>ICON SPOT</span><button type="button" data-p="now">A</button><button type="button" data-p="b">B</button></div>`;
+    const SW = `<div class="rv-sws">${HANG_SW}${PZI_SW}</div>
 <style>.rv-sws{position:fixed;left:16px;bottom:16px;z-index:2147483100;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 /* SLIDE IN (her 2026-11-24: "when you come on a page, the toggles for the, the asks should kind of slide in from the left and onto the screen, like boom, boom, or how many ever there are … so that you can kind of see the motion and know that, ooh, that's what I need to consider"): each review switch slides in from the left once the page is there, one after another */
 .rv-sws>*{animation:rv-in .6s cubic-bezier(.2,.9,.3,1.25) both}.rv-sws>:nth-child(1){animation-delay:0.60s}.rv-sws>:nth-child(2){animation-delay:0.77s}.rv-sws>:nth-child(3){animation-delay:0.94s}.rv-sws>:nth-child(4){animation-delay:1.11s}.rv-sws>:nth-child(5){animation-delay:1.28s}.rv-sws>:nth-child(6){animation-delay:1.45s}.rv-sws>:nth-child(7){animation-delay:1.62s}.rv-sws>:nth-child(8){animation-delay:1.79s}
@@ -4691,7 +4694,7 @@ function paint(x){if(x==='a')h.removeAttribute('data-knob');else h.setAttribute(
 document.querySelectorAll('.rv-knob button').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.k)}catch(e){}paint(b.dataset.k)})});paint(v())})();
 /* DEPTH retired: her pick 2026-11-23, B (PHONE_CSS) */
 /* READABILITY options 2026-11-23: PHONE PANEL switch retired 2026-11-24 (its A styles were gone, so it did nothing; she asked for undecided-looking switches to leave the screen) */
-[['ppan','.rv-ppan']].forEach(function(s){var h=document.documentElement,K='mk-review-'+s[0],bs=document.querySelectorAll(s[1]+' button');
+[['ppan','.rv-ppan'],['pzi','.rv-pzi']].forEach(function(s){var h=document.documentElement,K='mk-review-'+s[0],bs=document.querySelectorAll(s[1]+' button');
 function v(){try{return localStorage.getItem(K)||'now'}catch(e){return 'now'}}
 function paint(x){if(x==='now')h.removeAttribute('data-'+s[0]);else h.setAttribute('data-'+s[0],x);bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.p===x))})}
 bs.forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem(K,b.dataset.p)}catch(e){}paint(b.dataset.p)})});paint(v())});

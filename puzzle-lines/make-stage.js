@@ -9,7 +9,7 @@ m._compile(fs.readFileSync(file, 'utf8') + '\n;module.exports.__safe={safeRect,o
 const GAPX = 26;   // her 2026-12-02 "There needs to be space between the lines and the connection point edges/ all puzzle edges": GAP = CLEAR + GAPX (was 18)
 const { outline, inside, edgeDist, CLEAR } = m.exports.__safe;
 const { PIECES } = require(path.join(ROOT, 'tools/puzzle-card.js'));
-const LG = 20, LABEL = { top: 206, right: { editor: 184, phone: 332, train: 303, todo: 245 } };   // title + icon box per card, board units from the card's top-left (worst case over 320-1920 wide)
+const LG = 20, LABEL = { top: 207, right: { editor: 134, phone: 281, train: 252, todo: 194 } };   // TITLE box per card (the icon steps aside while a drawing plays), board units from the card's top-left (worst case over 320-1920 wide)
 const DESIGN = JSON.parse(fs.readFileSync(path.join(__dirname, 'lines.js'), 'utf8').match(/var DESIGN = (\{.*?\});/)[1].replace(/(\w+):/g, '"$1":'));   // each drawing's own size
 const want = {};
 for (const p of PIECES) {

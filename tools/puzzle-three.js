@@ -98,6 +98,10 @@ const DATA = PIECES.map((p, i) => {
     s: P(p.segs[0][0]), d: p.segs.map(sg => straight(sg) ? P(sg[3]) : [...P(sg[1]), ...P(sg[2]), ...P(sg[3])]) };
 });
 
+/* her 2026-12-02: "The icons are not sized relatively the same": each glyph is drawn at its own extent in a 24 box (Mobile editing's is wide and
+   flat, 21 x 8), so each gets a viewBox around its own ink, sized so every icon covers the same area (sqrt(w x h) = 16.5 of 24), with the line
+   weight scaled back so all four strokes read the same. [x, y, size, stroke] */
+const ICON_VB = {editor:[0.16,0.16,23.69,1.234],phone:[2.42,2.32,19.36,1.008],train:[1.09,0.34,21.83,1.137],todo:[-0.36,-0.36,24.73,1.288]};
 function html(T = '') {
   return `<div class="pz3"><div class="pz3-in"><canvas class="pz3-c" aria-hidden="true"></canvas>${PIECES.map(p => {
     const [x0, y0, x1, y1] = p.box, bw = x1 - x0, bh = y1 - y0, pct = (a, b) => f(a / b * 100) + '%';
@@ -106,7 +110,7 @@ function html(T = '') {
     const q = PIC[p.id], loop = !!q;
     const pic = !loop ? '' : `<div class="pz3-vid" style="left:${pct(q.box[0] - x0, bw)};top:${pct(q.box[1] - y0, bh)};width:${pct(q.box[2] - q.box[0], bw)};height:${pct(q.box[3] - q.box[1], bh)}"><img data-src="${T}puzzle/loops/${p.id}.webp" alt="" decoding="async"></div>`;
     return `<div class="pz3-p${loop ? ' has-vid' : ''}" data-tool="${p.id}" style="left:${pct(x0, W)};top:${pct(y0, H)};width:${pct(bw, W)};height:${pct(bh, H)};--ink:${p.ink || '#fff'};--lo:${shade(p.c, -.34)};--hi:${shade(p.c, .32)}">${pic}`
-      + `<button type="button" class="pz3-l" data-tool="${p.id}"><span class="pz3-row"><svg class="pz3-n" viewBox="0 0 24 24" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></span></button></div>`;
+      + `<button type="button" class="pz3-l" data-tool="${p.id}"><span class="pz3-row"><svg class="pz3-n" viewBox="${ICON_VB[p.id].slice(0, 2).join(' ')} ${ICON_VB[p.id][2]} ${ICON_VB[p.id][2]}" style="stroke-width:${ICON_VB[p.id][3]}" aria-hidden="true">${ICON[p.id]}</svg><span class="pz3-t">${p.name}</span></span></button></div>`;
   }).join('')}</div></div>`;
 }
 
@@ -127,9 +131,15 @@ ${Object.entries(BLUES).map(([id, [c, ink]]) => `html[data-orb=i] .pz3-p[data-to
    loop, the icon and title simply fade out in place while the component fades in on the card; on leave they fade back */
 /* her 2026-12-02: "Can the title visible while the animations are happening? ... You might need to move around or reorganize stuff": the icon
    sits BESIDE its title on one line (bottom-left), so the title stays short and the drawing gets the room above it */
-.pz3-row{display:flex;align-items:center;gap:inherit;white-space:nowrap}
+/* A (default): icon right above its title, bottom-left. B (local review switch only, html[data-pzi=b]): icon in the card's top-left corner;
+   on Mobile editing the red knob owns that corner, so its icon sits just right of it. Either way the icon steps aside while a drawing plays. */
+.pz3-row{display:flex;flex-direction:column;align-items:flex-start;gap:inherit;white-space:nowrap}
+html[data-pzi=b] .pz3 .pz3-n{position:absolute;left:min(clamp(10px,2.2vw,28px),2.5cqw);top:min(clamp(10px,2.2vw,28px),2.5cqw)}
+html[data-pzi=b] .pz3 .pz3-p[data-tool=phone] .pz3-n{left:25%}
+.pz3 .pz3-l>*{opacity:0;transform:translateY(.35em);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.pz3.pz3-lbl .pz3-l>*{opacity:1;transform:none}
 .pz3-l>*{transition:opacity .35s ease}.pz3-p.has-vid.on .pz3-l>*{opacity:0}
-.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4cqw);height:min(clamp(20px,2.1vw,30px),4cqw);max-width:none;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4.6cqw);height:min(clamp(20px,2.1vw,30px),4.6cqw);max-width:none;overflow:visible;transition:opacity .3s ease;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);font-size:min(clamp(16px,3.2vw,46px),4cqw);letter-spacing:-.035em;
  text-shadow:0 1px 0 color-mix(in srgb,var(--hi) 75%,transparent),0 -1px 0 color-mix(in srgb,var(--lo) 55%,transparent)}
 .pz3-l:focus-visible{outline:2px solid currentColor;outline-offset:-8px;border-radius:14px}
@@ -224,9 +234,7 @@ function lift(id){if(id===cur)return;cur=id;try{dispatchEvent(new CustomEvent('m
 var a=new THREE.Vector3(),c2=new THREE.Vector3();function place(p){var me=p.me;me.updateMatrixWorld();a.set(0,0,TOP).applyMatrix4(me.matrixWorld).project(cam);c2.set(100,0,TOP).applyMatrix4(me.matrixWorld).project(cam);
  var ax=(a.x+1)/2*cw,ay=(1-a.y)/2*ch,bx=(c2.x+1)/2*cw,by=(1-c2.y)/2*ch,d=p.d,rx=(d.at[0]+W/2+M)*px,ry=(H/2-d.at[1]+M)*px,dx=ax-rx,dy=ay-ry,s=Math.hypot(bx-ax,by-ay)/(100*px),r=Math.atan2(by-ay,bx-ax);
  p.el.style.transform=Math.abs(dx)<.25&&Math.abs(dy)<.25&&Math.abs(s-1)<2e-4&&Math.abs(r)<1e-4?'':'translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) rotate('+r.toFixed(4)+'rad) scale('+s.toFixed(4)+')';
- /* her 2026-12-02: "Make sure all of the text on the puzzle appears at the same time": every card's title and drawing follow the LAST piece to
-    arrive (the lowest opacity), so all the text shows together once the whole puzzle has landed; the 3D pieces still arrive one after another */
- var g=1;P.forEach(function(q){if(q.op<g)g=q.op});p.el.style.opacity=g<1?g.toFixed(3):''}
+ p.el.style.opacity=p.op<1?p.op.toFixed(3):''}
 function shade(p){var me=p.me,z=me.position.z,r=me.rotation.z,hz=z,ht=z-Z0;
  [[p.sg,hz,.1,shBase[0]/(1+hz/90)],[p.st,ht,Z0-.6,ht>0?shBase[1]*Math.min(1,ht/8)/(1+ht/60):0]].forEach(function(o){var b=o[0],h=Math.max(0,o[1]);b.position.set(me.position.x+LX*h,me.position.y+LY*h,o[2]);b.rotation.z=r;b.scale.setScalar(1+h*.0025);b.material.opacity=o[3]*p.op;b.visible=b.material.opacity>.002})}
 /* the component's silhouette, blurred twice (a soft shadow and a tight occlusion), made once from its poster frame */
@@ -249,6 +257,9 @@ function frame(now){raf=0;var dt=Math.min(.05,last?(now-last)/1000:.016);last=no
    pk.cs.forEach(function(c){c.m.visible=pk.pl.visible&&!!c.w;if(!c.m.visible)return;c.m.material.opacity=c.k*e2*p.op;var o=(c.blur>8?1.2+up*.9:.3);c.m.position.set(p.d.pic.cx+LX*o,p.d.pic.cy+LY*o,TOP+.04);c.m.scale.set(c.w*sc,c.h*sc,1)});
    var im=p.vid;if(pk.pl.visible&&im&&im.complete&&im.naturalWidth){var pc2=pk.c;pk.g.clearRect(0,0,pc2.width,pc2.height);pk.g.drawImage(im,0,0,pc2.width,pc2.height);   /* the canvas is sized once (a WebGL texture can't change size) */pk.t.needsUpdate=true;busy=1}}});
  
+ /* her 2026-12-02: "Make sure all of the text on the puzzle appears at the same time" + "make the titles ... appear ... more a little like elegant
+    ... they kind of just spaz onto the screen": the text waits until every piece has seated, then all of it fades up together (CSS .pz3-lbl) */
+ if(w)w.classList.toggle('pz3-lbl',!!met&&(FZ!=null?FZ:now-t0)>(P.length-1)*90+950);
  var t=performance.now();R.render(S,cam);stat.ms+=performance.now()-t;stat.frames++;dirty=0;
  if(busy&&vis)raf=requestAnimationFrame(frame);else last=0}
 function pick(e){var r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);var h=ray.intersectObjects(P.map(function(p){return p.me}),false)[0];

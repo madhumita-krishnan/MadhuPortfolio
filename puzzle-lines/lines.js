@@ -9,7 +9,7 @@
    Every drawing is a pure function of time (seek(t)), so any frame can be checked exactly. ES5 on purpose (no lookbehind: 2026-08-17).
    Drawn in BOARD UNITS inside the piece's STAGE = puzzle-three's safeRect (checked by puzzle-lines/make-stage.js), so all four share one scale. */
 (function () {
-  var STAGE = {"editor":{"s":[44,54,513.7,147],"box":[0,0,560,280]},"phone":{"s":[720,44,916.9,186],"box":[560,0,1000,280]},"train":{"s":[80,324,265,466],"box":[0,280,420,560]},"todo":{"s":[532,324,792,466],"box":[420,280,1000,560]}};
+  var STAGE = {"editor":{"s":[44,54,513.7,147],"box":[0,0,560,280]},"phone":{"s":[708,44,929.6,187],"box":[560,0,1000,280]},"train":{"s":[78,324,263.9,467],"box":[0,280,420,560]},"todo":{"s":[634,368,875.6,515],"box":[420,280,1000,560]}};
   var SW = 3.6, MINPX = 1.6;   // the one line weight, in board units (about 4px on a 1440 laptop); never thinner than MINPX on screen
   var INK = { editor: '#fff', phone: '#161a24', train: '#fff', todo: '#fff' }, GREEN = '#1CD05E';
   var NS = 'http://www.w3.org/2000/svg', uid = 0;
@@ -294,12 +294,14 @@
   /* ---- the instance: one drawing in one svg ---- */
   /* the size each drawing was AUTHORED at (its original stage); the stage can now be smaller (her 2026-12-02: never cross a knob), so the
      drawing scales down to fit it (viewBox = design size, svg box = stage, uniform 'meet'), lines keeping their on-screen weight */
-  var DESIGN = { editor: [707, 140], phone: [330, 238], train: [310, 238], todo: [454, 248] };
+  /* her 2026-12-02 "Mobile editing is waaaaaay too small": each box is trimmed to the ink its drawing really uses over every frame (+4 each side),
+     [w, h, centre x, centre y]; Mobile editing's old box was a quarter empty and off-centre */
+  var DESIGN = { editor: [707, 140, 0, 0], phone: [296, 191, -8, 20.5], train: [299, 230, 3.5, -2], todo: [401, 244, -9.5, 2] };
   function fitK(id) { var st = STAGE[id].s, dz = DESIGN[id]; return Math.min((st[2] - st[0]) / dz[0], (st[3] - st[1]) / dz[1]); }
   function make(host, id, opt) {
     opt = opt || {}; var d = D[opt.d || id], w = DESIGN[id][0], hh = DESIGN[id][1], key = 'pzl' + (++uid), ink = opt.ink || INK[id];
     var svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', n(-w / 2) + ' ' + n(-hh / 2) + ' ' + w + ' ' + hh); svg.setAttribute('class', 'pzl-svg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    svg.setAttribute('viewBox', n((DESIGN[id][2] || 0) - w / 2) + ' ' + n((DESIGN[id][3] || 0) - hh / 2) + ' ' + w + ' ' + hh); svg.setAttribute('class', 'pzl-svg'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
     svg.innerHTML = '<g class="pzl-root" fill="none" stroke="' + ink + '" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle data-k="dot" r="7" fill="' + ink + '" stroke="none"/>' + d.svg(key) + '</g>';
     host.appendChild(svg);
@@ -365,7 +367,7 @@
     css.textContent = '.pzl{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s ease}.pzl svg{display:block;width:100%;height:100%;overflow:visible}' +
       'html[data-orb=h] .pz3-p.pzl-on .pzl{opacity:1;transition-duration:.12s}' +
       /* her: "I liked the way that like mobile editing and editor and all that stuff disappeared before": the title + icon simply fade as the drawing draws in */
-      '';   /* her 2026-12-02: "Can the title visible while the animations are happening?": titles stay on while the drawings play (the stage keeps clear of them: make-stage.js) */   /* the title waits for the drawing to finish fading (no moment where both show) */
+      'html[data-orb=h] .pz3-p.pzl-on .pz3-n{opacity:0;transition-delay:0s}html[data-orb=h] .pz3-p:not(.pzl-on) .pz3-n{transition-delay:.35s}';   /* the icon comes back only once the drawing has faded (.3s): never both at once */   /* titles stay on while the drawings play (her 2026-12-02 "Can the title visible while the animations are happening?"); the ICON steps aside for the drawing and comes back after (her "How about the icons disappear and then the animation happens and then they appear") */   /* the title waits for the drawing to finish fading (no moment where both show) */
     document.head.appendChild(css);
     var phone = matchMedia('(hover: none)'), items = [];
     [].forEach.call(w.querySelectorAll('.pz3-p[data-tool]'), function (el) {

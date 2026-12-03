@@ -20,16 +20,16 @@ sock.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)
 await new Promise(r => sock.onopen = r);
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); sock.send(JSON.stringify({ id: i, method, params })); });
 const ev = async x => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result?.result?.value; };
-const MEASURE = `(async C => { document.querySelector('.pz3').scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 9000));
+const MEASURE = `(async C => { if (${JSON.stringify(process.env.PZI || '')}) document.documentElement.setAttribute('data-pzi', ${JSON.stringify(process.env.PZI || '')}); document.querySelector('.pz3').scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 9000));
   const inn = document.querySelector('.pz3-in').getBoundingClientRect(), ppu = inn.width / 1000, out = {};
   for (const l of document.querySelectorAll('.pz3-l')) { const id = l.dataset.tool, c = C[id], r = document.createRange(), t = l.querySelector('.pz3-t');
     r.selectNodeContents(t); const boxes = [l.querySelector('.pz3-n').getBoundingClientRect(), ...r.getClientRects()]; let bad = 0;
     for (const q of boxes) for (let y = (q.top - inn.top) / ppu; y < (q.bottom - inn.top) / ppu; y += 2) for (let x = (q.left - inn.left) / ppu; x < (q.right - inn.left) / ppu; x += 2) {
       const row = c.ok[Math.floor((y - c.Y0) / c.G)]; if (!row || row[Math.floor((x - c.X0) / c.G)] !== '1') bad++; }
     /* the drawing's area (its stage) never meets the title or icon: they show together (her 2026-12-02 "Can the title visible while the animations are happening?") */
-    const d = l.closest('.pz3-p').querySelector('.pzl'), dr = d && d.getBoundingClientRect(), meet = !!dr && dr.width > 0 && boxes.some(b => b.left < dr.right && b.right > dr.left && b.top < dr.bottom && b.bottom > dr.top);
+    const d = l.closest('.pz3-p').querySelector('.pzl'), dr = d && d.getBoundingClientRect(), meet = !!dr && dr.width > 0 && boxes.slice(1).some(b => b.left < dr.right && b.right > dr.left && b.top < dr.bottom && b.bottom > dr.top);
     const pr = l.closest('.pz3-p').getBoundingClientRect();
-    out[id] = { zone: [Math.min(...boxes.map(b => b.left)) - pr.left, Math.min(...boxes.map(b => b.top)) - pr.top, Math.max(...boxes.map(b => b.right)) - pr.left, Math.max(...boxes.map(b => b.bottom)) - pr.top].map(v => Math.round(v / ppu)), bad, both: meet, gap: dr ? Math.round(Math.min(...boxes.map(b => b.top - dr.bottom))) : null }; }
+    const tb = boxes.slice(1); out[id] = { zone: [Math.min(...tb.map(b => b.left)) - pr.left, Math.min(...tb.map(b => b.top)) - pr.top, Math.max(...tb.map(b => b.right)) - pr.left, Math.max(...tb.map(b => b.bottom)) - pr.top].map(v => Math.round(v / ppu)), bad, both: meet, gap: dr ? Math.round(Math.min(...boxes.map(b => b.top - dr.bottom))) : null }; }
   return out; })(${JSON.stringify(C)})`;
 const Z = {};   // ZONES=1: also print each card's title + icon box (union over every width) for make-stage.js LABEL
 let fails = 0;
@@ -43,10 +43,10 @@ for (const w of WIDTHS) {
 }
 // every frame of every line drawing stays inside its stage (= clear of every knob, socket and edge by the make-stage gap), one line weight
 const SWEEP = `(() => { const out = {}; for (const id of ['editor', 'phone', 'train', 'todo']) { const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px;opacity:0'; document.body.appendChild(host); const inst = PZL.make(host, id), bad = new Set();
+  host.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px;opacity:0'; document.body.appendChild(host); const inst = PZL.make(host, id, { d: id === 'train' ? 'trainA' : id }), bad = new Set();
   for (let t = 0; t < inst.T; t += .02) { inst.seek(t); inst.audit().bad.forEach(b => bad.add(b.replace(/ at .*/, ''))); } out[id] = [...bad]; host.remove(); } return out; })()`;
 const sw = await ev(SWEEP);
 for (const [k, v] of Object.entries(sw)) { if (v.length) fails++; console.log('drawing', k.padEnd(6), v.length ? 'FAIL ' + v.join(', ') : 'every frame inside its clear area'); }
-if (process.env.ZONES) console.log('title + icon boxes (card units):', JSON.stringify(Z));
+if (process.env.ZONES) console.log('title boxes (card units; icons step aside while drawings play):', JSON.stringify(Z));
 sock.close(); p.kill();
 if (fails) { console.error(`puzzle-labels-check: ${fails} width(s) fail`); process.exit(1); } console.log('puzzle-labels-check: every title + icon clear of every knob at', WIDTHS.length, 'widths');
