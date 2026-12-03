@@ -8,17 +8,17 @@ const m = new Module(file, module); m.filename = file; m.paths = Module._nodeMod
 m._compile(fs.readFileSync(file, 'utf8') + '\n;module.exports.__safe={safeRect,outline,inside,edgeDist,CLEAR};', file);
 /* a second copy of puzzle-three's geometry whose clearance is GAP, so safeRect finds the LARGEST rectangle that keeps the wider gap
    (instead of shrinking the old one evenly on every side) */
-const GAPX = 18, m2 = new Module(file + '#gap', module); m2.filename = file; m2.paths = m.paths;
+const GAPX = 26, m2 = new Module(file + '#gap', module); m2.filename = file; m2.paths = m.paths;
 m2._compile(fs.readFileSync(file, 'utf8').replace(/const CLEAR = ([0-9.]+)/, (s0, v) => 'const CLEAR = ' + (+v + GAPX)) + '\n;module.exports.__safe={safeRect};', file + '#gap');
 const safeRectGap = m2.exports.__safe.safeRect;
 const { safeRect, outline, inside, edgeDist, CLEAR } = m.exports.__safe;
 const { PIECES } = require(path.join(ROOT, 'tools/puzzle-card.js'));
-const ASP = { editor: 1.4, phone: 1.4, train: 1.4, todo: 1.8 };
-const CENTRE = { editor: 294 / 238 };   // lines.js DESIGN.editor: the drawing's own shape   // the shape each drawing wants
+const ASP = { editor: 1.4, phone: 1.4, train: 1.4, todo: 1.8 };   // the shape each drawing wants
+const CENTRE = { editor: 707 / 140 };   // lines.js DESIGN.editor: the wide strip (text box left, slider right)
 const want = {};
 for (const p of PIECES) {
   /* her 2026-12-02: "fix where the line animations happen so that like it never actually crosses the like connection knobs": on a phone the old
-     CLEAR gap was ~6 px, so lines and knob outlines touched. Every stage now keeps GAP = CLEAR + 30 units from every knob, socket, seam and edge
+     CLEAR gap was ~6 px, so lines and knob outlines touched. Every stage now keeps GAP = CLEAR + GAPX units (GAPX 18 -> 26 on her 2026-12-02 "There needs to be space between the lines and the connection point edges/ all puzzle edges") from every knob, socket, seam and edge
      (~16 px at phone width): start from the clear rectangle and shrink it evenly until every point passes. */
   const GAP = CLEAR + GAPX;
   let r = safeRectGap(p, ASP[p.id]); const poly = outline(p);

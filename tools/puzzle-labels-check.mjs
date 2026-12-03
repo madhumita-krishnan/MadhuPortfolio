@@ -3,7 +3,7 @@
    icons around so the icons and the titles can be in the [same] part across all the cards"). Loads the real page in headless Chrome at every
    screen width, waits for the pieces to land, measures each card's icon and title (the text's own line boxes) and fails if any of it sits in a
    knob, socket or the 17-unit air round them (clearGrid in tools/puzzle-three.js, the same clearance the line drawings use). Also fails if a
-   drawing is still showing once its title is back.
+   drawing is still showing once its title is back, or if any frame of any line drawing leaves its clear area (PZL audit).
      node tools/puzzle-labels-check.mjs            # needs the site on http://localhost:4183 and Google Chrome */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -36,5 +36,11 @@ for (const w of WIDTHS) {
   if (Object.keys(r).length !== 4) { fails++; console.log(w, 'FAIL: expected 4 cards, got', Object.keys(r).length); continue; }
   const f = Object.values(r).some(v => v.bad || v.both); fails += f; console.log(String(w).padStart(5), f ? 'FAIL' : 'ok  ', row.join(' · '));
 }
+// every frame of every line drawing stays inside its stage (= clear of every knob, socket and edge by the make-stage gap), one line weight
+const SWEEP = `(() => { const out = {}; for (const id of ['editor', 'phone', 'train', 'todo']) { const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px;opacity:0'; document.body.appendChild(host); const inst = PZL.make(host, id), bad = new Set();
+  for (let t = 0; t < inst.T; t += .02) { inst.seek(t); inst.audit().bad.forEach(b => bad.add(b.replace(/ at .*/, ''))); } out[id] = [...bad]; host.remove(); } return out; })()`;
+const sw = await ev(SWEEP);
+for (const [k, v] of Object.entries(sw)) { if (v.length) fails++; console.log('drawing', k.padEnd(6), v.length ? 'FAIL ' + v.join(', ') : 'every frame inside its clear area'); }
 sock.close(); p.kill();
 if (fails) { console.error(`puzzle-labels-check: ${fails} width(s) fail`); process.exit(1); } console.log('puzzle-labels-check: every title + icon clear of every knob at', WIDTHS.length, 'widths');

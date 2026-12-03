@@ -9,7 +9,7 @@
    Every drawing is a pure function of time (seek(t)), so any frame can be checked exactly. ES5 on purpose (no lookbehind: 2026-08-17).
    Drawn in BOARD UNITS inside the piece's STAGE = puzzle-three's safeRect (checked by puzzle-lines/make-stage.js), so all four share one scale. */
 (function () {
-  var STAGE = {"editor":{"s":[199.1,35,360.9,166],"box":[0,0,560,280]},"phone":{"s":[674,35.4,964,244.6],"box":[560,0,1000,280]},"train":{"s":[36,315.5,306,524.5],"box":[0,280,420,560]},"todo":{"s":[456,315,870,525],"box":[420,280,1000,560]}};
+  var STAGE = {"editor":{"s":[45.2,55,514.8,148],"box":[0,0,560,280]},"phone":{"s":[682,43.4,956,236.6],"box":[560,0,1000,280]},"train":{"s":[44,323.5,298,516.5],"box":[0,280,420,560]},"todo":{"s":[466,324,860,516],"box":[420,280,1000,560]}};
   var SW = 3.6, MINPX = 1.6;   // the one line weight, in board units (about 4px on a 1440 laptop); never thinner than MINPX on screen
   var INK = { editor: '#fff', phone: '#161a24', train: '#fff', todo: '#fff' }, GREEN = '#1CD05E';
   var NS = 'http://www.w3.org/2000/svg', uid = 0;
@@ -62,12 +62,17 @@
     return { w: w, h: h, d: out };
   })();
   var SL = { x0: -120, x1: 120, y: -78, r: 10, gap: 6 };
-  D.editor = { T: 7.6, rest: 6.4, dot: [0, 36],
+  /* her 2026-12-02: "Just separate the slider ... from where the texting is and put them at different parts of the puzzle so that they take up
+     more space, but do so without seeming squished": the text box sits on the left of the card, the slider on the right, side by side across
+     the room above the knobs (DESIGN.editor is that wide strip). Both keep their drawn sizes; the slider and box are only MOVED (ED.s, ED.b). */
+  var ED = { s: [210, 78], b: [-216, -36] };
+  D.editor = { T: 7.6, rest: 6.4, dot: [ED.b[0], ED.b[1] + 36],
     svg: function (id) {
-      var s = '<g data-k="under" mask="url(#' + id + 'm)">' + L('box', rr(0, 36, 260, 128, 16)) + P('trk', '', ' opacity=".42"') + P('fill', '') + P('thumb', '') +
+      var s = '<g data-k="under" mask="url(#' + id + 'm)"><g transform="translate(' + ED.s.join(' ') + ')">' + P('trk', '', ' opacity=".42"') + P('fill', '') + P('thumb', '') + '</g>' +
+        '<g transform="translate(' + ED.b.join(' ') + ')">' + L('box', rr(0, 36, 260, 128, 16)) +
         '<g data-k="word">' + L('A1', 'M-25 17L-12 -17L1 17') + L('A2', 'M-19.6 5H-4.4') + L('a1', ci(14.5, 7, 10)) + L('a2', 'M24.5 -3.5V17') + '</g>' +
         '<g data-k="sel">' + ED_DASH.d.map(function (q, i) { return P('d' + i, 'M' + n(q[0]) + ' ' + n(q[1]) + 'L' + n(q[2]) + ' ' + n(q[3])); }).join('') +
-        [0, 1, 2, 3].map(function (i) { return P('h' + i, rr(0, 0, 9, 9, 1.5)); }).join('') + '</g></g>' +
+        [0, 1, 2, 3].map(function (i) { return P('h' + i, rr(0, 0, 9, 9, 1.5)); }).join('') + '</g></g></g>' +
         P('cur', CURSOR, ' stroke-linejoin="round"');
       return s + KO(id + 'm', ['curm'], [CURSOR], ' stroke-linejoin="round"');
     },
@@ -89,8 +94,8 @@
       for (var i = 0; i < ED_DASH.d.length; i++) { var q = ED_DASH.d[i]; h.tf(e['d' + i], 0, 0, pop(u(t, 1.9 + i * .5 / ED_DASH.d.length, .35)), 0, { about: [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], ps: grow }); }
       for (i = 0; i < 4; i++) { var c = [[-1, -1], [1, -1], [1, 1], [-1, 1]][i]; h.tf(e['h' + i], c[0] * ED_DASH.w / 2, c[1] * ED_DASH.h / 2, pop(u(t, 2.45 + i * .06, .45)), 0, { ps: grow }); }
       /* the cursor glides in from the lower right, lands ON the thumb, presses (grab), drags it, lets go, rests beside it, comes back for the nudge */
-      var b = io(u(t, 2.85, .9)), cx = lerp(112, -50, b), cy = lerp(76, SL.y, b) - Math.sin(Math.PI * b) * 22;
-      if (t > 3.75) { cx = tx; cy = SL.y; }
+      var b = io(u(t, 2.85, .9)), cx = lerp(112, -50, b) + ED.s[0], cy = lerp(24 - ED.s[1], SL.y, b) - Math.sin(Math.PI * b) * 22 + ED.s[1];
+      if (t > 3.75) { cx = tx + ED.s[0]; cy = SL.y + ED.s[1]; }
       var away = sm(u(t, 4.95, .4)) * (1 - sm(u(t, 5.25, .23)));   // after the drag it eases off the thumb a little, then returns for the nudge
       cx += 16 * away; cy += 22 * away;
       var cs = 1 - .16 * (Math.sin(Math.PI * u(t, 3.75, .2)) + Math.sin(Math.PI * u(t, 5.45, .2)));
@@ -289,7 +294,7 @@
   /* ---- the instance: one drawing in one svg ---- */
   /* the size each drawing was AUTHORED at (its original stage); the stage can now be smaller (her 2026-12-02: never cross a knob), so the
      drawing scales down to fit it (viewBox = design size, svg box = stage, uniform 'meet'), lines keeping their on-screen weight */
-  var DESIGN = { editor: [294, 238], phone: [330, 238], train: [310, 238], todo: [454, 248] };
+  var DESIGN = { editor: [707, 140], phone: [330, 238], train: [310, 238], todo: [454, 248] };
   function fitK(id) { var st = STAGE[id].s, dz = DESIGN[id]; return Math.min((st[2] - st[0]) / dz[0], (st[3] - st[1]) / dz[1]); }
   function make(host, id, opt) {
     opt = opt || {}; var d = D[opt.d || id], w = DESIGN[id][0], hh = DESIGN[id][1], key = 'pzl' + (++uid), ink = opt.ink || INK[id];
