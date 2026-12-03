@@ -13,7 +13,8 @@ m2._compile(fs.readFileSync(file, 'utf8').replace(/const CLEAR = ([0-9.]+)/, (s0
 const safeRectGap = m2.exports.__safe.safeRect;
 const { safeRect, outline, inside, edgeDist, CLEAR } = m.exports.__safe;
 const { PIECES } = require(path.join(ROOT, 'tools/puzzle-card.js'));
-const ASP = { editor: 1.4, phone: 1.4, train: 1.4, todo: 1.8 };   // the shape each drawing wants
+const ASP = { editor: 1.4, phone: 1.4, train: 1.4, todo: 1.8 };
+const CENTRE = { editor: 294 / 238 };   // lines.js DESIGN.editor: the drawing's own shape   // the shape each drawing wants
 const want = {};
 for (const p of PIECES) {
   /* her 2026-12-02: "fix where the line animations happen so that like it never actually crosses the like connection knobs": on a phone the old
@@ -24,6 +25,13 @@ for (const p of PIECES) {
   const okAt = rr => { for (let y = rr[1]; y <= rr[3] + 1e-6; y += (rr[3] - rr[1]) / 40) for (let x = rr[0]; x <= rr[2] + 1e-6; x += (rr[2] - rr[0]) / 40) if (!inside(poly, x, y) || edgeDist(poly, x, y) < GAP) return false; return true; };
   for (let k = 0; k < 200 && !okAt(r); k++) { const w = r[2] - r[0], h = r[3] - r[1], dx = Math.min(2, w * .01), dy = dx * h / w; r = [r[0] + dx, r[1] + dy, r[2] - dx, r[3] - dy]; }
   if (!okAt(r)) throw new Error(`stage ${p.id} can't keep ${GAP} units from every cut`);
+  /* her 2026-12-02 (phone, live site): "I don't like the way the red is animated. The animation feels squished to the left. You can move the
+     side to the side or something": Editor's drawing is centred across the card instead, as big as fits there (the drawing's own shape),
+     placed in the middle of the room left above the two knobs that come up from below */
+  if (CENTRE[p.id]) { const [bx0, by0, bx1, by1] = p.box, cx = (bx0 + bx1) / 2, a = CENTRE[p.id];
+    for (let h = by1 - by0; h > 20; h -= 1) { const w = h * a, ys = [];
+      for (let y = by0; y + h <= by1; y += 1) if (okAt([cx - w / 2, y, cx + w / 2, y + h])) ys.push(y);
+      if (ys.length) { const y = ys[Math.floor(ys.length / 2)]; r = [cx - w / 2, y, cx + w / 2, y + h]; break; } } }
   r = r.map(v => Math.round(v * 10) / 10);
   // the same check puzzle-three runs on its loops: every point on and inside the stage is in this piece's body and CLEAR away from every cut
   for (let y = r[1]; y <= r[3] + 1e-6; y += (r[3] - r[1]) / 40) for (let x = r[0]; x <= r[2] + 1e-6; x += (r[2] - r[0]) / 40)

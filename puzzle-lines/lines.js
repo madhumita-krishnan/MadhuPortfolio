@@ -9,7 +9,7 @@
    Every drawing is a pure function of time (seek(t)), so any frame can be checked exactly. ES5 on purpose (no lookbehind: 2026-08-17).
    Drawn in BOARD UNITS inside the piece's STAGE = puzzle-three's safeRect (checked by puzzle-lines/make-stage.js), so all four share one scale. */
 (function () {
-  var STAGE = {"editor":{"s":[36,35.4,240,180.6],"box":[0,0,560,280]},"phone":{"s":[674,35.4,964,244.6],"box":[560,0,1000,280]},"train":{"s":[36,315.5,306,524.5],"box":[0,280,420,560]},"todo":{"s":[456,315,870,525],"box":[420,280,1000,560]}};
+  var STAGE = {"editor":{"s":[199.1,35,360.9,166],"box":[0,0,560,280]},"phone":{"s":[674,35.4,964,244.6],"box":[560,0,1000,280]},"train":{"s":[36,315.5,306,524.5],"box":[0,280,420,560]},"todo":{"s":[456,315,870,525],"box":[420,280,1000,560]}};
   var SW = 3.6, MINPX = 1.6;   // the one line weight, in board units (about 4px on a 1440 laptop); never thinner than MINPX on screen
   var INK = { editor: '#fff', phone: '#161a24', train: '#fff', todo: '#fff' }, GREEN = '#1CD05E';
   var NS = 'http://www.w3.org/2000/svg', uid = 0;
