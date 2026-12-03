@@ -1068,11 +1068,26 @@
     /* a touch over the catch height (a frame-stepped rise comes up a few px short of the formula's), so her hands reach
        the letters while she is still rising, slowly */
     var v0 = Math.sqrt(2 * G * hr.rise);
-    fig.vy = -Math.sqrt(2 * G * (hr.rise + rig().soles * .03 + v0 / 90)); fig.fallFrom = fig.y; fig.state = 'air';
+    /* TWO JUMPS ON A PHONE (her 2026-12-02: "on mobile I think she needs to do a double jump to reach the monkey bars. It's too
+       unrealistic that she can jump that high"): a line more than her own height of lift away is a first jump that tops out
+       well short of it (55% of the lift, her hands ~45% below the letters) and a second push from the air at its top (hangPush) */
+    var two = touchMode && hr.rise > herH();
+    fig.hang2 = two ? { b: b, gx: gx } : null;
+    fig.vy = two ? -Math.sqrt(2 * G * hr.rise * .55) : -Math.sqrt(2 * G * (hr.rise + rig().soles * .03 + v0 / 90)); fig.fallFrom = fig.y; fig.state = 'air';
     var tUp = -fig.vy / G;
-    fig.vx = Math.max(-RUN, Math.min(RUN, (hr.g.x - fig.x) / tUp));   // arrives under the aim at the top of the jump
+    fig.vx = Math.max(-RUN, Math.min(RUN, (hr.g.x - fig.x) / (two ? 2 * tUp : tUp)));   // arrives under the aim at the top of the jump (of the second, on two)
     puff(fig.x, fig.y, 2);
     return true;
+  }
+  /* the second push of a phone's two-jump climb (hangJump), off the top of the first: the rest of the way, sized as hangJump sizes one */
+  function hangPush() {
+    var h2 = fig.hang2; fig.hang2 = null;
+    if (fig.dbl || fig.aim !== h2.b) return;   // a double tap's own second jump took the flight
+    var hr = hangRise(h2.b, h2.gx, fig.y); if (!hr) return;
+    var v = -Math.sqrt(2 * G * (hr.rise + rig().soles * .03 + Math.sqrt(2 * G * hr.rise) / 90)), tUp = -v / G;
+    fig.dbl = true; fig.vy = v; fig.vx = Math.max(-RUN, Math.min(RUN, (hr.g.x - fig.x) / tUp));
+    fig.shhV = v; once('jump2', function () { springJump(v, 'rise'); });   // a boing per push: the climb as a whole lifts her more than her height (the sound rule); its own key, as the first's 250ms guard can still be on
+    puff(fig.x, fig.y, 2);
   }
   /* a line straight over her head she can hang from (the one nearest the pointer's height) */
   function overheadBar(p) {
@@ -1678,6 +1693,7 @@
     if (fig.wallPush && (fig.wallPush.t += dt) > .26) fig.wallPush = null;   // the push-off pose, then the jump's own
     fig.vy = fig.boxJump && fig.boxJump.g ? Math.min(fig.vy + fig.boxJump.g * dt, 2600) : Math.min(fig.vy + G * dt, 1500);
     if (fig.dblQ && fig.vy > -220) { var dq = fig.dblQ; fig.dblQ = null; doubleJump(dq); }   // a double click: the second jump comes off the top of the first
+    if (fig.hang2 && fig.vy > -120) hangPush();   // a phone's climb to the bars: the second jump, at the top of the first
     var g = fig.waypoint || fig.target;
     /* steer proportionally, not at full run — the dot of an i is a small landing pad */
     var want = fig.drag ? fig.drag.vx : (g ? Math.max(-RUN, Math.min(RUN, (g.x - fig.x) * 3)) : fig.vx);
@@ -2610,7 +2626,7 @@
   function sfxTick() {
     var st = fig.state;
     if (st !== sfxWas) {
-      if (st === 'air' && fig.vy < -300 && sfxWas !== 'hang' && !fig.dropSnd) { var v0 = fig.vy, gl = fig.waypoint || fig.target, down = !!(gl && (gl.drop || gl.y > fig.y + 8)); fig.bigDrop = down && gl ? gl.y - fig.y : 0; if (!down && v0 * v0 / (2 * G) >= herH()) once('jump', function () { springJump(v0, 'rise'); }); fig.shhV = v0; leapt = true; }   /* THE BIG SOUND IS FOR BIG MOVES (her 2026-11-23: "The jumping sound should only apply when we're moving ... bigger distances" / "That swishy sound can be there for ... smaller movements"): the boing only when the launch would lift her more than her own height (h = v²/2g); a small hop, a stair-step or a wall kick gets the swish alone, as she comes down — and NEVER on the way DOWN (her 2026-11-23: "she's moving down, shrill sound can't be there ... the second half of the sound needs to be there"): a jump whose goal is lower than where she takes off is a swish only */   // a launch, not a fall off an edge, nor her hands opening on a bar (release() gives her a little upward toss)
+      if (st === 'air' && fig.vy < -300 && sfxWas !== 'hang' && !fig.dropSnd) { var v0 = fig.vy, gl = fig.waypoint || fig.target, down = !!(gl && (gl.drop || gl.y > fig.y + 8)); fig.bigDrop = down && gl ? gl.y - fig.y : 0; if (!down && (v0 * v0 / (2 * G) >= herH() || fig.hang2)) once('jump', function () { springJump(v0, 'rise'); }); fig.shhV = v0; leapt = true; }   /* THE BIG SOUND IS FOR BIG MOVES (her 2026-11-23: "The jumping sound should only apply when we're moving ... bigger distances" / "That swishy sound can be there for ... smaller movements"): the boing only when the launch would lift her more than her own height (h = v²/2g); a small hop, a stair-step or a wall kick gets the swish alone, as she comes down — and NEVER on the way DOWN (her 2026-11-23: "she's moving down, shrill sound can't be there ... the second half of the sound needs to be there"): a jump whose goal is lower than where she takes off is a swish only */   // a launch, not a fall off an edge, nor her hands opening on a bar (release() gives her a little upward toss)
       if (st === 'hang') { var vc = fallV; once('grip', function () { squeeze(vc); }); }
       /* a landing, ALWAYS after a jump (her ask: "a sound when I land on something I
          jumped on" — landing up on a ledge comes in slow, near the top of the arc) */
@@ -2659,7 +2675,7 @@
       fig.wave += dt / 1.6;
       if (fig.wave >= 1) { fig.state = fig.prev || 'idle'; fig.prev = null; }
     }
-    if (fig.state !== 'air' && !fig.loadT) fig.dbl = fig.dblQ = null;   // one double jump per flight
+    if (fig.state !== 'air' && !fig.loadT) fig.dbl = fig.dblQ = fig.hang2 = null;   // one double jump per flight
     puffs = puffs.filter(function (p) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t > 0; });
     stWas = fig.state;
   }
@@ -2887,7 +2903,7 @@
         /* falling, the last 60px to the ground slide the pin from the frame's middle to its feet, so they meet the floor
            exactly (#99: pinned by the middle all the way, the feet sat 9px off and snapped down as she touched) */
         var win = Math.max(60, vy * .1), gd = vy > 0 ? groundBelow(fig.x, fig.y, win) : null;   // (a fast fall gets a longer run-in)
-        return { s: 'jump-land-slide-x3', k: fig.aim && vy < 0 ? (vy < -500 ? 4 : 5) : vy < -500 ? 4 : vy < -300 ? 5 : vy < -90 ? 6 : vy < 120 ? 7 : vy < 300 ? 8 : 9, mid: true, feet: gd == null ? 0 : Math.max(0, Math.min(1, 1 - (gd - fig.y) / win)) }; }
+        return { s: 'jump-land-slide-x3', k: fig.aim && vy < 0 && !(fig.hang2 && vy > -300) ? (vy < -500 ? 4 : 5) : vy < -500 ? 4 : vy < -300 ? 5 : vy < -90 ? 6 : vy < 120 ? 7 : vy < 300 ? 8 : 9, mid: true, feet: gd == null ? 0 : Math.max(0, Math.min(1, 1 - (gd - fig.y) / win)) }; }
       case 'hang': {   /* a whole Tarzan frame pinned at her fist, turned only as the pendulum needs (tickHang) */
         var h = fig.hang;
         if (!tz()) return { s: 'hang-swing-climb-x3', k: 0, anchor: 'hands', ax: h.G.x, ay: h.G.y, gx: HANGF[0].gx, gy: HANGF[0].gy };
