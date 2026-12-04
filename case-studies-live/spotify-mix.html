@@ -2959,7 +2959,7 @@ var told=false,T=null,Tt=0;
 // never leaves by itself or on a tap, and only a flick UP sends it away. A second press while it shows gives it a small nod.
 document.addEventListener('click',function(e){var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){var v=vs[i];if(!done.has(v))continue;
  var r=(v.closest('.mac-screen,.phone-screen,.v-stage,.fw-stage')||v).getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){window.__vLPM(v,true);return}}});
-window.__vLPM=function(v,pressed){var now=Date.now();if(now-Tt<400)return;if(!pressed&&told)return;told=true;Tt=now;
+window.__vLPM=function(v,pressed){if(!TEST)return;/* her 2026-12-04: it showed with Low Power Mode off ('that can't happen'). A refused play() can also mean a hot phone or a browser setting, and a site can't tell which: the note only shows on ?lpm */var now=Date.now();if(now-Tt<400)return;if(!pressed&&told)return;told=true;Tt=now;
  if(T){T.animate&&T.animate([{transform:'translateY(0)'},{transform:'translateY(7px)'},{transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.9,.3,1.3)'});return}
  var t=document.createElement('div');t.className='v-lpm';t.setAttribute('role','status');
  t.innerHTML='<span>Turn off <svg viewBox="0 0 30 14" width="30" height="14" aria-label="Low Power Mode"><rect x="1" y="1" width="24" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/><rect x="3" y="3" width="13" height="8" rx="1.8" fill="#ffd60a"/><path d="M27 5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg> Low Power Mode</span> <span>for best experience</span>';
