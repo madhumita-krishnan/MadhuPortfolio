@@ -264,7 +264,7 @@ if (!matchMedia('(pointer: coarse)').matches && window.top === window && !/[?&]b
   @media (prefers-reduced-motion: reduce) { .eq i { animation: none; height: 70%; } }
   .mini-song { position: absolute; left: 0; top: 0; width: 360px; height: 56px; pointer-events: none; }
   .mini-dot { position: absolute; width: 2.4px; height: 2.4px; border-radius: 50%; background: #AEB2B5; }
-  #stage .scr > .hot { pointer-events: auto; }
+  #stage .scr > .hot, #stage .fd-mid .hot { pointer-events: auto; }   /* taller phones keep the page inside .fd-mid: play and the bars button did nothing there (4 Dec) */
   .bars-scrim { position: absolute; inset: 0; background: rgba(217,217,217,.25); opacity: 0; pointer-events: none; transition: opacity 300ms ease; z-index: 8; }
   #topfill::after { content: ''; position: absolute; inset: 0; background: rgba(217,217,217,.25); opacity: 0; transition: opacity 300ms ease; }
   #topfill.dim::after { opacity: 1; }
@@ -462,15 +462,17 @@ function patchCards(wrap) {
 }
 // 4 bars: Spotify's bars sheet (her "5b. Bars" frame: a light scrim, #D9D9D9 at 25%, over the screen, and the
 // sheet from y 645) slides up over the transition you're editing, so its songs stay. Tap a length or the scrim to close.
-function wireBars(wrap) {
-  const svg = wrap.querySelector('svg'); if (!svg || wrap.querySelector('.bars-sheet')) return;
+function wireBars(wrap, adv) {   // adv: Advanced controls, one flat picture (her "2 bars"): the same sheet, with its label and lines drawn over it
+  const svg = wrap.querySelector('svg'); if ((!svg && !adv) || wrap.querySelector('.bars-sheet')) return;
   const scrim = document.createElement('div'); scrim.className = 'bars-scrim';
   const sheet = slice('5b-bars-mix-screen', 645, 140, 645); sheet.classList.add('bars-sheet');
   if (FD) sheet.style.top = 'calc(645px + var(--fd))';   // on the real bottom
   wrap.append(scrim, sheet);
-  const tf = document.getElementById('topfill'), close = () => { stage.classList.remove('bars-up'); scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); themeMeta.content = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
-  const open = () => { stage.classList.add('bars-up'); scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); themeMeta.content = '#444'; };
-  hot(wrap.host || wrap, ax(132, 'C'), 456, 96, 34, open, '4 bars');
+  const tf = document.getElementById('topfill'), close = () => { stage.classList.remove('bars-up'); if (adv) placePills(); scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); themeMeta.content = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
+  const open = () => { stage.classList.add('bars-up');
+    if (adv) for (const id of ['cancel', 'save']) document.getElementById(id).style.boxShadow = 'inset 0 0 0 99px rgba(217,217,217,.25)' + (id === 'cancel' ? `, ${-16 * PT}px 0 0 #444` : '');   // her flat pills dim with the page
+    scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); themeMeta.content = '#444'; };
+  hot(wrap.host || wrap, ax(adv ? 142 : 132, 'C'), adv ? 484 : 456, adv ? 76 : 96, adv ? 30 : 34, open, '4 bars');
   if (barsOpen) { barsOpen = false; setTimeout(open, 600); }
   scrim.addEventListener('click', e => { e.stopPropagation(); close(); });
   // her 1 Dec: 2 / 4 / 8 bars change the divisions inside the SAME rectangle. Her picker (a picture in her 5b frame)
@@ -478,11 +480,12 @@ function wireBars(wrap) {
   const pick = new Image(); pick.alt = ''; pick.className = 'bars-pick';
   Object.assign(pick.style, { position: 'absolute', left: '0', top: '0', width: '360px', height: 468 * BARS_S + 'px', pointerEvents: 'none' });
   sheet.appendChild(pick);
-  const label = svg.querySelector('path[d^="M153.37 474.251"]'), lines = [...svg.querySelectorAll('line[y1="175"][y2="448"]')];
+  const label = svg && svg.querySelector('path[d^="M153.37 474.251"]'), lines = svg ? [...svg.querySelectorAll('line[y1="175"][y2="448"]')] : [];
+  const over = adv && document.createElement('div'); if (over) (wrap.host || wrap).appendChild(over);
   const ns = 'http://www.w3.org/2000/svg', mine = [];
-  let tag = null;
+  let tag = null, shut = 0;   // her 4 Dec: "the white moves to the 4 bars button": it's seen moving, then the sheet goes down
   const apply = () => barsArt().then(art => {
-    if (!art || !wrap.isConnected) return;
+    if (!art || (!adv && !wrap.isConnected)) return;
     pick.src = art.sheet(barsN); pick.style.visibility = barsN === 4 ? 'hidden' : '';
     if (FX) {   // her picker in full-size pieces, cut where her bars sheet is cut
       pick.style.display = 'none'; sheet.querySelectorAll('.bars-pick-w').forEach(n => n.remove());
@@ -496,6 +499,15 @@ function wireBars(wrap) {
       Object.entries({ href: L.url, x: 153.37 + FX / 2, y: 467.84, width: L.w * k, height: L.h * k }).forEach(([a, v]) => tag.setAttribute(a, v));
       tag.style.display = barsN === 4 ? 'none' : '';
     }
+    if (over) {   // measured on her picture: the box x 54.3, 251.3 wide, y 193.7-496; its line 1.8 wide, #2D2D2D; "2 bars" from (159.1, 492.2), 8.4 tall, on #303030
+      const L = art.label(barsN), k = 8.36 / L.h, put = (tag, st) => over.appendChild(Object.assign(document.createElement(tag), { alt: '' })) && Object.assign(over.lastChild.style, { position: 'absolute', pointerEvents: 'none' }, st);
+      over.textContent = '';
+      if (barsN !== 2) {
+        for (let j = 1; j < barsN; j++) if (j !== barsN / 2) put('div', { left: ax(54.33 + 251.3 * j / barsN - .9, 'C') + 'px', top: '193.7px', width: '1.8px', height: '302.4px', background: '#2d2d2d', mixBlendMode: 'lighten' });
+        put('div', { left: ax(157.5, 'C') + 'px', top: '490px', width: '33.5px', height: '13px', background: '#303030' });
+        put('img', { left: ax(159.1, 'C') + 'px', top: '492.2px', width: L.w * k + 'px', height: L.h * k + 'px' }); over.lastChild.src = L.url;
+      }
+    }
     mine.forEach(n => n.remove()); mine.length = 0;
     lines.forEach(n => (n.style.display = barsN === 4 ? '' : 'none'));   // 4: her own three lines
     if (barsN !== 4 && lines.length) for (let j = 1; j < barsN; j++) {
@@ -503,7 +515,7 @@ function wireBars(wrap) {
       n.setAttribute('x1', x); n.setAttribute('x2', x); n.style.display = ''; lines[lines.length - 1].after(n); mine.push(n);
     }
   });
-  BARS.forEach((n, t) => hot(sheet, mapX(srcOf('5b-bars-mix-screen'), BARS_TILES[t] * BARS_S, 645 + 40), BARS_TY * BARS_S, BARS_TW * BARS_S, BARS_TH * BARS_S, () => { barsN = n; apply(); close(); }, 'pick ' + n + ' bars'));
+  BARS.forEach((n, t) => hot(sheet, mapX(srcOf('5b-bars-mix-screen'), BARS_TILES[t] * BARS_S, 645 + 40), BARS_TY * BARS_S, BARS_TW * BARS_S, BARS_TH * BARS_S, () => { barsN = n; apply(); document.querySelectorAll('.press-lift').forEach(x => x.remove()); clearTimeout(shut); shut = setTimeout(close, 420); }, 'pick ' + n + ' bars'));
   // her frame picture loads after these (slice appends it), so lift the recoloured picker and the three tap areas above
   // it: without this a tap on 2 or 8 bars hit the picture and fell through to Advanced controls. 4 = her picture as is.
   pick.style.zIndex = 1; sheet.querySelectorAll('.hot').forEach(h => (h.style.zIndex = 2));
@@ -968,7 +980,7 @@ function pressAny(e) {
   if (!d || d.classList.contains('quiet') || stage.querySelector('.press-lift')) return;
   const k = stage.getBoundingClientRect().width / (360 + FX), hr = d.getBoundingClientRect();
   const w = hr.width / k, h = hr.height / k;
-  if (d.title === 'bpm and key') return pressDown(badgeLift(d, hr, k), d);
+  if (d.title === 'bpm and key' || (d.title === '4 bars' && /6b-advanced/.test(current))) return pressDown(badgeLift(d, hr, k), d);
   if (w * h > 200 * 120 || (w >= 280 && h >= 50 && (hr.left - stage.getBoundingClientRect().left) / k < 2)) return;   // song rows (full width from the edge) and tap-outside areas
   // the picture you see under the button: pictures ignore taps, so for this one look they're made findable by place
   const cx = hr.left + hr.width / 2, cy = hr.top + hr.height / 2;
@@ -1098,7 +1110,7 @@ function badgeLift(d, hr, k) {
   Object.assign(lift.style, { position: 'absolute', left: parseFloat(cs.left) - 3 + 'px', top: parseFloat(cs.top) - 3 + 'px', width: hr.width / k + 6 + 'px', height: hr.height / k + 6 + 'px', zIndex: 7, pointerEvents: 'none' });
   Object.assign(piece.style, { position: 'absolute', inset: '0', overflow: 'hidden', transition: 'transform 90ms ease', background: /intro|outro/.test(current) ? '#191919' : '#121212' });
   for (const n of root.querySelectorAll('img, canvas, svg, div')) {
-    if (n.closest('.hot, .press-lift') || (n.parentNode.closest && n.parentNode.closest('svg'))) continue;
+    if (n.style.mixBlendMode || n.closest('.hot, .press-lift') || (n.parentNode.closest && n.parentNode.closest('svg'))) continue;
     const r = n.getBoundingClientRect(), css = getComputedStyle(n), plain = n.tagName === 'DIV' && !n.children.length && /^rgb\(/.test(css.backgroundColor);
     if (n.tagName === 'DIV' && !plain) continue;
     let c = meet(R, r), gone = false;
@@ -1117,6 +1129,9 @@ function badgeLift(d, hr, k) {
   return lift;
 }
 function pressDown(lift, d, after = () => {}) {
+  if (d.title === '4 bars' && barsN !== 4 && PLAYABLE.test(current)) barsArt().then(art => {   // Edit transition's press copies her frame ("4 bars"): the length picked goes over it
+    const L = art && art.label(barsN), x = 153.37 + FX / 2 - parseFloat(lift.style.left), y = 467.84 - parseFloat(lift.style.top); if (!L) return;
+    lift.firstChild.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x - 1}px;top:${y - 2}px;width:34px;height:13px;background:#323232"></div><img alt="" src="${L.url}" style="position:absolute;left:${x}px;top:${y}px;height:8.24px;width:${L.w * 8.24 / L.h}px">`); });
   d.parentElement.insertBefore(lift, d);
   const downAt = performance.now();
   let released = false;
@@ -1746,9 +1761,11 @@ let FIND_TOP = 91, FIND_H = 32, FIND_X = 14, BACK_TOP = 47, BACK_TITLE = 52;
 let PT = 1, TEXT_W = 0.53;   // frame units per point; 'Cancel' width per px of font size
 document.fonts && document.fonts.ready.then(() => {
   const c = document.createElement('canvas').getContext('2d'); c.font = "700 100px Figtree"; TEXT_W = c.measureText('Cancel').width / 100; placePills(); });
+// her 4 Dec: "add bridge song when it comes off of the edit transition screen should have a back, but ... when it's a hard blend, it's a cancel"
+const bridgeBack = () => !!current && BRIDGE.test(current) && trail.length > 1 && kindOf(trail[trail.length - 2]) === 'mix';
 function placePills() {
   const b = BUTTONS[current || ''], cancel = document.getElementById('cancel'), save = document.getElementById('save');
-  cancel.hidden = !(b && b.cancel); save.hidden = !b;
+  cancel.hidden = !(b && b.cancel) || bridgeBack(); save.hidden = !b;
   if (!b) return;
   const fs = 38 * PT / TEXT_W;                       // Spotify's "Cancel" is 38pt wide
   for (const [el, w, x] of [[cancel, 72, 16], [save, 62, (360 + FX) / PT - 16 - 62]])
@@ -1758,7 +1775,7 @@ function placePills() {
   save.classList.toggle('off', b.save === 'off');
 }
 const TITLED = /^(s1-)?(5-mix-screen(-\w+)?|5b-bars-mix-screen)$/;
-function placeBack() { if (typeof backBtn !== 'undefined') backBtn.style.top = (TITLED.test(current || '') ? BACK_TITLE : BACK_TOP) + 'px'; }
+function placeBack() { if (typeof backBtn !== 'undefined') backBtn.style.top = (TITLED.test(current || '') ? BACK_TITLE : bridgeBack() ? BACK_TITLE + 3 : BACK_TOP) + 'px'; }
 // IN HER BEZEL: an iOS status bar like her iPhone's (time in the left ear, signal / wifi / battery in the right, centred in the
 // 62pt bar; her own glyphs cut from her frame, screens/tabbar.svg rows 4-40, background taken out) and the home indicator
 if (IN_BEZEL) {
@@ -2353,6 +2370,7 @@ async function show(slug, how = 'fade') {
   // a pressed button never rides onto the next screen: a press drawn on the stage goes now; one inside the old screen
   // stays with it (its hole and copy leave together when that screen is removed, so no frame shows a hollow button)
   stage.querySelectorAll(':scope > .press-lift').forEach(n => n.remove());
+  stage.classList.remove('bars-up'); document.getElementById('topfill').classList.remove('dim');   // left with the bars sheet up (the browser's Back): the next screen's buttons work
   const my = ++showing;
   if (BRIDGE.test(slug) && !trail.some(x => kindOf(x) === 'bridge')) bridgeSong = null;   // a fresh Add a bridge song starts empty; coming back to it from the explainer keeps the song that's in
   track(slug);
@@ -2425,6 +2443,7 @@ async function show(slug, how = 'fade') {
       // another preset on the same transition: only the screen's content changes, nothing slides (her 1 Dec "spazzy")
       if (PLAYABLE.test(current || '') && slug.startsWith('s1-') === current.startsWith('s1-')) how = 'none';
     }
+    if (/6b-advanced/.test(slug)) wireBars(el, true);
     if (BRIDGE.test(slug) && BRIDGE.test(current || '')) how = 'none';
     if (listKeep != null) how = 'list';
     if (morphFrom !== null) how = 'morph';
@@ -2462,7 +2481,7 @@ async function show(slug, how = 'fade') {
   else if (SHEETS[slug] && PLAYLIST.test(SHEETS[slug].base)) lastPlaylist = SHEETS[slug].base;   // under a sheet, the playlist is the one behind it
   current = slug;
   if (BRIDGE.test(slug)) setTimeout(() => document.getElementById('save').classList.toggle('off', bridgeSong === null), 0);   // Save waits for a song added with + (a preview only plays)
-  backBtn.hidden = !HAS_BACK.test(slug); placeBack(); placePills();
+  backBtn.hidden = !HAS_BACK.test(slug) && !bridgeBack(); placeBack(); placePills();
   const pageOf = sheet ? sheet.base : slug;   // under a sheet, the top colour is the page's under it
   const topOf = MIXED.test(pageOf) ? (playlistState(pageOf).playing ? '4a-listen-scroll' : '4b-listen-scroll') : pageOf;
   document.getElementById('topfill').style.visibility = PLAYLIST.test(pageOf) ? 'hidden' : '';   // a playlist carries its own strip
@@ -2554,14 +2573,14 @@ async function show(slug, how = 'fade') {
 // ---------- Back and Cancel always go up ----------
 // her 3 Dec: "it keeps on taking me in like a circle in this prototype. And I kind of just want to get back to the menu". The way
 // up is kept as a short trail (playlist > Edit Playlist > Edit transition > Add a bridge song > info), each kind of screen in it
-// once, so no two Backs ever lead round. Edit transition's Back is the playlist itself; the others go to the page that opened them.
+// once, so no two Backs ever lead round. Her 4 Dec: Back = where you were before, Cancel = the playlist.
 let trail = [], homeScroll = null;
 const kindOf = sl => (PLAYLIST.test(sl) || SHEETS[sl] ? 'home' : PLAYABLE.test(sl) ? 'mix' : BRIDGE.test(sl) ? 'bridge' : LISTS[sl] || sl === PLAIN_EDIT ? 'edit' : sl);
 function track(slug) { const k = kindOf(slug), i = k === 'home' ? 0 : trail.findIndex(x => kindOf(x) === k); if (i >= 0) trail.length = Math.min(i, trail.length); trail.push(slug); }
 function upFrom() {   // null: this is the top
   const k = kindOf(current);
   if (k === 'home') return SHEETS[current] ? SHEETS[current].base : null;
-  const p = k === 'mix' ? null : trail[trail.length - 2];
+  const p = trail[trail.length - 2];
   return p && kindOf(p) !== 'home' ? p : lastPlaylist;
 }
 const deep = () => !!(history.state && history.state.deep);
@@ -2570,7 +2589,7 @@ const note = slug => history[!deep() && !PLAYLIST.test(slug) ? 'pushState' : 're
 const backHome = slug => { if (PLAYLIST.test(slug) && kindOf(current) !== 'home') keepScroll = homeScroll; };
 function go(slug, replace = false) {
   const orig = slug, from = current || ''; let back = false;
-  if (slug === 'bridge-cancel') { bridgeSong = null; slug = upFrom(); back = true; }
+  if (slug === 'bridge-cancel') { bridgeSong = null; slug = lastPlaylist; back = true; }
   if (slug === 'bridge-save') { if (bridgeSong !== null) addBridge(12 + (BRIDGE_LIST[from][0][0] === '3' ? 4 : 0) + bridgeSong); bridgeSong = null; slug = lastPlaylist; }   // her 3 Dec: the song sits between the two it was added between
   if (slug === 'cancel-home') slug = lastPlaylist;
   if (slug === 'plain-save') { if (plainDraft) PLAIN_ORDER.splice(0, PLAIN_ORDER.length, ...plainDraft); plainDraft = null; slug = lastPlaylist; }
