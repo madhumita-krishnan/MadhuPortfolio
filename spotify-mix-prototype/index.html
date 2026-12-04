@@ -1763,10 +1763,16 @@ function placeBack() { if (typeof backBtn !== 'undefined') backBtn.style.top = (
 if (IN_BEZEL) {
   const sb = document.createElement('div'); sb.id = 'sbar';
   Object.assign(sb.style, { position: 'fixed', left: '0', top: '0', width: '402px', height: '62px', overflow: 'hidden', zIndex: 2147483000, pointerEvents: 'none' });
-  const im = new Image(); im.src = 'screens/tabbar.svg'; im.alt = '';
-  // her glyphs' band (frame y 12-34), the clock's top at 26.7pt like her real-Spotify screenshot (3 Dec: it sat 8pt low); x as her frame draws them
-  Object.assign(im.style, { position: 'absolute', left: '0', top: 23 - 23 * 402 / 360 + 'px', width: '402px', height: 783 * 402 / 360 + 'px', clipPath: 'inset(4px 0 ' + (783 - 40) * 402 / 360 + 'px 0)' });
-  sb.appendChild(im); document.body.appendChild(sb);
+  // her glyphs' band (frame y 12-34) in two halves, each set on a real 402pt iPhone's spot (4 Dec, measured on her own screenshot and on iOS:
+  // the clock's middle at 73.7, 32.4; the battery's end at 366.7; everything centred on the island)
+  const top0 = 23 - 23 * 402 / 360, cut = (783 - 40) * 402 / 360;
+  for (const [clip, ox, oy, dx, dy] of [[`4px 202px ${cut}px 0`, 67, 33.7, 6.7, -1.3], [`4px 0 ${cut}px 202px`, 373.7, 33.3, -7, -.9]]) {
+    const im = new Image(); im.src = 'screens/tabbar.svg'; im.alt = '';
+    Object.assign(im.style, { position: 'absolute', left: '0', top: top0 + 'px', width: '402px', height: 783 * 402 / 360 + 'px', clipPath: `inset(${clip})`,
+      transformOrigin: `${ox}px ${oy - top0}px`, transform: `translate(${dx}px, ${dy}px) scale(.95)` });
+    sb.appendChild(im);
+  }
+  document.body.appendChild(sb);
   const hi = document.createElement('div');
   Object.assign(hi.style, { position: 'fixed', left: '50%', bottom: '8px', width: '139px', height: '5px', marginLeft: '-69.5px', borderRadius: '3px', background: '#fff', zIndex: 2147483000, pointerEvents: 'none' });
   document.body.appendChild(hi);
