@@ -1934,7 +1934,28 @@ html:not([data-look=dark]) .frame:focus-visible{outline-color:#47899A}
   
   
   
-  <div class="fw-stage fw-banner rv"><h1 data-edit="title">Why listeners struggle<br class="ph-br"> to adopt Spotify&#39;s<br class="ph-br"> new beta&nbsp;feature</h1><p class="sub" data-edit="subtitle">Making mixing accessible</p><figure class="sp-photo sp-film"><video class="alpha-film" muted loop playsinline autoplay preload="auto" poster="assets/case-studies/spotify-photo-green.jpg" data-mov="assets/case-studies/spotify-hero-alpha.mov" data-webm="assets/case-studies/spotify-hero-alpha.webm" data-day="assets/case-studies/spotify-hero-film-day.mp4" data-night="assets/case-studies/spotify-hero-film.mp4" aria-label="A hand picks the phone up off green corduroy and taps back; the room fades into the Spotify Mix recording, then the phone is set back down"></video></figure><script>(function(){var v=document.querySelector(".alpha-film");if(!v)return;var ua=navigator.userAgent,apple=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox|Android/.test(ua)),src=apple&&v.canPlayType('video/mp4; codecs="hvc1"')?v.dataset.mov:v.canPlayType('video/webm; codecs="vp09.00.10.08"')?v.dataset.webm:(document.documentElement.dataset.look==="dark"?v.dataset.night:v.dataset.day);v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})})()</script></div>
+  <div class="fw-stage fw-banner rv"><h1 data-edit="title">Why listeners struggle<br class="ph-br"> to adopt Spotify&#39;s<br class="ph-br"> new beta&nbsp;feature</h1><p class="sub" data-edit="subtitle">Making mixing accessible</p><figure class="sp-photo sp-film"><video class="alpha-film" muted loop playsinline autoplay preload="auto" poster="assets/case-studies/spotify-photo-green.jpg" data-mov="assets/case-studies/spotify-hero-alpha.mov" data-webm="assets/case-studies/spotify-hero-alpha.webm" data-day="assets/case-studies/spotify-hero-film-day.mp4" data-night="assets/case-studies/spotify-hero-film.mp4" aria-label="A hand picks the phone up off green corduroy and taps back; the room fades into the Spotify Mix recording, then the phone is set back down"></video><a class="sp-try" href="spotify-mix-prototype/" aria-haspopup="dialog" aria-label="Try the Spotify Mix prototype">TRY IT</a></figure><style>
+.sp-film{position:relative}.sp-try{position:absolute;right:18px;bottom:18px;z-index:3;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.14em;padding:11px 16px;border-radius:10px;background:#0e7a3a;color:#fff!important;text-decoration:none}
+.sp-try::before{content:'';position:absolute;inset:-6px}.sp-try:hover{background:#0b6630}.sp-try:focus-visible{outline:2px solid #4cc27f;outline-offset:3px}@media (max-width:640px){.sp-try{right:10px;bottom:10px}}
+dialog.spx{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));background:#090a0d;color:#e9ecf1;display:none;grid-template-rows:auto minmax(0,1fr);gap:12px;opacity:0;transition:opacity .3s ease;overscroll-behavior:contain}
+dialog.spx[open]{display:grid}dialog.spx.in{opacity:1}dialog.spx:focus{outline:none}
+.spx-top{display:flex;justify-content:space-between}.spx-top button{font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.14em;color:#e9ecf1;background:rgba(255,255,255,.1);border:0;border-radius:10px;min-height:44px;padding:12px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.spx-top button:hover{background:rgba(255,255,255,.18)}.spx-top svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spx-stage{position:relative;min-height:0}.spx-fit{position:absolute;left:50%;top:50%;width:443.64px;height:915.64px;margin:-457.82px 0 0 -221.82px}
+.spx-grow{transform:scale(.94) translateY(24px);transition:transform .45s cubic-bezier(.2,.7,.2,1)}dialog.spx.in .spx-grow{transform:none}
+.spx .phone-media{width:443.64px!important;max-width:none!important;margin:0!important}.spx .phone-screen{background:#121212;filter:none!important}
+.spx iframe{position:absolute;left:0;top:-1px;width:402px;height:874px;border:0;display:block;background:#121212}
+@media (prefers-reduced-motion:reduce){.spx-grow{transform:none;transition:none}}
+</style><script>document.addEventListener('DOMContentLoaded',function(){
+  var b=document.querySelector('.sp-try'),d=document.createElement('dialog');d.className='spx';d.tabIndex=-1;d.setAttribute('aria-label','The Spotify Mix prototype, live');
+  d.innerHTML='<div class="spx-top"><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 L8 12 L14.5 18.5"/></svg>BACK</button><button type="button">START OVER</button></div><div class="spx-stage"><div class="spx-fit"><div class="spx-grow"><div class="phone-media"><div class="phone"><span class="phone-btn l action"></span><span class="phone-btn l volup"></span><span class="phone-btn l voldn"></span><span class="phone-btn r power"></span><span class="phone-btn r camera"></span><div class="phone-screen"><iframe title="Spotify Mix prototype" allow="autoplay"></iframe></div><span class="phone-island"></span></div></div></div></div></div>';
+  document.body.appendChild(d);var f=d.querySelector('iframe'),s=d.querySelector('.spx-stage'),t=d.querySelectorAll('button'),de=document.documentElement;
+  function fit(){if(d.open)d.querySelector('.spx-fit').style.transform='scale('+Math.min(1.25,(s.clientHeight-8)/915.64,s.clientWidth/443.64)+')'}
+  function start(){f.src='spotify-mix-prototype/index.html?bare&phone&t='+Date.now()}
+  function shut(){d.classList.remove('in');setTimeout(function(){if(d.open)d.close()},300)}
+  b.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||!d.showModal)return;e.preventDefault();e.stopPropagation();d.showModal();d.focus();de.style.overflow='hidden';fit();start();void d.offsetWidth;d.classList.add('in')});
+  d.addEventListener('cancel',function(e){e.preventDefault();shut()});d.addEventListener('close',function(){f.removeAttribute('src');de.style.overflow='';d.classList.remove('in');matchMedia('(pointer:coarse)').matches?b.blur():b.focus({preventScroll:true})});
+  t[0].onclick=shut;t[1].onclick=start;addEventListener('resize',fit)})</script><script>(function(){var v=document.querySelector(".alpha-film");if(!v)return;var ua=navigator.userAgent,apple=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox|Android/.test(ua)),src=apple&&v.canPlayType('video/mp4; codecs="hvc1"')?v.dataset.mov:v.canPlayType('video/webm; codecs="vp09.00.10.08"')?v.dataset.webm:(document.documentElement.dataset.look==="dark"?v.dataset.night:v.dataset.day);v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})})()</script></div>
 </header>
 
 
@@ -2036,7 +2057,7 @@ html:not([data-look=dark]) .frame:focus-visible{outline-color:#47899A}
       </div>
     </div></span></div></div></div>
           <p class="pair-cap fu" data-edit="sections.4.blocks.2.caption">The redesign makes it the first choice you see when you tap Mix.</p></div>
-<p class="fw-body">Testers were surprised by Smart Reorder, and Spotify already had it.</p><div class="fw-stats sp-stats rv"><div><b><em>3</em> of 4</b><span>testers I asked hadn&#39;t noticed it in Spotify</span></div></div><p class="fw-body">&quot;Oh really where? I didn&#39;t see it.&quot; They couldn&#39;t find it, so they didn&#39;t know it existed.</p>
+<p class="fw-body">Testers would compliment me on adding a Smart Reorder feature. I realized they were surprised because they never noticed Spotify had this feature.</p><div class="fw-stats sp-stats rv"><div><b><em>3</em> of 4</b><span>testers I asked hadn&#39;t noticed it in Spotify</span></div></div><p class="fw-body">When I pointed it out, one tester said, &quot;Oh really, where? I didn&#39;t see it.&quot;</p>
 </section>
 <section id="education" class="fw-part" data-toc="Learning in context">
 <p class="fw-short">Learning in context</p><h2 class="fw-h">Tap to learn more — teaching inside the moment</h2>
@@ -2163,7 +2184,7 @@ d.querySelectorAll('.tried-slide').forEach(function(x){x.classList.toggle('on',x
 <p class="fw-body">My survey gave me a general sense, so I started from that. Each round of testing made the personas clearer.</p>
 <p class="fw-body">By the end, two stood out:</p>
 <ul class="fw-learn"><li><b>The <span id="persona-a">everyday listener</span></b> wants Mix to make their playlist sound better in one tap</li><li><b>The artist</b> wants every transition in their playlist to sound perfect</li></ul>
-<style>.fw-learn{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px}.fw-learn li{font-size:17px;line-height:1.5}.fw-learn b{font-weight:600}</style>
+<style>.fw-learn{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px}.fw-learn li{font-size:17px;line-height:1.5}.fw-learn li b{font-weight:600}html[data-look=dark] .fw-learn li b{color:#f3f4f6}</style>
 </section>
 </main>
 

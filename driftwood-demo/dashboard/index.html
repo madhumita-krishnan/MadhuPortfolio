@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Driftwood dashboard</title>
+    <script>
+      /* ?t= comes from the laptop window: a fresh start each time it opens */
+      if (/[?&]t=/.test(location.search)) { try { sessionStorage.clear() } catch (e) {} }
+      if (!/[?&]mock=live/.test(location.search) || /[?&]t=/.test(location.search)) history.replaceState(null, '', location.pathname + '?mock=live' + location.hash)
+    </script>
+    <script type="module" crossorigin src="./assets/index-93nsMm5R.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-TMsgeAU5.css">
+  </head>
+  <body><div id="root"></div></body>
+</html>

@@ -239,7 +239,9 @@
       .widget { background: #fff; border-radius: var(--r-widget); box-shadow: var(--lift); padding: 1.75rem; box-sizing: border-box; min-width: 0; }
       .widget__head { display: flex; align-items: baseline; gap: 0.6rem; min-height: 1.6rem; }
       .widget__label { color: var(--gray); font-size: 0.92rem; font-weight: 400; margin: 0; }
-      .delta { display: inline-flex; align-items: center; gap: 0.3em; color: var(--num-blue); font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .delta { display: inline-flex; align-items: center; gap: 0.3em; color: #00913f; font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .delta.is-down { color: var(--gray); }
+      .delta.is-down svg { transform: rotate(180deg); }
       .delta svg { width: 0.85em; height: 0.85em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
       .widget__num { margin: 0.5rem 0 0; font-size: 3.75rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); transition: color 360ms ease-out; }
       .widget:hover .widget__num, .widget:focus-within .widget__num { color: var(--num-blue); }
@@ -297,7 +299,11 @@
       .rail li { display: flex; align-items: center; gap: 0.7rem; margin-left: -1px; padding: 0.55rem 0.9rem; border-left: 2px solid transparent; color: var(--gray); font-size: 0.92rem; }
       .rail li i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--line); font-style: normal; font-size: 0.8rem; font-weight: 600; color: var(--gray); flex: none; }
       .rail li.is-done { color: var(--ink); font-weight: 600; }
-      .rail li.is-done i { border-color: transparent; background: var(--tide-wash); color: var(--tide); }
+      .rail li.is-done i { border-color: transparent; background: var(--tide); color: #fff; }
+      .rail li.is-done i svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      .ob .rail { border-left: 0; gap: 0.6rem; }
+      .ob .rail li.is-current { border-left-color: transparent; }
+      .ob .rail li.is-current i { border: 1.5px solid var(--tide); background: linear-gradient(#fff 66%, var(--tide) 66%); color: var(--tide); }
       .rail li.is-current { border-left-color: var(--tide); color: var(--ink); }
       .rail li.is-current i { border-color: transparent; background: var(--tide); color: #fff; }
       .rail li small { margin-left: auto; white-space: nowrap; font-size: 0.75rem; font-weight: 400; color: var(--gray-light); }
@@ -757,14 +763,13 @@
 
           <div class="ob" aria-label="Specimen: the onboarding rail and the docked Back and Continue row">
             <ol class="rail">
-              <li class="is-done"><i>1</i>Sign in<small>done</small></li>
-              <li><i>2</i>Connect accounts<small>skipped</small></li>
+              <li class="is-done"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4 8-8.6"/></svg></i>Sign in</li>
+              <li><i>2</i>Connect accounts</li>
               <li class="is-current"><i>3</i>Add leads</li>
               <li><i>4</i>Invite team</li>
             </ol>
             <div class="ob__step">
-              <h4>Who should get your demo?</h4>
-              <p>Upload a sheet of leads.</p>
+              <h4>Add your leads</h4>
               <div class="sheet"><svg aria-hidden="true"><use href="#i-upload" /></svg>Drop a CSV or Excel file</div>
               <div class="dock">
                 <button class="pill"><svg aria-hidden="true"><use href="#i-back" /></svg>Back</button>
@@ -775,18 +780,18 @@
           <p class="provenance" style="margin-top: 10px">Specimen built from <code>pilot.css</code>. The step's copy here is a placeholder for the layout.</p>
 
           <div class="rule-grid">
-            <div class="rule-card"><b>Progress like TurboTax</b><span>A sidebar of numbered sections. A section turns bold only once its work is done; pressing past it is a skip, and a skipped section stays plain.</span></div>
-            <div class="rule-card"><b>Back bottom left, the way on bottom right</b><span>One row docked just under the tallest step (37rem from the top), as wide as the step's object (44rem). Back is the outlined twin of the way on, and the line along its top fills in tide.</span></div>
+            <div class="rule-card"><b>Progress as portholes</b><span>Numbered circles on a route down the side. Water rolls in the one you're on, and a wave fills it once its work is done. A skipped step stays empty.</span></div>
+            <div class="rule-card"><b>Back bottom left, the way on bottom right</b><span>One row at the foot of the box, in the same place on every step. The way on stays an outline until the step's own thing is done.</span></div>
             <div class="rule-card"><b>One centred column, one object</b><span>Head, the object, at most one control, the main button. Each step is centred on the whole screen, whatever the sidebar takes.</span></div>
-            <div class="rule-card"><b>Steps sit on the page</b><span>No box around a step. Regions hold a fixed size and stay top-aligned, so the step keeps still as things land in it.</span></div>
+            <div class="rule-card"><b>One frosted box over the sea</b><span>Every step sits in the same box, in the same place. Regions hold a fixed size, so the step keeps still as things land in it.</span></div>
           </div>
 
           <h3>The four steps</h3>
           <div class="screen-strip is-two">
-            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/1-sign-in-shipped.jpg" alt="Sign in: the helm with Continue with Google" /><figcaption><b>1 · Sign in.</b> Google is the only sign-in, so it sits at the centre of the helm. Sign-in stays bare, with no progress line.</figcaption></figure>
-            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/2d-linkedin-connected-bold.jpg" alt="Connect LinkedIn and X: LinkedIn connected, with Disconnect and Connect X" /><figcaption><b>2 · Connect accounts.</b> The helm diagram over two buttons. LinkedIn and X each sign in in a small window over the page and land you back connected. Disconnect turns into Undo for five seconds.</figcaption></figure>
+            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/1-sign-in-shipped.jpg" alt="Sign in: the helm with Continue with Google" /><figcaption><b>1 · Sign in.</b> Google is the only sign-in, so it sits where the helm's centre was, with the helm's marks around it.</figcaption></figure>
+            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/2d-linkedin-connected-bold.jpg" alt="Connect LinkedIn and X: LinkedIn connected, X still to connect" /><figcaption><b>2 · Connect accounts.</b> The two icons are the buttons. Press one and the line fills from the helm, its plus turning into a tick. Press again to disconnect.</figcaption></figure>
             <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/3-leads-b-csv-uploaded.jpg" alt="Add leads: a CSV uploaded into the sheet, rows listed" /><figcaption><b>3 · Add leads.</b> Upload a sheet, CSV or Excel. The sheet is the drop zone, fixed in size, its rows scrolling on their own track. Every row has an ×; an upload has Undo.</figcaption></figure>
-            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/3b-team-pasted-bold.jpg" alt="Invite your team: email chips, then Start pilot" /><figcaption><b>4 · Invite team.</b> Addresses wait as chips with an ×, free to take back. Start pilot names what happens next: Driftwood's team makes the first demos.</figcaption></figure>
+            <figure><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/3b-team-pasted-bold.jpg" alt="Invite your team: email chips, then Start" /><figcaption><b>4 · Invite team.</b> Addresses wait as chips with an ×, free to take back. Start hands over to Driftwood's team, who make the first demos.</figcaption></figure>
           </div>
 
           <h3>The launch: night arrives gently</h3>
@@ -823,6 +828,7 @@
               <li><b>Approvals counts what waits,</b> so what needs you is answered before a click.</li>
               <li><b>Face &amp; Voice stays until it's recorded,</b> then moves under Demos.</li>
               <li><b>Set-up lives behind your name</b> at the menu's foot: sending accounts, team, assets, integrations.</li>
+              <li><b>Where you are is one solid shape,</b> soft sky blue, out from the window's edge and round at its end. It slides from place to place.</li>
               <li><b>The menu is the frame.</b> Logo on top, you at the foot, held in view as the page scrolls, with no header bar. Names in title case.</li>
             </ol>
           </div>
@@ -843,23 +849,23 @@
                 </div>
               </div>
               <div class="widget" id="sent-widget" tabindex="0" aria-label="Specimen widget: Sent">
-                <div class="widget__head"><p class="widget__label">Sent</p><span class="delta"><svg aria-hidden="true"><use href="#i-up" /></svg>87%</span></div>
-                <p class="widget__num" id="sent-num">472</p>
+                <div class="widget__head"><p class="widget__label">Sent</p><span class="delta is-down"><svg aria-hidden="true"><use href="#i-up" /></svg>10%</span></div>
+                <p class="widget__num" id="sent-num">400</p>
                 <p class="widget__line" id="sent-line">Last month</p>
                 <div class="chart">
-                  <div class="chart__y"><span style="top: 0">40</span><span style="top: 50%">20</span><span style="top: 100%">0</span></div>
+                  <div class="chart__y"><span style="top: 0">20</span><span style="top: 50%">10</span><span style="top: 100%">0</span></div>
                   <div class="chart__plot" id="sent-plot"></div>
-                  <div class="chart__x"><span>Sep 10</span><span>Sep 17</span><span>Sep 24</span><span>Oct 1</span></div>
+                  <div class="chart__x"><span>Nov 5</span><span>Nov 12</span><span>Nov 19</span><span>Nov 26</span></div>
                 </div>
               </div>
               <p class="provenance" style="margin: 12px 0 0">Values from the shipped demo account (Marc Andreessen, example workspace).</p>
             </div>
             <ol class="notes">
-              <li><b>A quiet label,</b> soft and regular, with the change on the period before beside it in plain words.</li>
+              <li><b>A quiet label,</b> soft and regular, with the change on the period before beside it: green when it rises, grey when it falls.</li>
               <li><b>The big number,</b> 3.75rem, ink until the pointer arrives.</li>
               <li><b>One quiet line</b> of context: the range, a rate, or who leads.</li>
               <li><b>Then the chart or list.</b> Values on every gridline, dates along the foot, a faint dashed line where each week starts.</li>
-              <li><b>The range is a seen control:</b> a sunken track with the pick on a raised white thumb that glides (460ms, a soft settle). 1w and 1m read day by day.</li>
+              <li><b>The range is a seen control:</b> a sunken track with the pick on a raised white thumb that glides (460ms, a soft settle). 1w and 1m read day by day. Chevrons round the dates, or a sideways swipe over the charts, step back in time.</li>
             </ol>
           </div>
 
@@ -891,7 +897,7 @@
           <div class="split" style="align-items: center">
             <figure class="shot"><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/8d3-trigger-swiped-undo.jpg" alt="Home's Strategy: a trigger swiped away, with Raised a round removed and Undo over the column" /><figcaption>A trigger swiped away, Undo right where it was.</figcaption></figure>
             <ol class="notes is-plain">
-              <li><b>Each trigger is its own widget:</b> its name, leads found, and what it watches on hover.</li>
+              <li><b>Each trigger is its own widget:</b> its name on the left, the leads it found on the right, and what it watches on hover.</li>
                             <li><b>Swipe left to delete.</b> "Delete" shows behind the card as it's pulled; a short pull springs back; Undo waits five seconds.</li>
               <li><b>Add where the list ends:</b> the + sits centred at the foot of the column, and its field opens there.</li>
             </ol>
@@ -902,7 +908,7 @@
             <figure class="shot is-phone"><img loading="lazy" decoding="async" src="../assets/case-studies/driftwood-retention/shots/latest/13a-phone-home.jpg" alt="Home on a phone: logo and name side by side, the menu as a row, the Face and Voice card, then Pipeline" /><figcaption>Home at phone width</figcaption></figure>
             <div>
               <ol class="notes is-plain">
-                <li><b>The logo and you sit side by side,</b> with the menu as a row under them, its current place underlined in tide.</li>
+                <li><b>The logo and you sit side by side,</b> with the menu as a row under them, its current place standing on the line in soft sky blue.</li>
                 <li><b>Widgets stack in one column</b> and keep their reading order.</li>
                 <li><b>The range track fills its row.</b></li>
                 <li><b>A row that outgrows its widget scrolls sideways,</b> fading at the edge, before the widget grows.</li>
@@ -1234,16 +1240,16 @@
         );
 
         /* Sent widget: 28 days from the demo account; pointing at a bar makes it the number */
-        const days = [18, 21, 19, 18, 14, 4, 3, 22, 25, 24, 21, 18, 4, 4, 23, 25, 24, 22, 18, 4, 4, 26, 29, 27, 25, 20, 6, 4];
+        const days = [16,20,17,16,18,14,17,19,19,14,16,13,11,12,18,15,13,15,10,11,10,16,12,13,13,10,13,9];
         const plot = document.getElementById('sent-plot');
         const num = document.getElementById('sent-num');
         const line = document.getElementById('sent-line');
-        const start = new Date(2025, 8, 10);
+        const start = new Date(2026, 10, 5);
         const fmt = (i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         days.forEach((v, i) => {
           const bar = document.createElement('span');
           bar.className = 'bar';
-          bar.style.height = (v / 40) * 100 + '%';
+          bar.style.height = (v / 20) * 100 + '%';
           bar.addEventListener('mouseenter', () => { num.textContent = v; line.textContent = fmt(i); });
           plot.appendChild(bar);
         });

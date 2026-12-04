@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Driftwood onboarding</title>
+    <script>
+      /* every open starts at step 1, in the glass look; weather is fixed so nothing is fetched from outside */
+      try { sessionStorage.clear() } catch (e) {}
+      if (!/[?&]frame=d/.test(location.search)) history.replaceState(null, '', location.pathname + '?mock=1&frame=d&weather=clear' + location.search.replace(/^\?/, '&'))
+    </script>
+    <script type="module" crossorigin src="./assets/index-pJ3xcOTK.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DdL9caBw.css">
+  </head>
+  <body><div id="root"></div></body>
+</html>

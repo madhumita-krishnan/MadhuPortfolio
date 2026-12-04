@@ -1,0 +1,1 @@
+import{l as e}from"./index-93nsMm5R.js";var t=e(),n=(0,t.createContext)({role:`owner`,canWrite:!0,channels:{linkedin:!1,email:!1,x:!1}});function r(){return(0,t.useContext)(n)}export{r as t};
