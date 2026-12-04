@@ -113,7 +113,7 @@ p.ed-t{font:300 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;max-width:34ch
 .ed-rows.one .ed-more>span{grid-column:2;color:var(--mut)}.ed-rows.one .ed-more>input{grid-column:2;min-width:0}.ed-rows.one .ed-more>.ed-n{justify-self:start;width:64px}
 /* the chat is one slim bar under the controls */
 .td .ed-chat{padding:10px 10px 10px 14px;flex-direction:row;align-items:center;gap:10px}   /* one slim bar, in the flow: never on top of anything */
-.td .ed-chat>.ed-ph{display:none}.td .ed-chat .ed-msgs:empty{display:none}.td .ed-chat .ed-ask{flex:1}
+.td .ed-chat>.ed-ph{display:none}.td .ed-chat .ed-msgs:empty{display:none}.td .ed-chat .ed-ask{flex:1;min-width:0}
 .td .ed-chat{flex-wrap:wrap}.td .ed-chat .ed-msgs{flex:1 0 100%}   /* the turns sit on their own full-width line above the field (in the row they were squeezed to one letter a line) */
 .td .ed-pic img{max-height:58px}.td .ed-card{gap:10px;padding:16px 20px}
 }
@@ -145,6 +145,7 @@ p.ed-t{font:300 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;max-width:34ch
 .ed-tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ed-tool .ed-fill{fill:currentColor;stroke:none}.ed-tool .ed-on-fill{transition:fill .15s ease}.ed-tool[aria-pressed=true] .ed-on-fill{fill:var(--ac)}
 .ed-tool[aria-pressed=false]{color:var(--mut)}.ed-tool .ed-off{display:none}.ed-tool[aria-pressed=false] .ed-off{display:inline}.ed-tool .ed-offh{stroke:var(--card);stroke-width:4.5}
+@media (max-width:362px){.ed-tool{font-size:10px;letter-spacing:0;padding:5px 2px}.td .ed-ask input{padding:0 12px;font-size:13px}.td .ed-ask button{padding:0 13px}}@media (max-width:330px){.ed-tool{font-size:9px}.td .ed-ask{gap:6px}.td .ed-ask input{padding:0 7px 0 9px}}
 @media (hover:hover){.ed-tool[aria-pressed=false]:hover .ed-offh{stroke:var(--tile)}}.ed-tool[aria-pressed=false]:active .ed-offh{stroke:var(--tile)}
 /* MOVE / UNDO / CALL OUT (her 2026-12-02: "I should be able to click and drag stuff and, like, move stuff in, like, the editor. There also should be, like, a back arrow thingy in the editor demo, and I thought, you were gonna add a call out thing for it. I just wanna see what it would look like.") */
 .ed-card{position:relative}.ed-card .ed-it{touch-action:none}.ed-it.drag{z-index:3;cursor:grabbing}.ed-it.drag .ed-t,.ed-it.drag img{cursor:grabbing}
