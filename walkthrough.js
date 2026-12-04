@@ -412,9 +412,11 @@ img{display:block;max-width:100%}
 .wm-m,.wm-k,.wm-d{display:inline-block}
 .wm-m,.wm-k{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
 .wm-d{transform-origin:50% 50%;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .28s cubic-bezier(.33,0,.2,1)}
+/* her 2026-12-03: the grey in the middle of M-K after tapping home: hover only with a real mouse; the strand folds at full ink */
+@media (hover:hover) and (pointer:fine){
 .wm:hover .wm-m{transform:translateX(var(--wm-dx))}
 .wm:hover .wm-k{transform:translateX(calc(-1*var(--wm-dx)))}
-.wm:hover .wm-d{opacity:0;transform:scaleX(.1)}
+.wm:hover .wm-d{opacity:0;transform:scaleX(0);transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity 0s linear .38s}}
 @keyframes wm-in-m{from{transform:translateX(var(--wm-dx))}to{transform:none}}
 @keyframes wm-in-k{from{transform:translateX(calc(-1*var(--wm-dx)))}to{transform:none}}
 @keyframes wm-in-d{from{opacity:0;transform:scaleX(.1)}to{opacity:1;transform:none}}

@@ -96,9 +96,10 @@ img{display:block;max-width:100%}
 .wm-m,.wm-k,.wm-d{display:inline-block}
 .wm-m,.wm-k{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
 .wm-d{transform-origin:50% 50%;transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity .28s cubic-bezier(.33,0,.2,1)}
+@media (hover:hover) and (pointer:fine){
 .wm:hover .wm-m{transform:translateX(var(--wm-dx))}
 .wm:hover .wm-k{transform:translateX(calc(-1*var(--wm-dx)))}
-.wm:hover .wm-d{opacity:0;transform:scaleX(.1)}
+.wm:hover .wm-d{opacity:0;transform:scaleX(0);transition:transform .38s cubic-bezier(.2,.7,.2,1),opacity 0s linear .38s}}
 @keyframes wm-in-m{from{transform:translateX(var(--wm-dx))}to{transform:none}}
 @keyframes wm-in-k{from{transform:translateX(calc(-1*var(--wm-dx)))}to{transform:none}}
 @keyframes wm-in-d{from{opacity:0;transform:scaleX(.1)}to{opacity:1;transform:none}}
@@ -1399,7 +1400,7 @@ html :is(h1,h2,h3,.fw-short,.fw-cap b){text-wrap:wrap}
 .ph-sw{display:none}
 @media (max-width:640px){
 html{--ph-gut:16px;--ph-sec:88px;--ph-ts:8px;--ph-s1:24px;--ph-blk:32px;--ph-qa:56px;--ph-qb:24px;--ph-nx:48px;--ph-cap:24px;--ph-shd:18px;--ph-cs:16px;--ph-row:16px;
-  --ph-t1:36px;--ph-t1-lh:.9;--ph-h:26px;--ph-h-lh:28px;--ph-sub:16px;--ph-sub-lh:21px;--ph-q:18px;--ph-q-lh:23px;--ph-lede:16px;--ph-lede-lh:20px;   /* her 2026-12-02 pick on "Smaller type on phones? Titles 30 → 26px, sublines 18 → 16px, body 17 → 16px": "yes" */
+  --ph-t1:36px;--ph-t1-lh:1.25;--ph-h:26px;--ph-h-lh:28px;--ph-sub:16px;--ph-sub-lh:21px;--ph-q:18px;--ph-q-lh:23px;--ph-lede:16px;--ph-lede-lh:20px;   /* her 2026-12-02 pick on "Smaller type on phones? Titles 30 → 26px, sublines 18 → 16px, body 17 → 16px": "yes" */
 
   --ph-body:16px;--ph-body-lh:24px;--ph-w:300;--ph-call:20px;--ph-call-lh:25px;--ph-cb:15px;--ph-cb-lh:22px;--ph-ct:17px;--ph-ct-lh:21px;
   --ph-stat:28px;--ph-lab:15px;--ph-lab-lh:22px;--ph-fn:13px;--ph-fn-lh:20px;--ph-ws-stat:.15em;--ph-ws-title:.05em;
@@ -1445,6 +1446,7 @@ html:not([data-phone-type=off]) .fw-foot{margin-top:var(--ph-sec)}
 
 /* ---- type: few sizes, three inks. Level 1 = the part's title (30) or its picture · level 2 = numbers (28) and the short label beside them ·
    level 3 = everything you don't have to read, in the quiet ink ---- */
+/* her 2026-12-03 "for spacing there is a mathematical formula" = her Leading-by-size lesson: a phone title shows at 32-36px, subheading size, so x1.25 (x0.9 is for 150px titles) */
 html:not([data-phone-type=off]) .hero h1{font-size:min(var(--ph-t1),10vw)!important;line-height:var(--ph-t1-lh)!important;word-spacing:var(--ph-ws-title)}   /* 36 from 360 wide; at 320 her longest title word ("misunderstanding") needs 32 to stay inside the column */
 html:not([data-phone-type=off]) .fw-banner .sub{font-size:var(--ph-lede)!important;line-height:var(--ph-lede-lh)!important}   /* the hero line keeps its Light weight (2 lines at 320) */
 html:not([data-phone-type=off]) .fw-short{font-size:var(--ph-h)!important;line-height:var(--ph-h-lh)!important;word-spacing:var(--ph-ws-title)!important;color:var(--ph-ink1)!important}
@@ -1823,7 +1825,7 @@ html[data-look=dark] .pk-arr,html[data-look=dark] .pk-link{stroke:#c9ced6}html[d
 .tt-sw{position:fixed;right:16px;bottom:76px;z-index:2147483100;display:flex;align-items:center;gap:4px;padding:5px 5px 5px 14px;border-radius:999px;background:rgba(22,26,36,.9);color:#fff;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.08em}
 .tt-sw span{margin-right:6px;opacity:.8}.tt-sw button{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:999px}.tt-sw button[aria-pressed=true]{background:#fff;color:#161a24}
 .tt-sw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:640px){.tt-sw{right:auto;left:16px;bottom:122px}}
+@media (max-width:640px){.tt-sw{right:auto;left:16px;bottom:max(16px,env(safe-area-inset-bottom))}}
 .fw-part>.fw-short+*{margin-top:40px!important}   /* a section with no line under its title keeps the title-to-picture rhythm (her 2026-11-23 Macros section) */   /* laptops: in the right gutter, clear of the side nav and ACCENT */
 </style>
 <style>/* one-line titles: a wider title line on laptops (her 2026-11-23) */.hero h1{max-width:min(1200px,92vw)!important;margin-left:auto;margin-right:auto}</style>

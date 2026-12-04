@@ -108,7 +108,7 @@
    {
     "slug": "spotify-mix",
     "name": "Spotify Mix redesign",
-    "outcome": "Uncovered why users avoided Spotify's new product expansion and redesigned the experience so 100% of tested participants preferred it",
+    "outcome": "Uncovered why listeners struggle to adopt Spotify's new beta feature and redesigned it so 6 of 6 testers rated it higher",
     "tags": "Mobile · Interaction design",
     "media": {
      "type": "phone-video",
@@ -119,7 +119,8 @@
     },
     "stack": [
      "Figma",
-     "Miro"
+     "Miro",
+     "Claude Code"
     ],
     "icon": "assets/case-studies/spotify/spotify-logo-clay.svg",
     "_photo_retired": {

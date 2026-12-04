@@ -272,20 +272,20 @@
    "toc": "Outcome",
    "tone": "navy",
    "eyebrow": "The outcome",
-   "heading": "Every participant preferred the redesign",
+   "heading": "All six who compared rated the redesign higher",
    "blocks": [
     {
      "type": "outcome",
      "items": [
       {
        "label": "Average confidence, out of 5",
-       "b": 2.6,
-       "a": 3.7,
-       "before": "Spotify today · 2.6",
-       "after": "Redesign · 3.7"
+       "b": 2.8,
+       "a": 3.9,
+       "before": "Spotify today · 2.8",
+       "after": "Redesign · 3.9"
       }
      ],
-     "note": "All 11 participants preferred the redesign over Spotify’s current experience."
+     "note": "All six participants who compared the two rated the redesign higher than Spotify’s current experience."
     }
    ]
   },
@@ -298,7 +298,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "Across usability testing, participants consistently rated the redesign higher than Spotify's current experience for confidence and understanding — average confidence moved from 2.6 to 3.7 out of 5, and every participant preferred the redesign."
+     "text": "Across usability testing, participants consistently rated the redesign higher than Spotify's current experience for confidence and understanding — average confidence moved from 2.8 to 3.9 out of 5, and all six who compared the two rated the redesign higher."
     },
     {
      "type": "p",
@@ -347,12 +347,12 @@
    "label": "survey respondents who tried to learn the feature still felt confused or uncertain afterward"
   },
   {
-   "value": "2.6 → 3.7",
+   "value": "2.8 → 3.9",
    "label": "average confidence rating out of 5, after the redesign"
   },
   {
-   "value": "11 / 11",
-   "label": "every participant preferred the redesign over Spotify's current experience"
+   "value": "6 / 6",
+   "label": "everyone who compared rated the redesign higher than Spotify's current experience"
   }
  ]
 }

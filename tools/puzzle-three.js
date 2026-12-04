@@ -135,11 +135,13 @@ ${Object.entries(BLUES).map(([id, [c, ink]]) => `html[data-orb=i] .pz3-p[data-to
    on Mobile editing the red knob owns that corner, so its icon sits just right of it. Either way the icon steps aside while a drawing plays. */
 .pz3-row{display:flex;flex-direction:column;align-items:flex-start;gap:inherit;white-space:nowrap}
 html[data-pzi=b] .pz3 .pz3-n{position:absolute;left:min(clamp(10px,2.2vw,28px),2.5cqw);top:min(clamp(10px,2.2vw,28px),2.5cqw)}
-html[data-pzi=b] .pz3 .pz3-p[data-tool=phone] .pz3-n{left:25%}
+html[data-pzi=b] .pz3 .pz3-p[data-tool=phone] .pz3-n{top:calc(min(clamp(10px,2.2vw,28px),2.5cqw) - 2px)}   /* her 2026-12-03: "just a smidge up": its flat glyph sits lower in its box, so the space above read bigger than the Editor icon's */
+/* her 2026-12-03: "move the mobile editing icon all the way to the left": it lines up with its title like the others (the red knob sits lower, no overlap) */
 .pz3 .pz3-l>*{opacity:0;transform:translateY(.35em);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
 .pz3.pz3-lbl .pz3-l>*{opacity:1;transform:none}
-.pz3-l>*{transition:opacity .35s ease}.pz3-p.has-vid.on .pz3-l>*{opacity:0}
-.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4.6cqw);height:min(clamp(20px,2.1vw,30px),4.6cqw);max-width:none;overflow:visible;transition:opacity .3s ease;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+/* her 2026-12-03 "the animations on the puzzles are not leaving at the same time": the title faded over .9s while its icon took .3s (this .35s rule never won: .pz3 .pz3-l>* outranks it). Icon now on the title's own clock */
+.pz3-p.has-vid.on .pz3-l>*{opacity:0}
+.pz3 .pz3-n{flex:none;display:block;width:clamp(20px,2.1vw,30px);height:clamp(20px,2.1vw,30px);width:min(clamp(20px,2.1vw,30px),4.6cqw);height:min(clamp(20px,2.1vw,30px),4.6cqw);max-width:none;overflow:visible;transition:opacity .9s cubic-bezier(.2,.7,.2,1);fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .pz3-t{font:600 clamp(16px,3.2vw,46px)/.98 var(--font-display,'Plus Jakarta Sans',system-ui,sans-serif);font-size:min(clamp(16px,3.2vw,46px),4cqw);letter-spacing:-.035em;
  text-shadow:0 1px 0 color-mix(in srgb,var(--hi) 75%,transparent),0 -1px 0 color-mix(in srgb,var(--lo) 55%,transparent)}
 .pz3-l:focus-visible{outline:2px solid currentColor;outline-offset:-8px;border-radius:14px}

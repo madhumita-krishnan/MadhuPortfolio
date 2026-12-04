@@ -658,6 +658,7 @@ nav.bar.glass,.w-chip.glass,.theme-toggle.glass{backdrop-filter:url(#glassWarp) 
   .theme-toggle:hover,.theme-toggle:focus-visible{color:transparent}
   .theme-toggle:hover::after,.theme-toggle:focus-visible::after{opacity:1}
 }
+@media (max-width:900px){.nav-links a.wide{display:none}}   /* AI tools link (her 2026-12-03 "I need to push Ai tools in the nav bar"): the bar only has room for it from ~880px */
 @media (max-width:700px){.nav-links a.optional{display:none}
   /* corner pill on phones too — it never fit the 375px bar; down here it clears the
      home-indicator strip instead */
@@ -713,9 +714,12 @@ ${['top', 'bottom'].map(edge => {
 .wm-svg .wm-d{transform-box:fill-box;transform-origin:50% 50%}
 .wm-m,.wm-k{transition:transform .38s var(--ease-enter)}
 .wm-d{transform-origin:50% 50%;transition:transform .38s var(--ease-enter),opacity .28s var(--ease-standard)}
+/* her 2026-12-03: "when I press my home button, it has this gray thing in the center": a phone tap kept the hover, and the strand faded
+   through grey. Hover now runs only with a real mouse, and the strand folds to nothing at full ink (no half-opacity grey) */
+@media (hover:hover) and (pointer:fine){
 .wordmark:hover .wm-m{transform:translateX(var(--wm-dx))}
 .wordmark:hover .wm-k{transform:translateX(calc(-1*var(--wm-dx)))}
-.wordmark:hover .wm-d{opacity:0;transform:scaleX(.1)}
+.wordmark:hover .wm-d{opacity:0;transform:scaleX(0);transition:transform .38s var(--ease-enter),opacity 0s linear .38s}}
 @keyframes wm-in-m{from{transform:translateX(var(--wm-dx))}to{transform:none}}
 @keyframes wm-in-k{from{transform:translateX(calc(-1*var(--wm-dx)))}to{transform:none}}
 @keyframes wm-in-d{from{opacity:0;transform:scaleX(.1)}to{opacity:1;transform:none}}
@@ -3758,7 +3762,7 @@ function navBar(kind) {
   /* the SAME links on every page (her ask 2026-10-24: "the nav bar isn't consistent across the site"); off the home page
      they point back into it. walkthrough.js draws the identical bar for the walkthrough case studies. */
   const pre = home ? '' : 'index.html';
-  const links = `<a href="${pre}#work" data-hand="Work">Work</a><a class="optional" href="${pre}#disciplines" data-hand="Disciplines">Disciplines</a><a class="optional" href="${pre}#about" data-hand="About">About</a>${/* her 2026-12-02: "my AI tools is like its own section, which means it needs something in the nav bar at the top": shown wherever the band is (local now; when AI_TOOLS_LIVE goes true, drop this VERCEL check too) */ !process.env.VERCEL ? `<a class="optional" href="${pre}#ai-tools-band" data-hand="AI tools">AI tools</a>` : ''}<a href="assets/Madhumita-Krishnan-Resume.pdf?v=${BUILD_V}" target="_blank" rel="noopener" data-hand="Resume">Resume</a>`;
+  const links = `<a href="${pre}#work" data-hand="Work">Work</a><a class="optional" href="${pre}#disciplines" data-hand="Disciplines">Disciplines</a><a class="optional" href="${pre}#about" data-hand="About">About</a><a class="optional wide" href="${pre}#ai-tools-band" data-hand="AI tools">AI tools</a><a href="assets/Madhumita-Krishnan-Resume.pdf?v=${BUILD_V}" target="_blank" rel="noopener" data-hand="Resume">Resume</a>`;
   return `<div class="edge-fade top" aria-hidden="true"></div><div class="edge-fade bottom" aria-hidden="true"></div>
 <div class="nav-wrap"><nav class="bar glass" aria-label="Main">
   <a class="wordmark${home ? ' wm-load' : ''}" href="index.html" aria-label="M--K, home">${wordmarkSVG('nav')}</a>
@@ -4793,7 +4797,8 @@ ${/* Video editor removed 2026-12-02 (her: "Can you just drop the video editor f
   const AI_TOOLS_LIVE = true, aiLive = AI_TOOLS_LIVE || !process.env.VERCEL;   /* LIVE 2026-12-02 (her: "push puzzle pieces without any of the hover stuff ... just the puzzle pieces and AI tools") */
   /* THE LOOK SHE PICKED (her 2026-12-02: "ship the colorful one, not the blue one" + "you can ship 3%"): H, the colourful three.js puzzle, tilt 3°. Set before any script reads it */
   h = h.replace('</head>', '<script>document.documentElement.dataset.orb||(document.documentElement.dataset.orb="h")</script>\n</head>');
-  h = h.replace('<section id="disciplines"', (aiLive ? BAND : BAND.slice(0, BAND.indexOf('<section id="ai-tools-band"'))) + '\n<section id="disciplines"');
+  /* her 2026-12-03 "Why are there 2 AI tools sections": two builds ran at once and one added the band to a page the other had already finished. Once only. */
+  if (!h.includes('id="ai-tools-band"')) h = h.replace('<section id="disciplines"', (aiLive ? BAND : BAND.slice(0, BAND.indexOf('<section id="ai-tools-band"'))) + '\n<section id="disciplines"');
   /* LAYOUT (her 2026-12-02, starting over: "Just come up with a bunch of fresh new layouts. I don't like that it's actually getting big when you hover. The slightly getting big is more than enough ... It's overstimulating"):
      one script for every layout. It names the layout on the section (data-lay, from her LAYOUT switch; laptops 1024px+ only, PUZZLE on
      phones too), fits the big background words, glides the SHELF, and pauses all motion off screen (.off). */
