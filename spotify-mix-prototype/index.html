@@ -268,6 +268,7 @@ if (!matchMedia('(pointer: coarse)').matches && window.top === window && !/[?&]b
   .bars-scrim { position: absolute; inset: 0; background: rgba(217,217,217,.25); opacity: 0; pointer-events: none; transition: opacity 300ms ease; z-index: 8; }
   #topfill::after { content: ''; position: absolute; inset: 0; background: rgba(217,217,217,.25); opacity: 0; transition: opacity 300ms ease; }
   #topfill.dim::after { opacity: 1; }
+  #stage.bars-up > .hot { pointer-events: none; }   /* the page's own buttons lay over the 2 / 4 / 8 bars tiles: a tap there opened Advanced controls or Add a bridge song (4 Dec) */
   .bars-scrim.up { opacity: 1; pointer-events: auto; }
   .bars-sheet { z-index: 9; transform: translateY(150px); transition: transform 460ms cubic-bezier(.2,.9,.25,1); pointer-events: auto; }
   .bars-sheet.up { transform: none; }
@@ -467,8 +468,8 @@ function wireBars(wrap) {
   const sheet = slice('5b-bars-mix-screen', 645, 140, 645); sheet.classList.add('bars-sheet');
   if (FD) sheet.style.top = 'calc(645px + var(--fd))';   // on the real bottom
   wrap.append(scrim, sheet);
-  const tf = document.getElementById('topfill'), close = () => { scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); themeMeta.content = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
-  const open = () => { scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); themeMeta.content = '#444'; };
+  const tf = document.getElementById('topfill'), close = () => { stage.classList.remove('bars-up'); scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); themeMeta.content = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
+  const open = () => { stage.classList.add('bars-up'); scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); themeMeta.content = '#444'; };
   hot(wrap.host || wrap, ax(132, 'C'), 456, 96, 34, open, '4 bars');
   if (barsOpen) { barsOpen = false; setTimeout(open, 600); }
   scrim.addEventListener('click', e => { e.stopPropagation(); close(); });
@@ -2345,7 +2346,7 @@ document.addEventListener('click', e => { if (performance.now() < tapLockUntil) 
 async function show(slug, how = 'fade') {
   // the bars sheet's own address opens it over the live screen (her still 5b frame has the wrong bpm for other songs)
   if (/5b-bars-mix-screen/.test(slug)) { slug = slug.replace('5b-bars-', '5-'); barsOpen = true; history.replaceState({ ...history.state, slug }, '', '#' + slug); }
-  document.getElementById('topfill').classList.remove('dim');
+  document.getElementById('topfill').classList.remove('dim'); stage.classList.remove('bars-up');
   // like iOS: a sheet or pop-up ignores taps for its first 0.3 s, so a double tap can't land on the next sheet's
   // button in the same spot (Smart Reorder → Start listening); quick taps between presets still work
   if (SHEETS[slug] || SHEETS[current] || /pop-up|toast/.test(slug)) tapLockUntil = performance.now() + 300;
