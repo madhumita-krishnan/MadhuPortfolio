@@ -167,12 +167,11 @@ if (!matchMedia('(pointer: coarse)').matches && window.top === window && !/[?&]b
   #save.off:active { transform: none; }   /* greyed out: can't be pressed */
   #save:active { color: rgba(28,208,94,.5); }
   #save.off, #save.off:active { color: #60886B; cursor: default; }
-  /* iPhone Safari colours the clock's area from the page's top fixed strip; with none it was black above the blue header (3 Dec: "the
-     blue separates and black shows up"). The strip is fully masked out: Safari still reads its colour
-     (the header's top row, tint()), nobody sees it. It must be on top and at least ~6pt tall */
-  #tint { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 9999; background-color: #121212; pointer-events: none;
-    -webkit-mask-image: linear-gradient(transparent, transparent); mask-image: linear-gradient(transparent, transparent); }
-  @media (display-mode: standalone) { #tint { display: none; } }
+  /* iPhone Safari tab (.sky): the page lies UNDER the clock, so her own header carries on behind it ("Why can't you fix it all the way through
+     the top?"). Safari paints real page there only when nothing is pinned to the top edge: so nothing is fixed, and the document rests 62 down */
+  html.sky, html.sky body { touch-action: none; }
+  html.sky body { position: absolute; top: 62px; }
+  html.sky #stage, html.sky #srch, html.sky #nd { position: absolute; }
   #topfill { position: absolute; left: 0; width: calc(360px + var(--fx, 0px)); top: -40px; height: 40.6px; z-index: 50; background-size: 100% 41px; pointer-events: none; }
   /* while the page scrolls, the colour above the frame follows it on its own layer (her 3 Dec "this line is still there": swapping
      the strip's own background back and forth left a stale darker band at 9-12pt in Chrome). It runs 4 rows on under the
@@ -280,7 +279,6 @@ if (!matchMedia('(pointer: coarse)').matches && window.top === window && !/[?&]b
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&family=Montserrat:wght@500&display=swap">
 </head>
 <body>
-<div id="tint" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage id="lens-map" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale=".36" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="to-green" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.118  0 0 0 0 0.843  0 0 0 0 0.376  0 0 0 1 0"/></filter></svg>
 <div id="srch" role="dialog" aria-label="Search"><div class="row"><label class="field"><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="What do you want to listen to?" aria-label="What do you want to listen to?"></label><button class="cx" type="button">Cancel</button></div>
   <div class="empty"><h2>Play what you love</h2><p>Search for artists, songs, playlists, podcasts, or audiobooks.</p></div></div>
@@ -369,6 +367,12 @@ const PLAYABLE = /^(s1-)?5-mix-screen/;
 // IN_BEZEL: her phone bezel on a computer (bezel.html loads this page with ?phone): it runs exactly as on her iPhone 17 Pro
 // (402 x 874, a 62pt status bar, the 34pt home indicator area, content 12pt lower), with a drawn iOS status bar on top
 const IN_BEZEL = /[?&]phone\b/.test(location.search);
+// an iPhone's Safari tab (not the bezel, not the home-screen app, not inside another page): see .sky
+const SKY = /iPhone.*Version\/\d+.*Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|GSA\//.test(navigator.userAgent) && !IN_BEZEL && window.top === window && !navigator.standalone;
+if (SKY) { document.documentElement.classList.add('sky'); history.scrollRestoration = 'manual';
+  const rest = () => { if (Math.abs(scrollY - 62) > .5) scrollTo(0, 62); };
+  for (const e of ['scroll', 'resize', 'pageshow', 'load', 'focusout', 'hashchange', 'popstate']) addEventListener(e, () => { rest(); setTimeout(rest, 60); }, { passive: true });
+  rest(); requestAnimationFrame(rest); }
 const ON_PHONE = IN_BEZEL || matchMedia('(pointer: coarse)').matches;
 // Bottom bar: in real Spotify it's a touch see-through, so the next song shows faintly behind Home / Search (her
 // 2026-11-30 note from her "slow drum" playlist). NAV B uses copies with the fade ending at 90%; NAV A is her Figma.
@@ -463,8 +467,8 @@ function wireBars(wrap) {
   const sheet = slice('5b-bars-mix-screen', 645, 140, 645); sheet.classList.add('bars-sheet');
   if (FD) sheet.style.top = 'calc(645px + var(--fd))';   // on the real bottom
   wrap.append(scrim, sheet);
-  const tf = document.getElementById('topfill'), close = () => { scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); tintEl.style.backgroundColor = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
-  const open = () => { scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); tintEl.style.backgroundColor = '#444'; };
+  const tf = document.getElementById('topfill'), close = () => { scrim.classList.remove('up'); sheet.classList.remove('up'); tf.classList.remove('dim'); themeMeta.content = '#121212'; };   // the strip above the frame dims with the page (it stayed dark, a band across the top)
+  const open = () => { scrim.getBoundingClientRect(); scrim.classList.add('up'); sheet.classList.add('up'); tf.classList.add('dim'); themeMeta.content = '#444'; };
   hot(wrap.host || wrap, ax(132, 'C'), 456, 96, 34, open, '4 bars');
   if (barsOpen) { barsOpen = false; setTimeout(open, 600); }
   scrim.addEventListener('click', e => { e.stopPropagation(); close(); });
@@ -1156,11 +1160,13 @@ const framePair = slug => (slug[0] === 's' ? [0, 1] : /^[34]/.test(slug) ? [5, 6
 // The top row of a screen, as a 360 × 1 picture, stretched to fill bands above it (the pulled-down search area, and
 // the strip under the phone's status bar once the frame sits lower), so the screen's colour runs to the top.
 // made ahead of time by tools/make-strips.py (a page isn't allowed to read pixels out of these SVGs)
-// the playlist header's top row at each scroll, from 33 every 20 (measured at 402 wide, plain and mixed within a few levels of each other)
-const tintEl = document.getElementById('tint'), TINT = [[0,88,163],[3,108,206],[4,102,195],[3,93,178],[4,85,161],[3,76,143],[3,67,125],[3,58,106],[2,48,88],[3,40,73],[4,37,66],[7,41,70],[10,48,79],[12,53,88],[12,53,87],[12,53,87],[12,53,87]];
-function tint(s) {
-  const at = Math.max(0, Math.min(TINT.length - 1, (s - 33) / 20)), i = Math.min(TINT.length - 2, Math.floor(at)), f = at - i;
-  tintEl.style.backgroundColor = `rgb(${TINT[i].map((v, k) => Math.round(v + (TINT[i + 1][k] - v) * f))})`;
+// the playlist header's top row (its middle colour) every 20 of scroll, plain and mixed, measured at 402 wide
+const themeMeta = document.querySelector('meta[name=theme-color]'), TINT = {   // older iPhones and Android colour the clock's bar from this
+  plain: [[0,110,200],[0,110,200],[0,110,200],[0,110,200],[0,110,200],[0,110,200],[0,104,189],[0,93,170],[0,85,158],[0,79,146],[0,73,135],[0,67,125],[0,63,117],[0,58,109],[0,53,100],[0,49,91],[0,44,83],[0,40,75],[1,39,71],[5,43,76],[7,49,85],[9,53,88],[10,53,88]],
+  mixed: [[0,74,139],[0,74,139],[0,74,139],[0,74,139],[0,74,139],[0,74,139],[0,80,149],[0,88,162],[0,87,161],[0,84,155],[0,79,146],[0,72,134],[0,65,122],[0,60,112],[0,54,101],[0,48,90],[0,42,79],[0,36,68],[4,36,63],[7,41,70],[9,47,79],[9,51,86],[10,52,86]] };
+function tint(s, plain) {
+  const T = TINT[plain ? 'plain' : 'mixed'], at = Math.max(0, Math.min(T.length - 1, (s + 119) / 20)), i = Math.min(T.length - 2, Math.floor(at)), f = at - i;
+  themeMeta.content = `rgb(${T[i].map((v, k) => Math.round(v + (T[i + 1][k] - v) * f))})`;
 }
 const topStrip = slug => Promise.resolve(`screens-phone/strips/${slug === '3b-edit-plain' ? '3b-edit-manually' : slug}.png`);   // plain Edit = her Edit Playlist header
 function findZone(body, headSrc) {
@@ -1319,7 +1325,7 @@ function layeredHeader(body, sc, o) {
   // her 3 Dec ("if I accidentally over scroll ... the blue separates and black shows"): when the page is pulled down past its top, what
   // shows behind it is the page under the scroller. The header's own top colour sits there, as tall as the header above it can hide
   const pull = document.createElement('div'); Object.assign(pull.style, { position: 'absolute', left: '0', top: '0', width: 360 + FX + 'px', pointerEvents: 'none' });
-  const topFollow = s => { tint(s);
+  const topFollow = s => { tint(s, o.head === '1-playlist-view');
     if (!capSrc || !sc.parentNode) return; if (!tfo.parentNode) { pull.style.background = `url("${capSrc}") 0 0 / 100% 100%`; sc.parentNode.prepend(pull, tfo); }
     pull.style.height = sc.scrollTop <= 1 ? o.headH - 20 + 'px' : '0px';   // only at the very top: iPhone Safari scrolls ahead of this code, and on a fast flick it showed as a blue block over the first song
     // drawn as the page is: her header's rows, the find band melting into their first 60, then the docked bar's own top colour as
@@ -1723,7 +1729,7 @@ const COVER_REST = () => (ON_PHONE ? 10 / S402 + 219 * (1 - SE_COVER()) : 0);
 const SAFE_402 = (874 - 34 - 12) / S402;
 const cardLift = () => (ON_PHONE ? Math.max(0, Math.ceil(754 + 6 - SAFE_402)) : Math.max(0, Math.ceil(754 + 6 - SAFE_BOTTOM)));   // her Drag to reorder card ends at y 754
 const safeProbeB = document.createElement('div');
-safeProbeB.style.cssText = 'position:fixed;bottom:0;left:0;width:0;height:' + (IN_BEZEL ? '34px' : 'env(safe-area-inset-bottom)') + ';visibility:hidden;pointer-events:none';
+safeProbeB.style.cssText = (SKY ? 'position:absolute;' : 'position:fixed;') + 'bottom:0;left:0;width:0;height:' + (IN_BEZEL ? '34px' : 'env(safe-area-inset-bottom)') + ';visibility:hidden;pointer-events:none';
 document.body.appendChild(safeProbeB);
 // Spotify's search page (her 1 Dec evening (6): "when I click on it, it doesn't open like a Spotify song search page"):
 // her screenshot of it, in real points over the app; tapping "What would you like to add?" opens it with the keyboard up
@@ -1766,7 +1772,7 @@ if (IN_BEZEL) {
   document.body.appendChild(hi);
 }
 const safeProbe = document.createElement('div');
-safeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:' + (IN_BEZEL ? '62px' : 'env(safe-area-inset-top)') + ';visibility:hidden;pointer-events:none';
+safeProbe.style.cssText = (SKY ? 'position:absolute;' : 'position:fixed;') + 'top:0;left:0;width:0;height:' + (IN_BEZEL ? '62px' : 'env(safe-area-inset-top)') + ';visibility:hidden;pointer-events:none';
 document.body.appendChild(safeProbe);
 const backBtn = document.getElementById('back');
 // the lens map for the back button's glass: each point looks a little toward the centre (magnifies), most near the rim
@@ -2455,7 +2461,8 @@ async function show(slug, how = 'fade') {
   document.getElementById('topfill').style.visibility = PLAYLIST.test(pageOf) ? 'hidden' : '';   // a playlist carries its own strip
   requestAnimationFrame(() => document.querySelector('.scr:not(.leave) .pl-scroll')?.dispatchEvent(new Event('scroll')));
   topStrip(topOf).then(u => { if (current === slug) document.getElementById('topfill').style.backgroundImage = u ? `url(${u})` : 'none'; });
-  if (!PLAYLIST.test(pageOf)) tintEl.style.backgroundColor = /^(info|3b-edit|4b-review)/.test(slug) ? '#000' : '#121212';   // a playlist's follows its scroll
+  if (SKY) document.documentElement.style.background = document.body.style.background = /^(3b-edit|4b-review)|bridge-song/.test(slug) ? '#2B2B2B' : '#121212';   // behind Safari's bottom bar, the screen's own foot
+  if (!PLAYLIST.test(pageOf)) themeMeta.content = /^(info|3b-edit|4b-review)/.test(slug) ? '#000' : '#121212';   // a playlist's follows its scroll
   if (window.showSwitchesFor) showSwitchesFor(slug);
   const t = (MIXED.test(slug) || slug === '1-playlist-view') ? { taps: [] } : BRIDGE_LIST[slug] ? { taps: (T[slug] || { taps: [] }).taps.filter(a => a[1] < 100) } : (T[slug] || { taps: [] });
   const pb = BUTTONS[slug];
