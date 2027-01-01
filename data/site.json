@@ -18,7 +18,8 @@
   "now": {
    "text": "Currently at",
    "name": "Deloitte",
-   "logo": "assets/brands/deloitte-tile.svg"
+   "logo": "assets/brands/deloitte-tile.svg",
+   "logoDay": "assets/brands/deloitte-tile-day.svg"
   },
   "ctaPrimary": {
    "label": "say hey!",

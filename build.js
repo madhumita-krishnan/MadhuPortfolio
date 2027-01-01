@@ -847,6 +847,10 @@ section{padding:calc(var(--space)*14) calc(var(--space)*6);max-width:1240px;marg
 .hero-line .now-co{white-space:nowrap}
 /* the tile is as tall as the capitals plus a hair, centred on them (her: "the driftwood logo feels oddly sized and placed") */
 .hero-line .now-co img{width:var(--now-h,.86em);height:var(--now-h,.86em);border-radius:24%;vertical-align:var(--now-v,-.07em);margin:0 .3em 0 .12em;display:inline-block}
+/* the company tile follows the mode: white tile on the night page, black tile on the day page */
+.hero-line .now-co img.now-day{display:none}
+[data-theme="day"] .hero-line .now-co img.now-day,html:not([data-theme]) .hero-line .now-co img.now-day{display:inline-block}
+[data-theme="day"] .hero-line .now-co img.now-night,html:not([data-theme]) .hero-line .now-co img.now-night{display:none}
 /* hovering a bio line: hover devices only (a phone tap shouldn't set anything moving) */
 @media (hover:hover){
   /* the bio no longer dims anything when a line is hovered (her call 2026-10-23: "we don't need to do the dimming thing
@@ -3914,9 +3918,10 @@ function renderHome() {
      them on a word at a time, which is the one thing the old picture could never do and the
      one thing handwriting most obviously should: it arrives the way it was written. */
   const heroLinesHTML = h.lines.map(l => `<span class="hs">${typo(l)}</span>`).join('');
+  /* logoDay (her 2027-01-01 "when the mode changes, update the logo to change as well"): night shows logo, day shows logoDay */
   /* where she is now (her 2026-10-27: "Can I say currently at Driftwood in my bio? with the logo"): the last line of the bio,
      written on after it like the others; the company's flat tile (the swipe view's same one) sits before its name */
-  const heroNowHTML = h.now ? `<span class="hs hs-now">${esc(h.now.text)} <span class="now-co"><img src="${esc(h.now.logo)}" alt="" width="64" height="64">${esc(h.now.name)}</span></span>` : '';
+  const heroNowHTML = h.now ? `<span class="hs hs-now">${esc(h.now.text)} <span class="now-co"><img class="${h.now.logoDay ? 'now-night' : ''}" src="${esc(h.now.logo)}" alt="" width="64" height="64">${h.now.logoDay ? `<img class="now-day" src="${esc(h.now.logoDay)}" alt="" width="64" height="64">` : ''}${esc(h.now.name)}</span></span>` : '';
 
   const heroHTML = `
 <section class="hero" id="hero" data-accent="${esc(HERO_FRAME.accent)}" data-btn="${HERO_FRAME.btnLow ? 'low' : 'flow'}">
