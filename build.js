@@ -847,6 +847,10 @@ section{padding:calc(var(--space)*14) calc(var(--space)*6);max-width:1240px;marg
 .hero-line .now-co{white-space:nowrap}
 /* the tile is as tall as the capitals plus a hair, centred on them (her: "the driftwood logo feels oddly sized and placed") */
 .hero-line .now-co img{width:var(--now-h,.86em);height:var(--now-h,.86em);border-radius:24%;vertical-align:var(--now-v,-.07em);margin:0 .3em 0 .12em;display:inline-block}
+/* the company tile follows the mode: white tile on the night page, black tile on the day page */
+.hero-line .now-co img.now-day{display:none}
+[data-theme="day"] .hero-line .now-co img.now-day,html:not([data-theme]) .hero-line .now-co img.now-day{display:inline-block}
+[data-theme="day"] .hero-line .now-co img.now-night,html:not([data-theme]) .hero-line .now-co img.now-night{display:none}
 /* hovering a bio line: hover devices only (a phone tap shouldn't set anything moving) */
 @media (hover:hover){
   /* the bio no longer dims anything when a line is hovered (her call 2026-10-23: "we don't need to do the dimming thing
@@ -3914,9 +3918,10 @@ function renderHome() {
      them on a word at a time, which is the one thing the old picture could never do and the
      one thing handwriting most obviously should: it arrives the way it was written. */
   const heroLinesHTML = h.lines.map(l => `<span class="hs">${typo(l)}</span>`).join('');
+  /* logoDay (her 2027-01-01 "when the mode changes, update the logo to change as well"): night shows logo, day shows logoDay */
   /* where she is now (her 2026-10-27: "Can I say currently at Driftwood in my bio? with the logo"): the last line of the bio,
      written on after it like the others; the company's flat tile (the swipe view's same one) sits before its name */
-  const heroNowHTML = h.now ? `<span class="hs hs-now">${esc(h.now.text)} <span class="now-co"><img src="${esc(h.now.logo)}" alt="" width="64" height="64">${esc(h.now.name)}</span></span>` : '';
+  const heroNowHTML = h.now ? `<span class="hs hs-now">${esc(h.now.text)} <span class="now-co"><img class="${h.now.logoDay ? 'now-night' : ''}" src="${esc(h.now.logo)}" alt="" width="64" height="64">${h.now.logoDay ? `<img class="now-day" src="${esc(h.now.logoDay)}" alt="" width="64" height="64">` : ''}${esc(h.now.name)}</span></span>` : '';
 
   const heroHTML = `
 <section class="hero" id="hero" data-accent="${esc(HERO_FRAME.accent)}" data-btn="${HERO_FRAME.btnLow ? 'low' : 'flow'}">
@@ -4732,12 +4737,23 @@ ${HANG_JS}</script>`;
 .mk-div{display:none}html[data-divider] .mk-div{display:block;position:absolute;pointer-events:none;overflow:visible;fill:none;stroke:var(--line);stroke-width:1px}</style>
 <script>(function(){var h=document.documentElement,hd=document.querySelector('.brands-head');if(!hd||!document.createElementNS)return;
 var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path'),KQ=.5523;sv.setAttribute('class','mk-div');sv.setAttribute('aria-hidden','true');sv.setAttribute('focusable','false');sv.appendChild(pa);hd.appendChild(sv);
+var dfs=document.createElementNS(NS,'defs'),mk=document.createElementNS(NS,'mask'),mr=document.createElementNS(NS,'rect'),gr=document.createElementNS(NS,'linearGradient'),tL=document.createElementNS(NS,'polygon'),tR=document.createElementNS(NS,'polygon');
+mk.id='mk-div-fade';mk.setAttribute('maskUnits','userSpaceOnUse');gr.id='mk-div-tip';gr.setAttribute('gradientUnits','userSpaceOnUse');gr.setAttribute('x1',0);gr.setAttribute('x2',0);
+[[0,1],[.4,1],[.75,.45],[1,0]].forEach(function(o){var st=document.createElementNS(NS,'stop');st.setAttribute('offset',o[0]);st.setAttribute('stop-color','#fff');st.setAttribute('stop-opacity',o[1]);gr.appendChild(st)});
+mr.setAttribute('fill','#fff');tL.setAttribute('fill','url(#mk-div-tip)');tR.setAttribute('fill','url(#mk-div-tip)');
+dfs.appendChild(gr);mk.appendChild(mr);mk.appendChild(tL);mk.appendChild(tR);dfs.appendChild(mk);sv.insertBefore(dfs,pa);pa.setAttribute('mask','url(#mk-div-fade)');
 function draw(){var hr=hd.getBoundingClientRect(),V=h.clientWidth,D=devicePixelRatio||1,sn=Math.round(hr.top*D)/D-hr.top,
  p=document.querySelector('.panel'),b=p&&p.getBoundingClientRect(),r0=p&&parseFloat(getComputedStyle(p).borderTopLeftRadius)||14,
  r=Math.min(40,r0+(b&&b.width?Math.max(0,b.left):24)),e=.5,top=1.6*r,pad=Math.ceil(top+2),k=r-KQ*r;
  var f=function(x,u){return x+' '+(pad+.5-u)},g=function(x,u){return (V-x)+' '+(pad+.5-u)};
  sv.style.left=(-hr.left)+'px';sv.style.top=(-1-pad+sn)+'px';sv.setAttribute('width',V);sv.setAttribute('height',pad+2);
  pa.setAttribute('d','M'+f(e,top)+'L'+f(e,r)+'C'+f(e,k)+' '+f(e+k,0)+' '+f(e+r,0)+'L'+g(e+r,0)+'C'+g(e+k,0)+' '+g(e,k)+' '+g(e,r)+'L'+g(e,top));
+ /* the lips end in a point that fades out (her 2027-01-01: "a shiny point and then maybe a very gradient at the tip, so it's almost
+    dissipating into the end"): the stroke shows through a mask that is whole below the corners and, up each lip, a wedge 2.4px wide at
+    the corner narrowing to nothing at the tip (the 1px stroke thins over the lip's top half) whose ink fades out over the same run */
+ var y0=pad+.5-r,yT=pad+.5-top,w=1.2;mr.setAttribute('x',-4);mr.setAttribute('y',y0);mr.setAttribute('width',V+8);mr.setAttribute('height',pad+4);
+ gr.setAttribute('y1',y0);gr.setAttribute('y2',yT);
+ tL.setAttribute('points',(e-w)+','+y0+' '+(e+w)+','+y0+' '+e+','+yT);tR.setAttribute('points',(V-e-w)+','+y0+' '+(V-e+w)+','+y0+' '+(V-e)+','+yT);
  if(!h.hasAttribute('data-divider'))h.setAttribute('data-divider','a')}
 addEventListener('resize',draw);addEventListener('load',draw);hd.addEventListener('transitionend',draw);if(window.ResizeObserver)new ResizeObserver(draw).observe(document.body);draw()})();</script>`;
     fs.writeFileSync(ip, h.replace('</body>', DIV + '\n</body>'));

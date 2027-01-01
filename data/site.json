@@ -17,8 +17,9 @@
   ],
   "now": {
    "text": "Currently at",
-   "name": "Driftwood",
-   "logo": "assets/case-studies/driftwood-retention/logo.svg"
+   "name": "Deloitte",
+   "logo": "assets/brands/deloitte-tile.svg",
+   "logoDay": "assets/brands/deloitte-tile-day.svg"
   },
   "ctaPrimary": {
    "label": "say hey!",
@@ -164,7 +165,7 @@
    },
    {
     "slug": "driftwood",
-    "name": "Driftwood",
+    "name": "Deloitte",
     "outcome": "Translated customer feedback into product positioning that the founder used to win 3 new clients, then rebuilt the website around it in 18 hours",
     "tags": "Web · Strategy + code",
     "media": {

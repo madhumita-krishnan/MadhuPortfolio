@@ -297,6 +297,7 @@
                 <li>Don't generate or redraw the flower art — the blooms are cutouts of her painting</li>
                 <li>Don't add decorative gradients, hover shimmers/sweeps, or drop shadows on controls</li>
                 <li>Don't use arrow glyphs in UI copy or controls — a link grows its gap instead</li>
+                <li>Don't let a dropdown chevron or any icon unbalance a button: both sides keep the same padding, and native select arrows are always removed</li>
                 <li>Don't put glass on anything except the nav, the day/night toggle, and the four company chips</li>
                 <li>Don't write headings that run past two lines, end in periods, or hold two sentences</li>
                 <li>Don't blur the whole hero (rejected — the blur belongs to the eyebrow treatment only)</li>
@@ -494,6 +495,7 @@
             <tr><td>The design-system door</td><td>The swatch glyph (square, circle, two rounded tiles) in a 46px outlined circle, top-right of each case-study hero band; hover reveals "REVIEW DESIGN SYSTEM" in the hand.</td></tr>
             <tr><td>Status dot</td><td>7px filled circle inside <code>.chip.live</code> — teal by default, accent on <code>.chip.accent.live</code>. Dots are opt-in; taxonomy chips never carry one.</td></tr>
             <tr><td>No arrows</td><td>No arrow glyphs anywhere in UI. Directionality is expressed by motion (link gap 12→18px) or by the cursor pill.</td></tr>
+            <tr><td>Icons inside buttons</td><td>Any control that carries an icon (a dropdown, a leading icon, a trailing icon) keeps <strong>the same inline padding on both sides</strong>, measured to the visible edge of the icon, not to its box. The icon sits inside the padding, never in extra space beside it. Icon 16px, gap to the label <code>calc(var(--space) * 1)</code> (8px). A dropdown never shows the browser's native chevron (<code>appearance: none</code>): it is a pill that opens a pill menu, and its open or chosen state shows as pressed, not as an arrow.</td></tr>
           </table>
         </section>
 
